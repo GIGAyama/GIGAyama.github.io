@@ -1,6 +1,6 @@
 {
  "01-home.webp": {
-  "bytes": 264792,
+  "bytes": 312928,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/01-home.png"
  },
  "02-tutorial.webp": {
@@ -12,7 +12,7 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/03-grade-select.png"
  },
  "04-home-guide.webp": {
-  "bytes": 274043,
+  "bytes": 316997,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/04-home-guide.png"
  },
  "05-start-button.webp": {
@@ -40,16 +40,20 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/10-trace-done.png"
  },
  "11-test-blank.webp": {
-  "bytes": 96040,
+  "bytes": 99132,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/11-test-blank.png"
  },
  "12-test-written.webp": {
-  "bytes": 149484,
+  "bytes": 125677,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/12-test-written.png"
  },
  "13-graded.webp": {
-  "bytes": 178559,
+  "bytes": 118361,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/13-graded.png"
+ },
+ "14-next.webp": {
+  "bytes": 118364,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/14-next.png"
  },
  "14-self-eval.webp": {
   "bytes": 180737,
@@ -68,8 +72,16 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/17-survival.png"
  },
  "18-boss.webp": {
-  "bytes": 133521,
+  "bytes": 172558,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/18-boss.png"
+ },
+ "18b-boss-answer.webp": {
+  "bytes": 253600,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/18b-boss-answer.png"
+ },
+ "18c-boss-win.webp": {
+  "bytes": 147256,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/18c-boss-win.png"
  },
  "19-stats.webp": {
   "bytes": 179959,
@@ -96,11 +108,11 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/24-login-bonus.png"
  },
  "25-town.webp": {
-  "bytes": 145028,
+  "bytes": 320750,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/25-town.png"
  },
  "26-craft.webp": {
-  "bytes": 177412,
+  "bytes": 217947,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/26-craft.png"
  },
  "27-gacha.webp": {
@@ -120,8 +132,16 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/30-drill-empty.png"
  },
  "31-drill-editor.webp": {
-  "bytes": 160377,
+  "bytes": 190439,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/31-drill-editor.png"
+ },
+ "31b-drill-search.webp": {
+  "bytes": 149291,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/31b-drill-search.png"
+ },
+ "31c-drill-strokes.webp": {
+  "bytes": 227148,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/31c-drill-strokes.png"
  },
  "32-drill-saved.webp": {
   "bytes": 115870,
@@ -143,6 +163,10 @@
   "bytes": 157493,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/36-drill-share.png"
  },
+ "36b-share-log.webp": {
+  "bytes": 145925,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/36b-share-log.png"
+ },
  "37-peer-receive.webp": {
   "bytes": 94152,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/37-peer-receive.png"
@@ -158,5 +182,101 @@
  "40-system-status.webp": {
   "bytes": 165463,
   "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/40-system-status.png"
+ },
+ "41-drill-print-button.webp": {
+  "bytes": 53349,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/41-drill-print-button.png"
+ },
+ "42-drill-print-settings.webp": {
+  "bytes": 142899,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/42-drill-print-settings.png"
+ },
+ "43-drill-print-sheet.webp": {
+  "bytes": 38161,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/43-drill-print-sheet.png"
+ },
+ "hw-01-share.webp": {
+  "bytes": 83417,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/hw-01-share.png"
+ },
+ "hw-02-receive.webp": {
+  "bytes": 51802,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/hw-02-receive.png"
+ },
+ "hw-03-home.webp": {
+  "bytes": 103075,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/hw-03-home.png"
+ },
+ "hw-04-result.webp": {
+  "bytes": 67591,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/hw-04-result.png"
+ },
+ "hw-05-show-teacher.webp": {
+  "bytes": 64615,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/hw-05-show-teacher.png"
+ },
+ "hw-06-mydrills.webp": {
+  "bytes": 196988,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/hw-06-mydrills.png"
+ },
+ "jd-01-retry.webp": {
+  "bytes": 109702,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/jd-01-retry.png"
+ },
+ "jd-02-careless.webp": {
+  "bytes": 199090,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/jd-02-careless.png"
+ },
+ "jd-03-giveup.webp": {
+  "bytes": 98238,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/jd-03-giveup.png"
+ },
+ "jd-04-stats-careless.webp": {
+  "bytes": 245291,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/jd-04-stats-careless.png"
+ },
+ "jd-05-penalized.webp": {
+  "bytes": 148358,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/jd-05-penalized.png"
+ },
+ "lv-01-cap-lifted.webp": {
+  "bytes": 266262,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/lv-01-cap-lifted.png"
+ },
+ "lv-02-home.webp": {
+  "bytes": 130282,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/lv-02-home.png"
+ },
+ "rg-01-picker.webp": {
+  "bytes": 114963,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-01-picker.png"
+ },
+ "rg-02-editor.webp": {
+  "bytes": 73443,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-02-editor.png"
+ },
+ "rg-04-share.webp": {
+  "bytes": 86767,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-04-share.png"
+ },
+ "rg-05-receive.webp": {
+  "bytes": 60464,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-05-receive.png"
+ },
+ "rg-06-home.webp": {
+  "bytes": 103657,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-06-home.png"
+ },
+ "rg-07-settings.webp": {
+  "bytes": 85269,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-07-settings.png"
+ },
+ "rg-08-stage-tools.webp": {
+  "bytes": 254970,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-08-stage-tools.png"
+ },
+ "rg-09-lesson.webp": {
+  "bytes": 143502,
+  "url": "https://raw.githubusercontent.com/GIGAyama/KANJI_Town/HEAD/docs/manual/images/rg-09-lesson.png"
  }
 }
