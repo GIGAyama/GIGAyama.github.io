@@ -44,7 +44,7 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/11-start-button.png"
  },
  "12-playing.webp": {
-  "bytes": 106929,
+  "bytes": 101334,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/12-playing.png"
  },
  "13-current-problem.webp": {
@@ -52,19 +52,19 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/13-current-problem.png"
  },
  "14-handwriting.webp": {
-  "bytes": 29916,
+  "bytes": 32351,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/14-handwriting.png"
  },
  "15-handwriting-drawn.webp": {
-  "bytes": 30178,
+  "bytes": 36724,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/15-handwriting-drawn.png"
  },
  "16-handwriting-read.webp": {
-  "bytes": 26024,
+  "bytes": 28717,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/16-handwriting-read.png"
  },
  "17-handwriting-two.webp": {
-  "bytes": 37139,
+  "bytes": 35095,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/17-handwriting-two.png"
  },
  "18-numpad.webp": {
@@ -84,11 +84,11 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/21-result.png"
  },
  "22-settings.webp": {
-  "bytes": 376757,
+  "bytes": 327465,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/22-settings.png"
  },
  "23-settings-position.webp": {
-  "bytes": 158723,
+  "bytes": 179583,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/23-settings-position.png"
  },
  "24-input-left.webp": {
@@ -116,11 +116,67 @@
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/29-print.png"
  },
  "30-presentation.webp": {
-  "bytes": 109914,
+  "bytes": 87943,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/30-presentation.png"
  },
  "31-update-notice.webp": {
-  "bytes": 136633,
+  "bytes": 96190,
   "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/31-update-notice.png"
+ },
+ "32-next-button.webp": {
+  "bytes": 29804,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/32-next-button.png"
+ },
+ "33-result-minutes.webp": {
+  "bytes": 83533,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/33-result-minutes.png"
+ },
+ "34-grade-button.webp": {
+  "bytes": 111283,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/34-grade-button.png"
+ },
+ "35-grade-confirm.webp": {
+  "bytes": 245571,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/35-grade-confirm.png"
+ },
+ "36-dan-button.webp": {
+  "bytes": 56176,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/36-dan-button.png"
+ },
+ "37-dan-select.webp": {
+  "bytes": 247480,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/37-dan-select.png"
+ },
+ "38-dan-board.webp": {
+  "bytes": 87709,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/38-dan-board.png"
+ },
+ "39-dan-history.webp": {
+  "bytes": 76634,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/39-dan-history.png"
+ },
+ "40-timelimit-setting.webp": {
+  "bytes": 179864,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/40-timelimit-setting.png"
+ },
+ "41-timelimit-header.webp": {
+  "bytes": 51463,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/41-timelimit-header.png"
+ },
+ "42-timelimit-playing.webp": {
+  "bytes": 111102,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/42-timelimit-playing.png"
+ },
+ "43-timelimit-result.webp": {
+  "bytes": 130763,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/43-timelimit-result.png"
+ },
+ "44-timelimit-stats.webp": {
+  "bytes": 166675,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/44-timelimit-stats.png"
+ },
+ "45-hide-timer.webp": {
+  "bytes": 46306,
+  "url": "https://raw.githubusercontent.com/GIGAyama/online-100square-calculation/HEAD/docs/manual/images/45-hide-timer.png"
  }
 }
