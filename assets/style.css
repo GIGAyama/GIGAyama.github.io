@@ -339,6 +339,7 @@
     color: var(--ink);
     margin-inline-end: auto;
     padding: var(--s-1) 0;
+    min-block-size: 44px;
   }
   .brand:visited { color: var(--ink); }
   .brand__mark { inline-size: 34px; block-size: 34px; flex: none; }
@@ -358,7 +359,14 @@
   }
 
   .site-nav { display: flex; align-items: center; gap: var(--s-1); }
+  /* 押せる大きさは 44px 以上（px の絶対値）。2026-11-29 に giga-measure で測ったら、
+     狭い画面で 26〜42px のものが 35 か所あった */
   .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 44px;
+    min-inline-size: 44px;
     color: var(--ink-2);
     text-decoration: none;
     font-size: .9375rem;
@@ -383,8 +391,8 @@
   @media (max-width: 420px) { .site-nav .is-compact { display: none; } }
 
   .theme-toggle {
-    inline-size: 38px;
-    block-size: 38px;
+    inline-size: 44px;
+    block-size: 44px;
     display: grid;
     place-items: center;
     border: 1px solid var(--line);
@@ -746,7 +754,7 @@
     gap: var(--s-2);
   }
   .picker--sort > label { white-space: nowrap; }
-  .picker--sort select { min-block-size: 32px; padding-block: 4px; font-size: .8125rem; }
+  .picker--sort select { min-block-size: 44px; padding-block: 4px; font-size: .8125rem; }
 
   .search {
     position: relative;
@@ -765,6 +773,7 @@
   .search__icon svg { inline-size: 100%; block-size: 100%; }
   .search input {
     inline-size: 100%;
+    min-block-size: 44px;
     padding: 12px 42px 12px 44px;
     border: 1px solid var(--line-strong);
     border-radius: var(--r-pill);
@@ -884,7 +893,7 @@
     font-size: .875rem;
     font-weight: 600;
     inline-size: 100%;
-    min-block-size: 42px;
+    min-block-size: 44px;
     cursor: pointer;
     text-overflow: ellipsis;
     transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
@@ -901,7 +910,7 @@
      行の高さは本文の 1.85 のままだと字より余白のほうが厚くなるので、詰める */
   @media (max-width: 560px) {
     .finder { padding-block: var(--s-3); }
-    .picker select { min-block-size: 38px; font-size: .8125rem; }
+    .picker select { min-block-size: 44px; font-size: .8125rem; }
     .picker > label { line-height: 1.3; }
     .search input { padding-block: 9px; font-size: .875rem; line-height: 1.4; }
     .finder__foot { margin-block-start: var(--s-3); }
@@ -1343,7 +1352,11 @@
     background: var(--cat, var(--brand));
   }
 
+  /* 押せる高さだけを上下に 9px ずつ広げ、同じだけ負の余白で打ち消す（行の詰まり方は変えない） */
   .timeline__name {
+    display: inline-block;
+    padding-block: 9px;
+    margin-block: -9px;
     font-weight: 700;
     font-size: .9375rem;
     color: var(--ink);
@@ -1403,7 +1416,8 @@
     padding-inline-start: var(--s-3);
     border-inline-start: 2px solid var(--line-strong);
   }
-  .changelog__app { font-size: .875rem; font-weight: 600; }
+  /* 押せる高さだけを広げ、負の余白で打ち消す（並びの詰まり方は変えない） */
+  .changelog__app { font-size: .875rem; font-weight: 600; padding-block: 9px; margin-block: -9px; }
   .changelog__what {
     font-size: .9375rem;
     line-height: 1.8;
@@ -2842,6 +2856,7 @@
   .site-footer a:visited { color: var(--ink-2); }
   .site-footer a:hover { color: var(--brand); text-decoration: underline; }
   .site-footer__links { display: flex; flex-wrap: wrap; gap: var(--s-4); }
+  .site-footer__links a { display: inline-flex; align-items: center; min-block-size: 44px; min-inline-size: 44px; }
   .site-footer__meta { display: grid; gap: 2px; }
 
   /* ---------- 上に戻る ---------- */
