@@ -142,6 +142,7 @@ graph TD
 | 配布先 43 本の main の CI | `fleet-health.yml`（`tools/fleet-ci.mjs`） | `fleet-ci` |
 | 配布のトークンの期限（14 日前から） | `fleet-health.yml`（`tools/check-pat-expiry.mjs`） | `pat-token` |
 | 配布先の PR で人が見るもの（Dependabot の赤・npm のメジャー、14 日以上開いている PR） | `fleet-prs.yml`（`tools/fleet-prs.mjs`。入れてよいものは自分でマージする） | `fleet-prs` |
+| 配布先の作業済みの枝を消せなかったもの（PAT の期限切れ・権限の不足） | `fleet-prs.yml`（`tools/fleet-branches.mjs`。作業済みの枝は自分で消す） | `fleet-branches` |
 | 朝の組み直し・画面写真の控え | `sync-updates.yml` | `sync-updates` |
 | 申請書に無い通信・開けないアプリ | `verify-runtime.yml`（`--strict`） | `verify-runtime` |
 | ポータルの main のテスト | `standards-ci.yml`（push のときだけ） | `standards-ci` |
@@ -220,6 +221,7 @@ graph TD
 | **2026-11-10** | 配布 PR の本文から、肝心の 2 語が消えていた（43 本） | `distribute.mjs` が本文を**シェルの二重引用符の中**に入れて `gh pr create` へ渡していた。本文のバッククォート（`` `GIGAyama.github.io/standards/` ``・`` `auto-distribute` ``）をシェルがコマンドとして実行し、失敗して空文字に置きかえる。エラーにはならず、`sh: auto-distribute: not found` がログに出るだけ。同じ道具は、マージがぜんぶ失敗したリポジトリも「配った」に数えていた（`catch {}` が握りつぶす）。 | 引数を配列のまま `execFileSync` に渡す（`tools/lib/distribute-pr.mjs`）。子プロセスに実際に渡して、字のまま届くことをテストで固定。マージできなかったものは `Failed` に数え、理由を末尾にまとめて出す。 |
 | **2026-11-10** | 配布先の main が赤くても、集めて見る道具が無かった | 配布は配布先の CI を待たずに main へ入れる（`gh pr merge --admin`）。`check-distribution` は写しが同じかだけ、`fleet-status` は手元のクローンの持ちものだけを見る。「配ったせいで 1 本の検査が落ちた」は、そのリポジトリを開いた人しか知らない。 | `tools/fleet-ci.mjs` が 43 本の既定の枝について、ワークフローごとに最後に終わった回を集める（`fleet-health.yml` が毎朝）。走っている途中と取り消しは飛ばし、測れなかったものは緑に数えない。 |
 | **2026-11-28** | 艦隊の 36 本に、Dependabot の PR が **144 本たまっていた** | `dependabot.yml` は 36 本それぞれの手書き（33 通り）で、束ねる設定（groups）は 2 本にしか無く、依存 1 つにつき PR が 1 本立っていた。マージする人も、たまったことを知らせる道も無かった（`fleet-health.yml` は main の CI しか見ない）。8〜9 月の PR の CI は、当時の main に対する結果のまま残っていた。 | `dependabot.yml` を正本 2 本（`standards/github/dependabot-npm.yml`・`dependabot-actions.yml`）にそろえて配る。ひと月ぶんを種類ごとに 1 本へ束ね、npm のメジャーは受け取らず、Actions のメジャーは別の 1 本にし、出てから 7 日寝かせる。`tools/fleet-prs.mjs` が毎晩（`fleet-prs.yml`）、CI が緑・main に追いついている Dependabot の PR を PAT でマージし、遅れていれば `@dependabot rebase` を頼む。Actions のメジャーと 0.x の minor も入れ、npm のメジャーだけは人に回す（2026-11-29 に運営者が決めた。決まりは `tools/fleet-prs.mjs` の冒頭にだけ書く）。残り（赤・npm のメジャー・14 日以上開いている PR）は Issue（`fleet-prs`）で人に届ける。 |
+| **2026-11-29** | 艦隊の 44 本に枝が **721 本**あり、**659 本は作業済み**だった | PR をマージしても枝は残る。消す人も消す仕組みも無く、Claude のセッションの枝だけで 646 本あった。セッションは作業用の枝にしか書けず、ほかの枝を消す push は 403 で断られるので、セッションからは片づけられない。 | `tools/fleet-branches.mjs` が毎晩（`fleet-prs.yml` の PR の見まわりのあと）、PR の PAT で作業済みの枝を消す。消すのは作業用の名前（`claude/…` のように / で区切った名前と `ccr-…`）の枝で、マージ済みの PR の先頭と同じもの・人が閉じた Dependabot の PR の枝・中身がすべて main に入って 2 日たったものだけ。既定の枝・gh-pages・開いている PR の枝とそのマージ先・main に無いコミットがある枝・`develop` のような名前の枝は消さない。消す直前に先頭を見なおし、1 晩 300 本までにして、GitHub の書きこみの上限に当たったら次の晩に回す。消した枝は名前と SHA を実行の記録に残す。 |
 ---
 
 ## 6. AI開発エージェント（Antigravity / Claude Code）の行動指針
