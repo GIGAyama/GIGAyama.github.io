@@ -1,6 +1,6 @@
 {
  "_comment": "tools/build-manuals.mjs が書き出す。手で書き足さない。",
- "generatedAt": "2026-11-12",
+ "generatedAt": "2026-11-30",
  "items": [
   {
    "slug": "digital-textbook",
@@ -54,11 +54,11 @@
    "title": "マイ漢字タウン つかいかた",
    "summary": "このページは、マイ漢字タウンを はじめて ひらく人のための つかいかたです。 画面の 絵と 見くらべながら、上から じゅんに 読んでください。",
    "source": "docs/manual/manual.md",
-   "chapters": 15,
-   "images": 40,
+   "chapters": 17,
+   "images": 69,
    "imageHost": "mirror",
-   "charCount": 11964,
-   "updatedAt": "2026-08-30",
+   "charCount": 22266,
+   "updatedAt": "2026-11-18",
    "termsUrl": "https://kanji-town.giga-school.com/terms.html",
    "privacyUrl": "https://kanji-town.giga-school.com/privacy.html"
   },
@@ -114,11 +114,11 @@
    "title": "100マス計算 の つかいかた",
    "summary": "このページは、100マス計算を はじめて ひらく人の ための つかいかたです。 画面の 絵と 見くらべながら、上から じゅんに 読んでください。",
    "source": "docs/manual/manual.md",
-   "chapters": 12,
-   "images": 31,
+   "chapters": 14,
+   "images": 45,
    "imageHost": "mirror",
-   "charCount": 8960,
-   "updatedAt": "2026-08-31",
+   "charCount": 14296,
+   "updatedAt": "2026-11-16",
    "termsUrl": "https://online-100square-calculation.giga-school.com/terms.html",
    "privacyUrl": "https://online-100square-calculation.giga-school.com/privacy.html"
   },
@@ -192,8 +192,8 @@
    "chapters": 14,
    "images": 20,
    "imageHost": "subdomain",
-   "charCount": 18641,
-   "updatedAt": "2026-09-01",
+   "charCount": 19467,
+   "updatedAt": "2026-11-23",
    "termsUrl": "https://schoolplan-editor.giga-school.com/terms.html",
    "privacyUrl": "https://schoolplan-editor.giga-school.com/privacy.html"
   },

@@ -1,6 +1,6 @@
 {
  "_comment": "tools/build-articles.mjs が書き出す。手で書き足さない。",
- "generatedAt": "2026-11-12",
+ "generatedAt": "2026-11-30",
  "items": [
   {
    "slug": "digital-newspaper",
@@ -142,8 +142,8 @@
    "source": "docs/note/kanji-town-note-article.md",
    "images": 24,
    "imageHost": "mirror",
-   "charCount": 7405,
-   "updatedAt": "2026-08-30"
+   "charCount": 7410,
+   "updatedAt": "2026-11-16"
   },
   {
    "slug": "keisan-block",
