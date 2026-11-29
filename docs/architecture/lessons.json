@@ -1241,6 +1241,10 @@
     },
     {
      "file": "tools/fleet-prs.test.mjs",
+     "contains": "本文が切られていても、package.json の差分ぜんぶが minor / patch ならマージする"
+    },
+    {
+     "file": "tools/fleet-prs.test.mjs",
      "contains": "PAT を持つこの道具は、配布先のコードを動かさない"
     },
     {

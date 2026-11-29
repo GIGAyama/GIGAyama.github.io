@@ -136,6 +136,62 @@ export function parseUpdates(pr) {
   return { updates, problem: null };
 }
 
+/** 「with 9 updates」の数。書いていなければ null（1 本だけの PR） */
+export function statedCount(pr) {
+  const m = /with (\d+) updates?\b/.exec(`${pr?.title ?? ''}\n${String(pr?.body ?? '').split('\n')[0]}`);
+  return m ? Number(m[1]) : null;
+}
+
+/**
+ * 変えたファイルの差分から、何をどこからどこへ上げるかを読む。
+ *
+ * ⚠️ 本文だけでは足りない（2026-11-29 に実測）。束ねた PR の本文はリリースノートを
+ *    抱えて長くなり、Dependabot が途中で切る。11 件の更新のうち 3 件しか読めない PR が
+ *    5 本あった。差分のほうは切られない。
+ *
+ *   package.json : `-    "vite": "^7.1.0",` と `+    "vite": "^7.2.1",` の組
+ *   ワークフロー : `-  uses: actions/checkout@v5` と `+  uses: actions/checkout@v7` の組
+ *
+ * Dependabot の版の更新は直接の依存だけを上げ、package.json の範囲も書き替える。
+ * 書き替えずに済んだ更新は、もとの範囲（^ や ~）の中に収まっている。
+ * だから npm は、package.json の差分が読めれば「読めない更新」は残らない。
+ *
+ * @param {Array<{filename: string, patch?: string}>} files
+ * @returns {{updates: Array<{name: string, from: string, to: string}>, npmPatch: boolean}}
+ */
+export function updatesFromFiles(files) {
+  const updates = [];
+  let npmPatch = false;
+  const pairUp = (minus, plus) => {
+    for (const [name, froms] of minus) {
+      const tos = plus.get(name);
+      if (!tos) continue;
+      for (const from of froms) for (const to of tos) if (from !== to) updates.push({ name, from, to });
+    }
+  };
+  const add = (map, name, value) => map.set(name, new Set([...(map.get(name) ?? []), value]));
+  for (const f of Array.isArray(files) ? files : []) {
+    if (typeof f?.patch !== 'string') continue;
+    const minus = new Map();
+    const plus = new Map();
+    if (f.filename === 'package.json') {
+      npmPatch = true;
+      for (const line of f.patch.split('\n')) {
+        const m = /^([-+])\s+"([^"]+)":\s*"([^"]*)",?\s*$/.exec(line);
+        /* 範囲の記号（^ ~ =）だけを落とす。>= や || や * のような書きかたは版として読まない */
+        if (m) add(m[1] === '-' ? minus : plus, m[2], m[3].replace(/^[\^~=]+/, ''));
+      }
+    } else if (/^\.github\/workflows\//.test(f.filename)) {
+      for (const line of f.patch.split('\n')) {
+        const m = /^([-+])(?![-+]{2}).*?\buses:\s*["']?([\w.-]+\/[\w./-]+)@([\w.-]+)/.exec(line);
+        if (m) add(m[1] === '-' ? minus : plus, m[2], m[3]);
+      }
+    }
+    pairUp(minus, plus);
+  }
+  return { updates, npmPatch };
+}
+
 /**
  * Dependabot が変えてよいファイルか（リポジトリの直下の package.json と lock、ワークフロー）。
  *
@@ -171,6 +227,9 @@ export function ciState(checkRuns, combined) {
   return { state: succeeded ? 'green' : 'none', failing };
 }
 
+/** 本文と差分の両方から読んだ同じ更新を、1 つにまとめて並べる */
+const listOf = (updates) => [...new Set(updates.map((u) => `${u.name} ${u.from} → ${u.to}`))].join('、');
+
 /**
  * 1 本の PR をどうするか決める。
  *
@@ -204,15 +263,29 @@ export function decide(pr, facts, now) {
     return stale ? { action: 'attention', reason: staleReason('下書き') } : { action: 'skip', reason: '下書き' };
   }
 
-  const { updates, problem } = parseUpdates(pr);
-  if (problem) return { action: 'attention', reason: `${problem}。人が見てからマージする` };
+  /* 版は本文と差分の両方から読み、どちらかでメジャーならメジャーとする。
+     本文は切られることがあるので、数が足りないかどうかは差分と合わせて見る */
+  const fromBody = parseUpdates(pr);
+  const fromFiles = updatesFromFiles(facts.files);
+  /* 同じ依存が両方に出たら差分のほうを使う（本文は「4 → 7」、差分は「v4 → v7」のように
+     書きかたが違うだけで、上がりかたは同じになる。^ の範囲の下限と入っている版は、
+     どちらも同じメジャーの中にあるため） */
+  const inFiles = new Set(fromFiles.updates.map((u) => u.name));
+  const updates = [...fromFiles.updates, ...fromBody.updates.filter((u) => !inFiles.has(u.name))];
+  const names = new Set(updates.map((u) => u.name));
+  const said = statedCount(pr);
+  if (/外す/.test(fromBody.problem ?? '')) return { action: 'attention', reason: `${fromBody.problem}。人が見てからマージする` };
+  if (names.size === 0) return { action: 'attention', reason: '本文からも差分からも版を読めない。人が見てからマージする' };
+  if (said !== null && names.size < said && !fromFiles.npmPatch) {
+    return { action: 'attention', reason: `${said} 件の更新のうち ${names.size} 件しか読めない。人が見てからマージする` };
+  }
   const major = updates.filter((u) => bumpKind(u.from, u.to) === 'major');
   if (major.length) {
-    return { action: 'attention', reason: `メジャー更新（${major.map((u) => `${u.name} ${u.from} → ${u.to}`).join('、')}）。人が見てからマージする` };
+    return { action: 'attention', reason: `メジャー更新（${listOf(major)}）。人が見てからマージする` };
   }
   const unread = updates.filter((u) => bumpKind(u.from, u.to) === 'unknown');
   if (unread.length) {
-    return { action: 'attention', reason: `版の上がりかたを読めない（${unread.map((u) => `${u.name} ${u.from} → ${u.to}`).join('、')}）。人が見てからマージする` };
+    return { action: 'attention', reason: `版の上がりかたを読めない（${listOf(unread)}）。人が見てからマージする` };
   }
 
   const files = facts.files ?? [];
@@ -253,7 +326,7 @@ export function decide(pr, facts, now) {
   if (facts.isSelf) {
     return { action: 'attention', reason: '入れてよい形だが、ポータル自身の PR は自動ではマージしない（PAT を持つワークフローがあるため）' };
   }
-  return { action: 'merge', reason: `${updates.map((u) => `${u.name} ${u.from} → ${u.to}`).join('、')}` };
+  return { action: 'merge', reason: listOf(updates) };
 }
 
 /**

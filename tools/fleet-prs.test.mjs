@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  DEPENDABOT, STALE_DAYS, bumpKind, ciState, decide, fileAllowed, inspectRepo, parseUpdates, summarize,
+  DEPENDABOT, STALE_DAYS, bumpKind, ciState, decide, fileAllowed, inspectRepo, parseUpdates, statedCount, summarize,
+  updatesFromFiles,
 } from './fleet-prs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -267,4 +268,71 @@ test('マージに失敗したら「マージした」に数えず、人に知�
   const { rows } = await patrol({ dryRun: false, mergeStatus: 405 });
   assert.equal(rows[0].action, 'attention');
   assert.match(rows[0].reason, /マージできなかった/);
+});
+
+/* ── 本文が切られた束ねた PR（2026-11-29 に、実物の 5 本がこうだった）──────── */
+
+/* Qalc #114 の package.json の差分（本文は 9 件のうち 5 件しか読めなかった） */
+const QALC_PATCH = [
+  '@@ -10,8 +10,8 @@',
+  '-    "lucide-react": "^1.28.0",',
+  '+    "lucide-react": "^1.77.0",',
+  '-    "react": "^19.2.8",',
+  '-    "react-dom": "^19.2.8"',
+  '+    "react": "^19.3.1",',
+  '+    "react-dom": "^19.3.1"',
+  '   },',
+  '-    "eslint-plugin-react-refresh": "^0.4.6",',
+  '+    "eslint-plugin-react-refresh": "^0.5.8",',
+].join('\n');
+const CUT = {
+  title: 'chore(deps): Bump the npm-minor-patch group with 9 updates',
+  body: 'Bumps the npm-minor-patch group with 9 updates in the / directory: …\n\nUpdates `lucide-react` from 1.28.0 to 1.77.0\n<details>…（ここで切られている）',
+};
+
+test('package.json の差分から版を読む（範囲の記号は落とす）', () => {
+  const { updates, npmPatch } = updatesFromFiles([{ filename: 'package.json', patch: QALC_PATCH }, { filename: 'package-lock.json' }]);
+  assert.equal(npmPatch, true);
+  assert.deepEqual(updates, [
+    { name: 'lucide-react', from: '1.28.0', to: '1.77.0' },
+    { name: 'react', from: '19.2.8', to: '19.3.1' },
+    { name: 'react-dom', from: '19.2.8', to: '19.3.1' },
+    { name: 'eslint-plugin-react-refresh', from: '0.4.6', to: '0.5.8' },
+  ]);
+});
+
+test('ワークフローの差分から Actions の版を読む', () => {
+  const patch = '@@ -1 +1 @@\n-      - uses: actions/checkout@v5\n+      - uses: actions/checkout@v7\n       - uses: actions/setup-node@v7\n';
+  assert.deepEqual(updatesFromFiles([{ filename: '.github/workflows/ci.yml', patch }]).updates,
+    [{ name: 'actions/checkout', from: 'v5', to: 'v7' }]);
+  assert.equal(statedCount({ title: 'bump the actions-major group with 2 updates' }), 2);
+  assert.equal(statedCount({ title: 'bump vite from 1.0.0 to 1.0.1' }), null);
+});
+
+test('本文が切られていても、package.json の差分ぜんぶが minor / patch ならマージする', () => {
+  const patch = QALC_PATCH.split('\n').filter((l) => !/eslint-plugin-react-refresh/.test(l)).join('\n');
+  const r = eligible(CUT, { files: [{ filename: 'package.json', patch }, { filename: 'package-lock.json' }] });
+  assert.equal(r.action, 'merge');
+  assert.equal(r.reason, 'lucide-react 1.28.0 → 1.77.0、react 19.2.8 → 19.3.1、react-dom 19.2.8 → 19.3.1');
+});
+
+test('本文に出ていない 0.x の minor も、差分から見つけてメジャーとして止める', () => {
+  const r = eligible(CUT, { files: [{ filename: 'package.json', patch: QALC_PATCH }, { filename: 'package-lock.json' }] });
+  assert.equal(r.action, 'attention');
+  assert.match(r.reason, /メジャー更新（eslint-plugin-react-refresh 0\.4\.6 → 0\.5\.8）/);
+});
+
+test('Actions の束ねた PR は、本文と差分を合わせても数が足りなければマージしない', () => {
+  const pr = { title: 'chore(deps): bump the actions-minor-patch group with 3 updates', body: 'Bumps the actions-minor-patch group with 3 updates…（切られている）' };
+  const patch = '-  uses: foo/bar@v1.1.0\n+  uses: foo/bar@v1.2.0\n-  uses: baz/qux@v2.0.1\n+  uses: baz/qux@v2.0.2\n';
+  const r = eligible(pr, { files: [{ filename: '.github/workflows/ci.yml', patch }] });
+  assert.equal(r.action, 'attention');
+  assert.match(r.reason, /3 件の更新のうち 2 件しか読めない/);
+});
+
+test('範囲の書きかたが版でないもの（>= や ||）は、読めないものとして止める', () => {
+  const patch = '-    "vite": ">=6 <7",\n+    "vite": ">=6.4 <7",\n';
+  const r = eligible({ title: 't', body: '' }, { files: [{ filename: 'package.json', patch }, { filename: 'package-lock.json' }] });
+  assert.equal(r.action, 'attention');
+  assert.match(r.reason, /版の上がりかたを読めない/);
 });
