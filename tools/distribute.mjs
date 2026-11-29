@@ -35,6 +35,7 @@ import { regenerationCommands } from './lib/distribute-regenerate.mjs';
 import { BRANCH_NAME, PR_TITLE, prCreateArgs } from './lib/distribute-pr.mjs';
 /* dependabot.yml の 2 本の正本のうち、どちらを配るか（2026-11-29。わけは lib の冒頭に）。 */
 import { DEPENDABOT_LOCAL, dependabotFacts, pickDependabot } from './lib/distribute-dependabot.mjs';
+import { AGENT_RULE_FILES } from './lib/agent-rules.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');
@@ -43,10 +44,10 @@ const BASE_DIR = path.resolve(REPO_ROOT, '..');
 const STANDARDS_DIR = path.join(REPO_ROOT, 'standards');
 const APPS_JSON = path.join(REPO_ROOT, 'data', 'apps.json');
 const STANDARDS_SKILLS_DIR = path.join(STANDARDS_DIR, 'skills');
-/* ⚠️ 正本は standards/ の下に置く（最重要ルール 3）。以前は配布元が
+/* ⚠️ ルールの正本は standards/agents/rules/ の下に置く（最重要ルール 3）。以前は配布元が
       .agents/rules/ を指していた。ポータル自身のローカルコピーが同時に正本
-      でもある形で、どちらが正なのか決められなくなっていた。 */
-const STANDARDS_RULE_FILE = path.join(STANDARDS_DIR, 'agents', 'rules', 'gigaschool-standards.md');
+      でもある形で、どちらが正なのか決められなくなっていた。
+      配るルールの表は tools/lib/agent-rules.mjs（原則と手順の 2 本）。 */
 /* Claude Code の常時ルール。中身はルール正本を 1 行で取りこむだけの殻で、
    ルール本文は持たない（同じ文を 2 か所に置かないため）。
    Antigravity は .agents/rules/ を直接読むが、Claude Code は
@@ -260,7 +261,8 @@ for (const repoName of targetRepos) {
         map.files.push({ canonical, local });
         mapChanged = true;
       };
-      ensureFile('agents/rules/gigaschool-standards.md', '.agents/rules/gigaschool-standards.md');
+      /* 原則と手順の 2 本（2026-11-29 に分けた。表は tools/lib/agent-rules.mjs） */
+      for (const [canonical, local] of AGENT_RULE_FILES) ensureFile(canonical, local);
       if (!fs.existsSync(path.join(repoDir, 'CLAUDE.md'))) {
         ensureFile('agents/CLAUDE.md', 'CLAUDE.md');
       }
@@ -392,8 +394,11 @@ for (const repoName of targetRepos) {
     // 3. Antigravity の Workspace Rules
     const agentsRulesDir = path.join(repoDir, '.agents', 'rules');
     fs.mkdirSync(agentsRulesDir, { recursive: true });
-    if (fs.existsSync(STANDARDS_RULE_FILE)) {
-      fs.copyFileSync(STANDARDS_RULE_FILE, path.join(agentsRulesDir, 'gigaschool-standards.md'));
+    /* 原則（gigaschool-standards.md）と手順（gigaschool-operations.md）。Antigravity は
+       .agents/rules/ を丸ごと読むので、両方を置く。Claude Code が取りこむのは原則だけ */
+    for (const [canonical, local] of AGENT_RULE_FILES) {
+      const src = path.join(STANDARDS_DIR, canonical);
+      if (fs.existsSync(src)) fs.copyFileSync(src, path.join(repoDir, local));
     }
 
     /* 3b. Claude Code の常時ルール（CLAUDE.md）。

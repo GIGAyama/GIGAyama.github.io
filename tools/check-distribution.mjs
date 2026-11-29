@@ -39,6 +39,7 @@ import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { NORMALIZERS, listFiles } from '../standards/check-drift.mjs';
+import { AGENT_RULE_FILES, RULES_IMPORT_LINE } from './lib/agent-rules.mjs';
 
 const execFileAsync = promisify(execFile);
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -260,9 +261,9 @@ export async function listRepos(owner) {
  */
 /* Claude Code の常時ルールは、この 1 行でルール正本を取りこむ。
    同じ文を CLAUDE.md と .agents/rules/ の 2 か所に置かないための形。 */
-export const RULES_IMPORT_LINE = '@.agents/rules/gigaschool-standards.md';
+export { RULES_IMPORT_LINE };
 
-const RULES_LOCAL = '.agents/rules/gigaschool-standards.md';
+const RULE_LOCALS = AGENT_RULE_FILES.map(([, local]) => local);
 const localsOf = (rows) => new Set(
   (Array.isArray(rows) ? rows : [])
     .map((r) => (r && typeof r.local === 'string' ? r.local.replace(/\/+$/, '') : ''))
@@ -293,11 +294,14 @@ export function agentContextProblems(map, claudeMd) {
   const files = localsOf(map?.files);
   const unmanaged = localsOf(map?.unmanaged);
 
-  if (!files.has(RULES_LOCAL) && !unmanaged.has(RULES_LOCAL)) {
-    problems.push(
-      `${RULES_LOCAL}: standards-map.json にありません`
-      + '（配ってはいますが照合されていないので、書き替えても緑のまま通ります）'
-    );
+  /* 原則と手順の 2 本とも（手順だけ照合が抜けると、Antigravity が読む手順が書き替え放題になる） */
+  for (const local of RULE_LOCALS) {
+    if (!files.has(local) && !unmanaged.has(local)) {
+      problems.push(
+        `${local}: standards-map.json にありません`
+        + '（配ってはいますが照合されていないので、書き替えても緑のまま通ります）'
+      );
+    }
   }
 
   if (files.has('CLAUDE.md')) return problems;   // files ループが 1 バイトずつ見ている

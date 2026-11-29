@@ -183,7 +183,7 @@
    "guardedBy": [
     {
      "file": "tools/distribute.mjs",
-     "contains": "ensureFile('agents/rules/gigaschool-standards.md'"
+     "contains": "for (const [canonical, local] of AGENT_RULE_FILES) ensureFile(canonical, local);"
     },
     {
      "file": "standards/check-drift.test.mjs",
@@ -192,6 +192,10 @@
     {
      "file": "tools/check-distribution.mjs",
      "contains": "agentContextProblems"
+    },
+    {
+     "file": "tools/lib/agent-rules.mjs",
+     "contains": "['agents/rules/gigaschool-standards.md', '.agents/rules/gigaschool-standards.md']"
     }
    ]
   },
@@ -1300,6 +1304,36 @@
     {
      "file": ".github/workflows/standards-ci.yml",
      "contains": "node --test tools/fleet-branches.test.mjs"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-29",
+   "symptom": "全リポジトリを付けたセッションで、指示だけで約 25 万字が読みこまれていた。各リポジトリの CLAUDE.md とそこから取りこむルール（1 本あたり約 5,100 字）が 44 本ぶん重なり、その半分は hook とスキルがすでに受けもっている手順の説明だった",
+   "guardedBy": [
+    {
+     "file": "tools/lib/agent-rules.test.mjs",
+     "contains": "いつも読む原則は、上限の字数に収める"
+    },
+    {
+     "file": "tools/lib/agent-rules.test.mjs",
+     "contains": "いつも読む側に、原則がそろっている"
+    },
+    {
+     "file": "tools/lib/agent-rules.test.mjs",
+     "contains": "Claude Code が取りこむのは原則だけ"
+    },
+    {
+     "file": "tools/lib/agent-rules.test.mjs",
+     "contains": "手順のファイルに、移した手順の全文がある"
+    },
+    {
+     "file": "tools/check-distribution.test.mjs",
+     "contains": "手順のファイルだけが対応表に無くても落ちる"
+    },
+    {
+     "file": ".github/workflows/standards-ci.yml",
+     "contains": "node --test tools/lib/agent-rules.test.mjs"
     }
    ]
   }

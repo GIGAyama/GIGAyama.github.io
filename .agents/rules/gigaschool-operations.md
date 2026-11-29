@@ -1,0 +1,1 @@
+../../standards/agents/rules/gigaschool-operations.md
