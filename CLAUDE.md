@@ -76,6 +76,7 @@ node tools/distribute.mjs --dry-run
 # 艦隊の状態（42本を1回で読む。1本ずつ歩くと文脈が埋まる）
 node tools/fleet-status.mjs --todo     # 違反 → 直し方 → 使う正本の道具
 node tools/fleet-ci.mjs                # 配布先の main で、いま赤いワークフロー（GitHub を読む）
+node tools/fleet-prs.mjs --dry-run     # 配布先の open な PR。毎晩これが入れてよいものをマージする
 node tools/verify-runtime.mjs          # 公開中の画面を実ブラウザで巡回して実測
 node tools/register-repos.mjs          # 台帳に無いリポジトリを、足すか人に聞くか（--apply で書く）
 ```
@@ -88,6 +89,7 @@ node tools/register-repos.mjs          # 台帳に無いリポジトリを、足
 | 毎朝 | 増えたリポジトリを台帳に足して、配布を起こす | `check-distribution.yml`（`register-repos.mjs`） |
 | 毎朝・配布のあと | 配っていない正本が無いか | `check-distribution.yml` |
 | 毎朝 | 配布先 43 本の main の CI・配布のトークンの期限 | `fleet-health.yml` |
+| 毎晩 | 配布先の Dependabot の PR を、入れてよいものはマージ。残りと 14 日以上開いている PR を知らせる | `fleet-prs.yml`（`fleet-prs.mjs`） |
 | 週 1 回 | 公開中の画面を実ブラウザで巡回（`--strict`） | `verify-runtime.yml` |
 | `standards/` を main に入れたとき | 正本を全リポジトリへ配る | `auto-distribute.yml` |
 

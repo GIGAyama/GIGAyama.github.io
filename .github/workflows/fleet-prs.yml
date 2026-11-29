@@ -1,0 +1,96 @@
+# 配布先の PR の見まわり。毎晩、ポータルの側から艦隊ぜんぶの open な PR を見る。
+#
+#   1. Dependabot の PR のうち、入れてよいもの（メジャーでない・CI が緑・main に
+#      追いついている）をマージする。遅れているものは Dependabot に追いつきを頼む
+#   2. 入れられないもの・14 日以上開いているものを、Issue 1 本で人に知らせる
+#   （どちらも tools/fleet-prs.mjs。条件の全部は冒頭に書いてある）
+#
+# ── なぜ要るのか ──────────────────────────────────────────
+#
+# 2026-11-28 に数えたら、艦隊の 36 本に Dependabot の PR が 144 本たまっていた。
+# 依存 1 つにつき 1 本の PR が立ち、誰もマージせず、知らされもしないまま
+# 8〜9 月から積もっていた。艦隊の見まわり（fleet-health.yml）は main の CI しか見ない。
+# 束ねる設定（standards/github/dependabot-*.yml）で本数は減るが、
+# 「マージする人がいない」「たまっても誰も知らない」はこちらが持つ。
+#
+# ── なぜ夜なのか ──────────────────────────────────────────
+#
+# マージすると、配布先の main で配信が走る。子どもが使っている時間に
+# 画面の中身を差し替えないよう、授業の無い夜に入れる。入れたあとの main の CI は、
+# 次の朝の見まわり（fleet-health.yml）が見る。
+#
+# ── トークン ──────────────────────────────────────────────
+#
+# マージと rebase の依頼は PAT_TOKEN で行う。GITHUB_TOKEN は自分のリポジトリにしか
+# 書けないうえ、GITHUB_TOKEN でマージした push では配布先のワークフロー（配信）が
+# 起動しない。緑でマージされたのに画面だけ古い、というエラーの出ない壊れ方になる。
+#
+# ⚠️ PAT を使うジョブなので、配布先のコードを checkout も実行もしない。
+#    tools/fleet-prs.mjs は GitHub API だけを読み書きする（テストで固定してある）。
+#    ここに npm ci やビルドを足すと、乗っ取られた版のインストールスクリプトが
+#    艦隊ぜんぶに書けるトークンを読める形になる。
+name: 配布先の PR の見まわり
+
+on:
+  schedule:
+    # GitHub の schedule は 1.6〜6.3 時間遅れる（2026-10〜11 の実測）。
+    # 遅れても翌朝の授業より前に終わる時刻に置く。
+    - cron: '7 10 * * *'       # UTC 10:07 ＝ 日本時間 19:07（遅れこみで 21 時〜翌 1 時半ごろ）
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write              # 人が見る PR があるとき、Issue にして届ける
+
+concurrency:
+  group: fleet-prs
+  cancel-in-progress: false  # マージの途中で止めない。あとの回は待たせる
+
+jobs:
+  prs:
+    name: Dependabot の PR を入れ、たまっているものを知らせる
+    runs-on: ubuntu-latest
+    # 44 本 × open な PR ぶんの GitHub API。ふつうは 1 分かからない
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # 見分けが壊れていたら、マージしてはいけないものを入れる
+      - name: 見分ける仕組みそのもののテスト
+        run: node --test tools/fleet-prs.test.mjs
+      # 無いまま進めると、読むだけは匿名で通り、マージだけが 401 で落ちる。
+      # 理由の見えない失敗を並べないよう、先に止めて理由を Issue に書く
+      - name: PAT_TOKEN があるか先に確かめる
+        if: github.ref == 'refs/heads/main'
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            msg='PAT_TOKEN が設定されていません。艦隊の PR をマージするには、リポジトリをまたげるトークンが要ります（docs/operations/pat-token.md）。'
+            echo "::error title=PAT_TOKEN が設定されていません::$msg"
+            echo "$msg" > "$RUNNER_TEMP/fleet-prs.txt"
+            exit 1
+          fi
+          echo "PAT_TOKEN は設定されています"
+      - name: 艦隊の PR を見まわる
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
+          # main 以外の枝から手で走らせた回は、見るだけにする（マージも rebase の依頼もしない）
+          DRY_RUN: ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
+        run: node tools/fleet-prs.mjs $DRY_RUN --report "$RUNNER_TEMP/fleet-prs.txt"
+      - name: 結果を Issue に知らせる
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ job.status }}
+        run: |
+          node tools/report-issue.mjs --key fleet-prs \
+            --title '🔴 配布先に、人が見る PR がたまっています' \
+            --status "$STATUS" \
+            --detail-file "$RUNNER_TEMP/fleet-prs.txt" \
+            --hint 'CI が赤い Dependabot の PR は、たいてい依存から作る生成物（vendor_*.html など）の作り直しが要る。Claude Code に「Dependabot の赤い PR を直して」と頼めば、作り直して入れられる。メジャー更新は中身を見てからマージし、入れないものは理由を書いて閉じる' \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

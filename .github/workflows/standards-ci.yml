@@ -112,6 +112,15 @@ jobs:
       # 配布のトークンの期限。「読めなかった」を「大丈夫」と言わないこと
       - name: 配布のトークンの期限を読む仕組みのテスト
         run: node --test tools/check-pat-expiry.test.mjs
+      # 配布先の Dependabot の PR を、毎晩マージするかどうか決めるところ（fleet-prs.yml）。
+      # メジャー・赤・遅れ・人のコミット・想定外のファイルを入れないことを固定してある。
+      # ここが崩れると、入れてはいけない更新が子どもの端末へ届く
+      - name: 配布先の PR を見まわる仕組みのテスト
+        run: node --test tools/fleet-prs.test.mjs
+      # dependabot.yml の 2 本の正本のどちらを配るか。初めて配るときに、いまの設定の
+      # 「npm を見るか」を覆さないこと（生成物を持つリポジトリで、必ず赤い PR を立てないため）
+      - name: dependabot.yml の正本の選び方のテスト
+        run: node --test tools/lib/distribute-dependabot.test.mjs
       # 実ブラウザ巡回の「突き合わせの計算」。巡回そのものは playwright が要るので
       # verify-runtime.yml が週次で行う。ここが緑でも「本番を見た」ことにはならない。
       - name: 実測ホストの突き合わせのテスト
@@ -259,8 +268,9 @@ jobs:
       # 気づくのは「開かない」と言われたときになる
       - name: 旧アドレスの受け皿が壊れていないか
         run: node tools/check-404-redirect.mjs
-      - name: 正本のワークフローが YAML として読めるか
-        run: python3 -c "import yaml,sys; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" standards/gas/deploy.yml
+      # dependabot.yml も同じ。壊れた設定を配ると、配布先では Dependabot が黙って止まる
+      - name: 正本のワークフローと dependabot.yml が YAML として読めるか
+        run: python3 -c "import yaml,sys; [yaml.safe_load(open(f)) for f in sys.argv[1:]]" standards/gas/deploy.yml standards/github/*.yml
       - name: 正本の構文検査
         run: |
           for f in standards/lib/*.mjs standards/sw/*.mjs standards/gas/*.mjs standards/fonts/*.mjs standards/vendor/*.mjs standards/check-drift.mjs standards/records/records-export.js standards/records/records-hub-client.js standards/web/giga-gas-client.js standards/web/giga-app-links.js standards/skills/*/scripts/*.mjs; do

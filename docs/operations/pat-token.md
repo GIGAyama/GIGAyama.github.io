@@ -7,6 +7,13 @@
 対象: `GIGAyama.github.io` の Settings（管理者のみ）
 所要: 5〜10 分
 
+⚠️ **2026-11-29 から、同じトークンをもう 1 か所で使っています。**
+`fleet-prs.yml`（毎晩の PR の見まわり）が、配布先の Dependabot の PR を
+マージし、遅れている PR に `@dependabot rebase` と書きこみます
+（`tools/fleet-prs.mjs`）。要る権限は下の表の Contents と Pull requests の
+2 つで、配布のために付けたものと同じです。**切れると、配布と一緒に
+Dependabot の PR のマージも止まります**（たまった PR は Issue `fleet-prs` に出ます）。
+
 ---
 
 ## 1. なぜ要るのか
@@ -187,6 +194,7 @@ node tools/distribute.mjs --dry-run --repo Typa
 ## 関連
 
 - `.github/workflows/auto-distribute.yml` — このトークンを使うワークフロー
+- `.github/workflows/fleet-prs.yml` / `tools/fleet-prs.mjs` — このトークンで、配布先の Dependabot の PR をマージする（2026-11-29 から）
 - `tools/distribute.mjs` — 実際に配る本体
 - `.github/workflows/fleet-health.yml` / `tools/check-pat-expiry.mjs` — 期限が近づいたら Issue で知らせる
 - `docs/architecture/SYSTEM_MASTER.md` §3.2 — 正本同期の全体像
