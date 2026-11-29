@@ -45,7 +45,7 @@ test('版の上がりかた: メジャー・マイナー・パッチと、読め
   const table = [
     ['7.1.0', '7.2.1', 'minor'], ['17.13.0', '17.14.0', 'minor'], ['1.2.3', '1.2.4', 'patch'],
     ['4', '5', 'major'], ['v4.1.0', 'v5.0.0', 'major'], ['5.3.0-browser', '5.5.2-browser', 'minor'],
-    ['0.4.1', '0.5.0', 'major'], // 0.x の minor は壊れうる
+    ['0.4.1', '0.5.0', 'minor'], // 0.x の minor も minor（Dependabot と同じ。2026-11-29 に運営者が決めた）
     ['0.4.1', '0.4.2', 'patch'],
     ['2.0.0', '1.9.0', 'unknown'], // 下がる
     ['1.0.0', '1.0.1-beta.1', 'unknown'], // 試しの版
@@ -103,10 +103,22 @@ test('メジャーでない・CI が緑・main に追いついている Dependab
   assert.equal(eligible().action, 'merge');
 });
 
-test('メジャー更新は、CI が緑でもマージしない（人が見る）', () => {
-  const r = eligible({ title: SINGLE_ACTION.title, body: SINGLE_ACTION.body });
+test('npm のメジャー更新は、CI が緑でもマージしない（人が見る。絶対安全規則 6）', () => {
+  const r = eligible({ title: 'chore(deps): bump vite from 7.3.1 to 8.0.0', body: 'Bumps [vite](https://github.com/vitejs/vite) from 7.3.1 to 8.0.0.\n' });
   assert.equal(r.action, 'attention');
-  assert.match(r.reason, /メジャー更新（actions\/deploy-pages 4 → 5）/);
+  assert.match(r.reason, /npm のメジャー更新（vite 7\.3\.1 → 8\.0\.0）/);
+});
+
+test('Actions のメジャー更新は、CI が緑ならマージする（2026-11-29 に運営者が決めた）', () => {
+  const pr = { title: SINGLE_ACTION.title, body: SINGLE_ACTION.body, head: { ref: 'dependabot/github_actions/actions/deploy-pages-5', sha: 'x' } };
+  const r = eligible(pr, { files: [{ filename: '.github/workflows/deploy.yml', patch: '-        uses: actions/deploy-pages@v4\n+        uses: actions/deploy-pages@v5\n' }] });
+  assert.equal(r.action, 'merge');
+  assert.equal(r.reason, 'actions/deploy-pages v4 → v5');
+});
+
+test('0.x の minor は、CI が緑ならマージする（Dependabot と同じ数えかた）', () => {
+  const pr = { title: 'chore(deps): bump lucide-react from 0.468.0 to 0.577.0', body: 'Bumps [lucide-react](https://lucide.dev) from 0.468.0 to 0.577.0.\n' };
+  assert.equal(eligible(pr).action, 'merge');
 });
 
 test('CI が赤ければマージしない。すぐ知らせる', () => {
@@ -316,10 +328,17 @@ test('本文が切られていても、package.json の差分ぜんぶが minor 
   assert.equal(r.reason, 'lucide-react 1.28.0 → 1.77.0、react 19.2.8 → 19.3.1、react-dom 19.2.8 → 19.3.1');
 });
 
-test('本文に出ていない 0.x の minor も、差分から見つけてメジャーとして止める', () => {
-  const r = eligible(CUT, { files: [{ filename: 'package.json', patch: QALC_PATCH }, { filename: 'package-lock.json' }] });
+test('本文に出ていない npm のメジャー更新も、差分から見つけて止める', () => {
+  const patch = `${QALC_PATCH}\n-    "vite": "^7.3.1",\n+    "vite": "^8.0.0",`;
+  const r = eligible(CUT, { files: [{ filename: 'package.json', patch }, { filename: 'package-lock.json' }] });
   assert.equal(r.action, 'attention');
-  assert.match(r.reason, /メジャー更新（eslint-plugin-react-refresh 0\.4\.6 → 0\.5\.8）/);
+  assert.match(r.reason, /npm のメジャー更新（vite 7\.3\.1 → 8\.0\.0）/);
+});
+
+test('本文に出ていない 0.x の minor は、差分から読んだうえで minor として入れる', () => {
+  const r = eligible(CUT, { files: [{ filename: 'package.json', patch: QALC_PATCH }, { filename: 'package-lock.json' }] });
+  assert.equal(r.action, 'merge');
+  assert.match(r.reason, /eslint-plugin-react-refresh 0\.4\.6 → 0\.5\.8/);
 });
 
 test('Actions の束ねた PR は、本文と差分を合わせても数が足りなければマージしない', () => {

@@ -141,7 +141,7 @@ graph TD
 | 配布そのものの失敗（403・マージできない） | `auto-distribute.yml` | `auto-distribute` |
 | 配布先 43 本の main の CI | `fleet-health.yml`（`tools/fleet-ci.mjs`） | `fleet-ci` |
 | 配布のトークンの期限（14 日前から） | `fleet-health.yml`（`tools/check-pat-expiry.mjs`） | `pat-token` |
-| 配布先の PR で人が見るもの（Dependabot の赤・メジャー、14 日以上開いている PR） | `fleet-prs.yml`（`tools/fleet-prs.mjs`。入れてよいものは自分でマージする） | `fleet-prs` |
+| 配布先の PR で人が見るもの（Dependabot の赤・npm のメジャー、14 日以上開いている PR） | `fleet-prs.yml`（`tools/fleet-prs.mjs`。入れてよいものは自分でマージする） | `fleet-prs` |
 | 朝の組み直し・画面写真の控え | `sync-updates.yml` | `sync-updates` |
 | 申請書に無い通信・開けないアプリ | `verify-runtime.yml`（`--strict`） | `verify-runtime` |
 | ポータルの main のテスト | `standards-ci.yml`（push のときだけ） | `standards-ci` |
@@ -219,7 +219,7 @@ graph TD
 | **2026-11-10** | 週次の実ブラウザ巡回が、**14 本の食い違いを出しながら毎回緑**だった | `--strict` を渡していなかったので何が出ても exit 0。結果は成果物の中にしか無く、誰も開かない。さらに文言が言いすぎで、「申請書に載っているが、**もう読んでいない**」と出していた。この巡回は入口を開くだけで何も押さないので、端末どうしの接続（PeerJS・STUN）やログイン、検索は原理的に見えない。信じて申請書から外すと、授業の途中で塞がれる。 | `--strict` を付け、落とすのは**危ない側だけ**（申請書に無いものを読んでいる／開けないアプリがある）。「－」では落とさない。文言を「開いた直後には読んでいない」に直し、外す前に実際に操作して確かめることを出力に書いた。赤は Issue になる。 |
 | **2026-11-10** | 配布 PR の本文から、肝心の 2 語が消えていた（43 本） | `distribute.mjs` が本文を**シェルの二重引用符の中**に入れて `gh pr create` へ渡していた。本文のバッククォート（`` `GIGAyama.github.io/standards/` ``・`` `auto-distribute` ``）をシェルがコマンドとして実行し、失敗して空文字に置きかえる。エラーにはならず、`sh: auto-distribute: not found` がログに出るだけ。同じ道具は、マージがぜんぶ失敗したリポジトリも「配った」に数えていた（`catch {}` が握りつぶす）。 | 引数を配列のまま `execFileSync` に渡す（`tools/lib/distribute-pr.mjs`）。子プロセスに実際に渡して、字のまま届くことをテストで固定。マージできなかったものは `Failed` に数え、理由を末尾にまとめて出す。 |
 | **2026-11-10** | 配布先の main が赤くても、集めて見る道具が無かった | 配布は配布先の CI を待たずに main へ入れる（`gh pr merge --admin`）。`check-distribution` は写しが同じかだけ、`fleet-status` は手元のクローンの持ちものだけを見る。「配ったせいで 1 本の検査が落ちた」は、そのリポジトリを開いた人しか知らない。 | `tools/fleet-ci.mjs` が 43 本の既定の枝について、ワークフローごとに最後に終わった回を集める（`fleet-health.yml` が毎朝）。走っている途中と取り消しは飛ばし、測れなかったものは緑に数えない。 |
-| **2026-11-28** | 艦隊の 36 本に、Dependabot の PR が **144 本たまっていた** | `dependabot.yml` は 36 本それぞれの手書き（33 通り）で、束ねる設定（groups）は 2 本にしか無く、依存 1 つにつき PR が 1 本立っていた。マージする人も、たまったことを知らせる道も無かった（`fleet-health.yml` は main の CI しか見ない）。8〜9 月の PR の CI は、当時の main に対する結果のまま残っていた。 | `dependabot.yml` を正本 2 本（`standards/github/dependabot-npm.yml`・`dependabot-actions.yml`）にそろえて配る。ひと月ぶんを種類ごとに 1 本へ束ね、npm のメジャーは受け取らず、Actions のメジャーは別の 1 本にし、出てから 7 日寝かせる。`tools/fleet-prs.mjs` が毎晩（`fleet-prs.yml`）、メジャーでない・CI が緑・main に追いついている Dependabot の PR だけを PAT でマージし、遅れていれば `@dependabot rebase` を頼む。残り（赤・メジャー・14 日以上開いている PR）は Issue（`fleet-prs`）で人に届ける。 |
+| **2026-11-28** | 艦隊の 36 本に、Dependabot の PR が **144 本たまっていた** | `dependabot.yml` は 36 本それぞれの手書き（33 通り）で、束ねる設定（groups）は 2 本にしか無く、依存 1 つにつき PR が 1 本立っていた。マージする人も、たまったことを知らせる道も無かった（`fleet-health.yml` は main の CI しか見ない）。8〜9 月の PR の CI は、当時の main に対する結果のまま残っていた。 | `dependabot.yml` を正本 2 本（`standards/github/dependabot-npm.yml`・`dependabot-actions.yml`）にそろえて配る。ひと月ぶんを種類ごとに 1 本へ束ね、npm のメジャーは受け取らず、Actions のメジャーは別の 1 本にし、出てから 7 日寝かせる。`tools/fleet-prs.mjs` が毎晩（`fleet-prs.yml`）、CI が緑・main に追いついている Dependabot の PR を PAT でマージし、遅れていれば `@dependabot rebase` を頼む。Actions のメジャーと 0.x の minor も入れ、npm のメジャーだけは人に回す（2026-11-29 に運営者が決めた。決まりは `tools/fleet-prs.mjs` の冒頭にだけ書く）。残り（赤・npm のメジャー・14 日以上開いている PR）は Issue（`fleet-prs`）で人に届ける。 |
 ---
 
 ## 6. AI開発エージェント（Antigravity / Claude Code）の行動指針

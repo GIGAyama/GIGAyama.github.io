@@ -1229,7 +1229,11 @@
    "guardedBy": [
     {
      "file": "tools/fleet-prs.test.mjs",
-     "contains": "メジャー更新は、CI が緑でもマージしない（人が見る）"
+     "contains": "npm のメジャー更新は、CI が緑でもマージしない"
+    },
+    {
+     "file": "tools/fleet-prs.test.mjs",
+     "contains": "Actions のメジャー更新は、CI が緑ならマージする"
     },
     {
      "file": "tools/fleet-prs.test.mjs",

@@ -1,7 +1,7 @@
 # 配布先の PR の見まわり。毎晩、ポータルの側から艦隊ぜんぶの open な PR を見る。
 #
-#   1. Dependabot の PR のうち、入れてよいもの（メジャーでない・CI が緑・main に
-#      追いついている）をマージする。遅れているものは Dependabot に追いつきを頼む
+#   1. Dependabot の PR のうち、入れてよいもの（CI が緑・main に追いついている。
+#      npm のメジャー更新は除く）をマージする。遅れているものは Dependabot に追いつきを頼む
 #   2. 入れられないもの・14 日以上開いているものを、Issue 1 本で人に知らせる
 #   （どちらも tools/fleet-prs.mjs。条件の全部は冒頭に書いてある）
 #
@@ -92,5 +92,5 @@ jobs:
             --title '🔴 配布先に、人が見る PR がたまっています' \
             --status "$STATUS" \
             --detail-file "$RUNNER_TEMP/fleet-prs.txt" \
-            --hint 'CI が赤い Dependabot の PR は、たいてい依存から作る生成物（vendor_*.html など）の作り直しが要る。Claude Code に「Dependabot の赤い PR を直して」と頼めば、作り直して入れられる。メジャー更新は中身を見てからマージし、入れないものは理由を書いて閉じる' \
+            --hint 'CI が赤い Dependabot の PR は、たいてい依存から作る生成物（vendor_*.html など）の作り直しが要る。Claude Code に「Dependabot の赤い PR を直して」と頼めば、作り直して入れられる。npm のメジャー更新は中身を見てからマージし、入れないものは理由を書いて閉じる' \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
