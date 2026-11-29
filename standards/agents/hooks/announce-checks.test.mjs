@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { availableChecks, announcement } from './announce-checks.mjs';
+import { availableChecks, availableMeasures, announcement } from './announce-checks.mjs';
 
 function repo(files) {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'announce-'));
@@ -127,5 +127,44 @@ test('build が無いリポジトリでは「build のあとに」と言わな�
   const dir = repo({ 'package.json': pkg({ check: 'node x.mjs' }) });
   try {
     assert.deepEqual(availableChecks(dir), ['npm run check']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* ── 画面の実測（giga-measure）──────────────────────────── */
+
+const MEASURE = '.claude/skills/giga-measure/scripts/measure-ui.mjs';
+
+test('実測の道具と開くページが在れば、実測のコマンドを出す', () => {
+  const dir = repo({ [MEASURE]: '// x', 'index.html': '<p>x</p>' });
+  try {
+    const m = availableMeasures(dir);
+    assert.ok(m.some((c) => c.startsWith(`node ${MEASURE}`)), m.join('\n'));
+    assert.match(announcement(dir), /画面を直したら/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('開くページが無い・GAS のアプリでは、実測のコマンドを出さない（測れなかったで終わる案内にしない）', () => {
+  const none = repo({ [MEASURE]: '// x' });
+  const gas = repo({ [MEASURE]: '// x', 'appsscript.json': '{}', 'index.html': '<p>x</p>' });
+  try {
+    assert.deepEqual(availableMeasures(none), []);
+    assert.deepEqual(availableMeasures(gas), []);
+  } finally {
+    fs.rmSync(none, { recursive: true, force: true });
+    fs.rmSync(gas, { recursive: true, force: true });
+  }
+});
+
+test('道具が配られていなければ出さない。リポジトリ独自の measure の script は出す', () => {
+  const dir = repo({ 'index.html': '<p>x</p>', 'package.json': pkg({ measure: 'node tools/measure.mjs', 'measure:pwa': 'node tools/measure-pwa.mjs', measurement: 'x' }) });
+  try {
+    assert.deepEqual(availableMeasures(dir), ['npm run measure', 'npm run measure:pwa']);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('ビルドするリポジトリでは、dist が無くても出す（ビルドしてから測る）', () => {
+  const dir = repo({ [MEASURE]: '// x', 'package.json': pkg({ build: 'vite build' }) });
+  try {
+    assert.equal(availableMeasures(dir).length, 1);
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

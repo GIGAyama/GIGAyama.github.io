@@ -46,7 +46,8 @@
    "giga-reviewer",
    "giga-fleet",
    "giga-manual",
-   "giga-changelog"
+   "giga-changelog",
+   "giga-measure"
   ],
   "extra": [
    "Blackboard_Timer",

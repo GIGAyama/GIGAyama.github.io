@@ -1336,6 +1336,40 @@
      "contains": "node --test tools/lib/agent-rules.test.mjs"
     }
    ]
+  },
+  {
+   "date": "2026-11-29",
+   "symptom": "10 本のリポジトリに、それぞれ手書きの「実ブラウザで測る」道具（200〜480 行）があり、細かいところが食い違っていた。8 本は半透明の色を透明度で割って明るく読み、3.19 しか無いコントラストを 4.45 と出していた。1 本は SW の版を決め打ちの文字列で書きかえていて、更新の検査が一度も働かなかった。残りの 34 本には道具そのものが無かった",
+   "guardedBy": [
+    {
+     "file": "standards/skills/giga-measure/scripts/measure-lib.test.mjs",
+     "contains": "終わり方: 見つからなければ 0、見つかれば 1、測れなければ 2"
+    },
+    {
+     "file": "standards/skills/giga-measure/scripts/measure-lib.test.mjs",
+     "contains": "何も描かれていない画面は、見つかったもの 0 件でも「測れなかった」にする"
+    },
+    {
+     "file": "standards/skills/giga-measure/scripts/measure-lib.test.mjs",
+     "contains": "タップ領域の下限: 引数 > quality.config.json > 既定 44"
+    },
+    {
+     "file": "standards/skills/giga-measure/scripts/measure-ui.browser-check.mjs",
+     "contains": "測れなかったときは 2 で終わる"
+    },
+    {
+     "file": "tools/lib/measure-parity.test.mjs",
+     "contains": "宣言していない外部ホストの選び方が、正本（verify-no-external）と同じ"
+    },
+    {
+     "file": ".github/workflows/measure-ci.yml",
+     "contains": "node --test standards/skills/giga-measure/scripts/inpage.browser-check.mjs"
+    },
+    {
+     "file": "standards/agents/hooks/announce-checks.test.mjs",
+     "contains": "実測の道具と開くページが在れば、実測のコマンドを出す"
+    }
+   ]
   }
  ]
 }
