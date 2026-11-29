@@ -30,6 +30,8 @@
 | `web/giga-sw-updater.test.mjs` | 更新通知トーストの単体テスト | 新規 |
 | `web/giga-app-links.js` | 画面から「つかいかた・利用規約・プライバシー」へつなぐ 3 本のリンク | 新規 |
 | `web/giga-app-links.test.mjs` | 行き先の組み立ての検査（node:vm で実際に動かす） | 新規 |
+| `github/dependabot-npm.yml` | `.github/dependabot.yml`（npm と Actions）。ひと月ぶんを種類ごとに 1 本へ束ね、npm のメジャーは受け取らず、7 日寝かせる | 新規（2026-11-29。PR が 144 本たまっていた） |
+| `github/dependabot-actions.yml` | `.github/dependabot.yml`（Actions だけ）。どちらを配るかは `tools/lib/distribute-dependabot.mjs` が初めて配るときに選ぶ | 新規（同上） |
 | `skills/devlog-article/` | 開発記録（`/devlog/`）を書くスキル | 新規 |
 | `skills/note-article/` | note の紹介記事を書くスキル | 書き手の手元の版（下記）|
 | `skills/giga-manual/` | 使い方マニュアル（`docs/manual/`）を書くスキル | 新規 |

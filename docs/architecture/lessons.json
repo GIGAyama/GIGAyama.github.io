@@ -1222,6 +1222,40 @@
      "contains": "node tools/check-pat-expiry.mjs"
     }
    ]
+  },
+  {
+   "date": "2026-11-28",
+   "symptom": "艦隊の 36 本に Dependabot の PR が 144 本たまっていた。dependabot.yml は 36 本それぞれの手書きで、束ねる設定は 2 本にしか無く、依存 1 つにつき PR が 1 本立っていた。マージする人も、たまったことを知らせる道も無く、8〜9 月の PR の CI は当時の main に対する結果のまま残っていた",
+   "guardedBy": [
+    {
+     "file": "tools/fleet-prs.test.mjs",
+     "contains": "メジャー更新は、CI が緑でもマージしない（人が見る）"
+    },
+    {
+     "file": "tools/fleet-prs.test.mjs",
+     "contains": "main より遅れていれば、マージせず rebase を頼む"
+    },
+    {
+     "file": "tools/fleet-prs.test.mjs",
+     "contains": "1 本だけマージし、もう 1 本には rebase を頼む"
+    },
+    {
+     "file": "tools/fleet-prs.test.mjs",
+     "contains": "PAT を持つこの道具は、配布先のコードを動かさない"
+    },
+    {
+     "file": "tools/lib/distribute-dependabot.test.mjs",
+     "contains": "どの見はりも、束ねて（groups）・7 日寝かせる（cooldown）"
+    },
+    {
+     "file": ".github/workflows/fleet-prs.yml",
+     "contains": "node tools/fleet-prs.mjs"
+    },
+    {
+     "file": "tools/distribute.mjs",
+     "contains": "DEPENDABOT_LOCAL"
+    }
+   ]
   }
  ]
 }

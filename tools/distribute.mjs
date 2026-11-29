@@ -33,6 +33,8 @@ import { regenerationCommands } from './lib/distribute-regenerate.mjs';
 /* PR の題・本文・枝の名前。本文をシェルの文字列につなぐと、バッククォートの中が
    コマンドとして実行されて消える（2026-11-10。わけは lib/distribute-pr.mjs に）。 */
 import { BRANCH_NAME, PR_TITLE, prCreateArgs } from './lib/distribute-pr.mjs';
+/* dependabot.yml の 2 本の正本のうち、どちらを配るか（2026-11-29。わけは lib の冒頭に）。 */
+import { DEPENDABOT_LOCAL, dependabotFacts, pickDependabot } from './lib/distribute-dependabot.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(HERE, '..');
@@ -263,6 +265,17 @@ for (const repoName of targetRepos) {
         ensureFile('agents/CLAUDE.md', 'CLAUDE.md');
       }
       for (const [canonical, local] of AGENT_RUNTIME_FILES) ensureFile(canonical, local);
+
+      /* dependabot.yml も正本から配る（2026-11-29）。
+       *
+       * 2026-11-28 に、Dependabot の PR が 36 本に 144 本たまっていた。
+       * 手書きの設定が 33 通りあり、束ねる設定（groups）は 2 本にしか無かった。
+       * 2 本の正本のどちらにするかは、対応表にまだ行が無いとき（＝初めて配るとき）
+       * だけ選ぶ。選んだ結果はこの行の canonical に残るので、2 回目からはその行が正
+       * （人が対応表で切り替えたものを、次の配布で覆さない）。 */
+      ensureFile(pickDependabot(dependabotFacts(repoDir, {
+        exists: fs.existsSync, read: (p) => fs.readFileSync(p, 'utf8'), join: path.join,
+      })), DEPENDABOT_LOCAL);
 
       if (mapChanged) {
         fs.writeFileSync(mapPath, JSON.stringify(map, null, 2) + '\n', 'utf-8');
