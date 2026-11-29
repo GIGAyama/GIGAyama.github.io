@@ -6,7 +6,9 @@
 
 ⚠️ **上の 1 行を消さないこと。** 艦隊共通のルール（Zero-CDN・Zero-PII・正本同期）は
 `standards/agents/rules/gigaschool-standards.md` に 1 本だけ置いてあり、
-Claude Code はこの取りこみを通して読む。以下はポータル固有の話だけを書く。
+Claude Code はこの取りこみを通して読む。検査の走らせ方と更新ログの書き方の全文は
+`standards/agents/rules/gigaschool-operations.md`（取りこまない。コミットの前に読む）。
+以下はポータル固有の話だけを書く。
 
 ## マスター仕様書
 本システムの全体像、アーキテクチャ、データフロー、障害教訓については、以下を参照してください：
@@ -114,7 +116,8 @@ node tools/register-repos.mjs          # 台帳に無いリポジトリを、足
 | --- | --- | --- |
 | `.claude/skills/<名前>/` | Claude Code | 正本 `standards/skills/` へのシンボリックリンク |
 | `.agents/skills/<名前>/` | Antigravity（Gemini） | 同上 |
-| `.agents/rules/gigaschool-standards.md` | Antigravity | 正本 `standards/agents/rules/` へのシンボリックリンク |
+| `.agents/rules/gigaschool-standards.md` | Antigravity・Claude Code（`CLAUDE.md` から取りこむ） | 原則。正本 `standards/agents/rules/` へのシンボリックリンク |
+| `.agents/rules/gigaschool-operations.md` | Antigravity（Claude Code はコミットの前に読む） | 検査の走らせ方と更新ログの書き方の全文。同上 |
 | `CLAUDE.md`（リポジトリ直下） | Claude Code | 上のルールを `@` で取りこむ。正本は `standards/agents/CLAUDE.md` |
 | `.claude/settings.json` ＋ `.claude/hooks/` | Claude Code | 正本 `standards/agents/`。`guard-canonical` は配布先でだけ働く（下記）。`remind-changelog` は**ポータルでも働く** |
 | `.claude/agents/` | Claude Code | 正本 `standards/agents/subagents/`。`giga-auditor`（疑う側に立って調べる）と `giga-migrator`（v5 ゲートを 1 本ずつ移行する） |
@@ -152,6 +155,13 @@ stdio の JSON-RPC を Node 標準だけで書いてある）。
 2026-08-29 まで後者を配っていなかったので、**40 本で Claude Code だけが
 Zero-CDN も Zero-PII も知らないまま作業を始めていた。**
 ルール本文は 1 本のまま、入口だけを 2 か所に置いて解いてある。
+
+⚠️ **いつも読む指示を太らせない（2026-11-29）。** 全リポジトリを付けたセッションでは、
+各リポジトリの `CLAUDE.md` と取りこむルールが 44 本ぶん読みこまれ、指示だけで約 25 万字あった。
+だから原則（`gigaschool-standards.md`）と手順（`gigaschool-operations.md`）を分け、
+Claude Code が取りこむのは原則だけにした（Antigravity は `.agents/rules/` を丸ごと読む）。
+原則は 2,500 字、配る `CLAUDE.md` は 600 字までにしてあり、超えると
+`tools/lib/agent-rules.test.mjs` が落とす。手順や説明は手順の側に足すこと。
 
 **ポータルは正本を持つ側なので、写しを作らずリンクを張る。**
 配布先には `distribute.mjs` が両方の置き場へ**写す**（`SKILL_ROOTS`）。

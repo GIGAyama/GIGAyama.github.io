@@ -48,6 +48,10 @@
    "reason": "正本 standards/agents/rules/gigaschool-standards.md へのシンボリックリンク。配布元をポータルのローカルコピーにしていたのをやめ、standards/ 配下へ移した（2026-08-28）"
   },
   {
+   "local": ".agents/rules/gigaschool-operations.md",
+   "reason": "正本 standards/agents/rules/gigaschool-operations.md へのシンボリックリンク。原則と手順を 2 本に分けたときに足した（2026-11-29）。Antigravity は .agents/rules/ を丸ごと読む"
+  },
+  {
    "local": "CLAUDE.md",
    "reason": "ポータル固有の手引きを持つ（2026-08-29）。艦隊共通のルールは冒頭の @.agents/rules/gigaschool-standards.md で取りこむ。配布物の正本は standards/agents/CLAUDE.md"
   },

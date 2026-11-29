@@ -8,6 +8,7 @@ import {
   normalized, parseSymref, namesFromRepoPage, skillsOf,
   agentContextProblems, agentContextNeedsBody, RULES_IMPORT_LINE,
 } from './check-distribution.mjs';
+import { AGENT_RULE_FILES } from './lib/agent-rules.mjs';
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const ledger = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, 'tools/distribution.json'), 'utf8'));
@@ -176,6 +177,18 @@ test('実際の台帳を、正本にあるスキル名と突き合わせても�
  * 42 本へ配られていたのに、どの standards-map.json にも載っていなかった。
  * 載っていないものは誰も見ないので、書き替えても緑のまま通る。 */
 
+/* 原則と手順の 2 本（2026-11-29 に分けた）。どちらも照合の対象でなければならない */
+const RULE_ROWS = AGENT_RULE_FILES.map(([canonical, local]) => ({ canonical, local }));
+
+test('手順のファイルだけが対応表に無くても落ちる（原則だけ照合していても、手順は書き替え放題になる）', () => {
+  const map = { files: [RULE_ROWS[0], { canonical: 'agents/CLAUDE.md', local: 'CLAUDE.md' }] };
+  const problems = agentContextProblems(map, undefined);
+  assert.ok(
+    problems.some((p) => p.includes('.agents/rules/gigaschool-operations.md') && p.includes('照合されていない')),
+    problems.join('\n'),
+  );
+});
+
 test('ルールファイルが対応表に無ければ落ちる（配ってはいるが無検査）', () => {
   const problems = agentContextProblems({ files: [], unmanaged: [{ local: 'CLAUDE.md' }] }, 'x\n@.agents/rules/gigaschool-standards.md\n');
   assert.ok(
@@ -187,7 +200,7 @@ test('ルールファイルが対応表に無ければ落ちる（配っては�
 test('ルールファイルが files に載っていれば通る', () => {
   const map = {
     files: [
-      { canonical: 'agents/rules/gigaschool-standards.md', local: '.agents/rules/gigaschool-standards.md' },
+      ...RULE_ROWS,
       { canonical: 'agents/CLAUDE.md', local: 'CLAUDE.md' },
     ],
   };
@@ -195,14 +208,14 @@ test('ルールファイルが files に載っていれば通る', () => {
 });
 
 test('CLAUDE.md が対応表にも unmanaged にも無ければ落ちる', () => {
-  const map = { files: [{ canonical: 'agents/rules/gigaschool-standards.md', local: '.agents/rules/gigaschool-standards.md' }] };
+  const map = { files: [...RULE_ROWS] };
   const problems = agentContextProblems(map, undefined);
   assert.ok(problems.some((p) => p.startsWith('CLAUDE.md:')), problems.join('\n'));
 });
 
 test('独自の CLAUDE.md でも、取りこみ 1 行が無ければ落ちる', () => {
   const map = {
-    files: [{ canonical: 'agents/rules/gigaschool-standards.md', local: '.agents/rules/gigaschool-standards.md' }],
+    files: [...RULE_ROWS],
     unmanaged: [{ local: 'CLAUDE.md', reason: 'このアプリ固有の手引き' }],
   };
   const problems = agentContextProblems(map, '# 独自の手引き\n\nルールは書いていない\n');
@@ -211,7 +224,7 @@ test('独自の CLAUDE.md でも、取りこみ 1 行が無ければ落ちる', 
 
 test('独自の CLAUDE.md でも、取りこみ 1 行が在れば通る', () => {
   const map = {
-    files: [{ canonical: 'agents/rules/gigaschool-standards.md', local: '.agents/rules/gigaschool-standards.md' }],
+    files: [...RULE_ROWS],
     unmanaged: [{ local: 'CLAUDE.md', reason: 'このアプリ固有の手引き' }],
   };
   assert.deepEqual(
@@ -222,7 +235,7 @@ test('独自の CLAUDE.md でも、取りこみ 1 行が在れば通る', () => 
 
 test('宣言はあるのにファイルが無ければ落ちる', () => {
   const map = {
-    files: [{ canonical: 'agents/rules/gigaschool-standards.md', local: '.agents/rules/gigaschool-standards.md' }],
+    files: [...RULE_ROWS],
     unmanaged: [{ local: 'CLAUDE.md', reason: '独自' }],
   };
   const problems = agentContextProblems(map, null);
