@@ -1,13 +1,23 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_TAP_MIN_PX, VIEWPORTS, declaredHosts, ignoredError, isGasApp, pickRoot, resolveTapMin, summarize, undeclared,
+  isBuildEntry, DEFAULT_TAP_MIN_PX, VIEWPORTS, declaredHosts, ignoredError, isGasApp, pickRoot, resolveTapMin, summarize, undeclared,
 } from './measure-lib.mjs';
 
-const fsOf = (files, pkg) => ({
-  exists: (p) => files.some((f) => p === `/r/${f}`),
-  read: () => { if (!pkg) throw new Error('no package.json'); return JSON.stringify(pkg); },
-});
+/* files: 在るファイルの一覧（配列）か、{ パス: 中身 }。pkg は package.json の中身 */
+const fsOf = (files, pkg) => {
+  const map = Array.isArray(files) ? Object.fromEntries(files.map((f) => [f, '<p>x</p>'])) : files;
+  return {
+    exists: (p) => Object.keys(map).some((f) => p === `/r/${f}`),
+    read: (p) => {
+      if (p === '/r/package.json') { if (!pkg) throw new Error('no package.json'); return JSON.stringify(pkg); }
+      const hit = Object.keys(map).find((f) => p === `/r/${f}`);
+      if (hit === undefined) throw new Error('ENOENT');
+      return map[hit];
+    },
+  };
+};
+const VITE_ENTRY = '<div id="root"></div><script type="module" src="/src/main.tsx"></script>';
 
 test('タップ領域の下限: 引数 > quality.config.json > 既定 44（どこから来た値かも返す）', () => {
   assert.equal(DEFAULT_TAP_MIN_PX, 44);
@@ -21,10 +31,12 @@ test('タップ領域の下限: 引数 > quality.config.json > 既定 44（ど�
   assert.equal(resolveTapMin({ cli: 'abc', config: { measure: { tapMinPx: 0 } } }).px, 44);
 });
 
-test('配るフォルダ: dist があれば dist、ビルドする repo で dist が無ければ止める（ビルド前の入口を測らない）', () => {
-  assert.equal(pickRoot('/r', fsOf(['dist/index.html', 'index.html'], { scripts: { build: 'vite build' } })).root, 'dist');
+test('配るフォルダ: dist があれば dist、ビルド前の入口しか無ければ止める（ビルド前の入口を測らない）', () => {
+  assert.equal(pickRoot('/r', fsOf({ 'dist/index.html': '<p>x</p>', 'index.html': VITE_ENTRY }, { scripts: { build: 'vite build' } })).root, 'dist');
   assert.match(pickRoot('/r', fsOf(['dist/index.html'], { scripts: { build: 'vite build' } })).why, /npm run build/);
-  assert.match(pickRoot('/r', fsOf(['index.html'], { scripts: { build: 'vite build' } })).error, /npm run build/);
+  assert.match(pickRoot('/r', fsOf({ 'index.html': VITE_ENTRY }, { scripts: { build: 'vite build' } })).error, /npm run build/);
+  /* build で SW の版を刻むだけの repo は、直下の index.html がそのまま配っているもの */
+  assert.equal(pickRoot('/r', fsOf({ 'index.html': '<script src="app.js"></script>' }, { scripts: { build: 'node tools/build-sw.mjs' } })).root, '.');
   assert.equal(pickRoot('/r', fsOf(['index.html'], null)).root, '.');
   assert.equal(pickRoot('/r', fsOf(['docs/index.html'], null)).root, 'docs');
   assert.match(pickRoot('/r', fsOf([], null)).error, /index\.html/);
@@ -82,4 +94,29 @@ test('記録に、しきい値の出どころと画面写真の場所を出す�
   const text = out.lines.join('\n');
   assert.match(text, /dist を配って開いた。タップ領域の下限 48px: quality\.config\.json/);
   assert.match(text, /画面写真: \/tmp\/S\.png/);
+});
+
+test('ビルド前の入口の見分け（/src/ の下や .tsx を指す script）', () => {
+  assert.equal(isBuildEntry(VITE_ENTRY), true);
+  assert.equal(isBuildEntry('<script type="module" src="./src/main.js"></script>'), true);
+  assert.equal(isBuildEntry('<script type="module" src="/app.tsx"></script>'), true);
+  assert.equal(isBuildEntry('<script src="js/app.js"></script><script src="./assets/index-abc.js"></script>'), false);
+});
+
+test('同じものが 3 つの大きさで出たら 1 行にまとめ、どの大きさで出たかを添える', () => {
+  const tap = { selector: 'a.brand', label: 'トップ', width: 153, height: 42 };
+  const out = summarize({ root: '.', tapMin, viewports: [
+    view({ scan: scan({ taps: [tap] }) }),
+    view({ ...VIEWPORTS[1], scan: scan({ taps: [{ ...tap, width: 160 }] }) }),
+    view({ ...VIEWPORTS[2], scan: scan() }),
+  ] });
+  const text = out.lines.join('\n');
+  assert.equal(out.findings, 1);
+  assert.match(text, /タップ領域が小さい（1 件）\n  a\.brand「トップ」 153×42px  \[S・M\]/);
+});
+
+test('開けていないときに、どこを開いたかを言わない', () => {
+  const out = summarize({ tapMin, viewports: [], notMeasured: ['Google Apps Script のアプリは、手元では開けません'] });
+  assert.doesNotMatch(out.lines[0], /を配って開いた/);
+  assert.equal(out.code, 2);
 });

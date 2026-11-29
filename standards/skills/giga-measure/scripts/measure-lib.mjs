@@ -53,22 +53,30 @@ export function isGasApp(repoDir, exists = fs.existsSync) {
   return exists(path.join(repoDir, 'appsscript.json'));
 }
 
+/** Vite などの、ビルド前の入口か（/src/main.tsx のような、ブラウザがそのままでは読めないものを指している） */
+export function isBuildEntry(html) {
+  return /<script[^>]*\bsrc=["'](?:\.?\/)?src\/[^"']+["']/i.test(html)
+    || /<script[^>]*\bsrc=["'][^"']+\.(?:tsx|jsx|ts)(?:\?[^"']*)?["']/i.test(html);
+}
+
 /**
  * どのフォルダを配って開くか。
  *   dist/index.html が在れば dist（ビルドする repo は、ビルドしたものが本番と同じ）
- *   直下に index.html が在れば直下
+ *   直下に index.html が在れば直下（ただし、ビルド前の入口なら止める）
  *   docs/index.html が在れば docs
  * どれも無ければ、理由つきで止める（推測で別のものを測らない）。
+ * ⚠️ 「package.json に build がある」だけでは、ビルド前の入口とは決めない。build で
+ *    SW の版を刻むだけの repo は、直下の index.html がそのまま配っているものである。
  */
 export function pickRoot(repoDir, { exists = fs.existsSync, read = fs.readFileSync } = {}) {
   const has = (p) => exists(path.join(repoDir, p));
+  const text = (p) => { try { return String(read(path.join(repoDir, p), 'utf8')); } catch { return ''; } };
   let scripts = {};
-  try { scripts = JSON.parse(read(path.join(repoDir, 'package.json'), 'utf8')).scripts || {}; } catch { /* package.json が無い repo もある */ }
+  try { scripts = JSON.parse(text('package.json')).scripts || {}; } catch { /* package.json が無い repo もある */ }
   if (has('dist/index.html')) {
     return { root: 'dist', why: scripts.build ? 'ビルドした成果物（⚠️ 直したあとに npm run build を走らせてから測ること）' : 'ビルドした成果物' };
   }
-  if (scripts.build && has('index.html') && !has('docs/index.html')) {
-    /* Vite などは、直下の index.html がビルド前の入口で、そのままでは開けない */
+  if (has('index.html') && isBuildEntry(text('index.html'))) {
     return { error: 'dist/ がありません。先に npm run build を走らせてください（直下の index.html はビルド前の入口です）' };
   }
   if (has('index.html')) return { root: '.', why: 'リポジトリ直下の index.html' };
@@ -131,25 +139,36 @@ export function summarize(report) {
     if (!s) continue;
     if (!(s.textChars > 0) && !(s.checked?.taps > 0)) notMeasured.push(`${v.name}: 画面に何も描かれていません（読みこみの失敗か、開く場所の取りちがえ）`);
   }
-  lines.push(`画面の実測（${report.root ?? '?'} を配って開いた。タップ領域の下限 ${report.tapMin?.px ?? '?'}px: ${report.tapMin?.source ?? ''}）`);
-  let findings = 0;
-  const add = (title, rows) => {
-    if (!rows.length) return;
-    findings += rows.length;
-    lines.push('', `${title}（${rows.length} 件）`, ...rows.map((r) => `  ${r}`));
+  const opened = report.root ? `${report.root} を配って開いた。` : '';
+  lines.push(`画面の実測（${opened}タップ領域の下限 ${report.tapMin?.px ?? '?'}px: ${report.tapMin?.source ?? ''}）`);
+  /* 見つかったものは、種類ごとにまとめる。同じものが 3 つの大きさで出たら 1 行にし、
+     どの大きさで出たかを添える（数字は、いちばん狭い画面で見たときのもの） */
+  const CATS = ['タップ領域が小さい', '文字が背景と見分けにくい', '横にはみ出している', 'JS のエラー', 'CSP 違反', '宣言していない外部への通信（Zero-CDN）'];
+  const found = new Map(CATS.map((c) => [c, new Map()]));
+  const note = (cat, key, text, view) => {
+    const m = found.get(cat);
+    if (!m.has(key)) m.set(key, { text, views: [] });
+    if (!m.get(key).views.includes(view)) m.get(key).views.push(view);
   };
   for (const v of views) {
+    const tag = `${v.name}${v.colorScheme === 'dark' ? '（暗）' : ''}`;
     lines.push('', `■ ${v.label ?? v.name}${v.colorScheme === 'dark' ? '・暗い配色' : ''}`
       + (v.scan ? `  タップ ${v.scan.checked?.taps ?? 0} 個・文字 ${v.scan.checked?.texts ?? 0} か所を見た` : '')
       + (v.screenshot ? `\n  画面写真: ${v.screenshot}` : ''));
     const s = v.scan ?? {};
-    add('タップ領域が小さい', (s.taps ?? []).map((t) => `${t.selector}「${t.label}」 ${Math.round(t.width)}×${Math.round(t.height)}px`));
-    add('文字が背景と見分けにくい', (s.contrast ?? []).map((c) => `${c.selector}「${c.text}」 ${c.ratio}（${c.required} 以上が要る） 文字 ${c.color} / 背景 ${c.background}`));
-    add('横にはみ出している', (s.overflow?.offenders ?? []).map((o) => `${o.selector}（右端 ${Math.round(o.right)}px / 画面 ${s.overflow.clientWidth}px）`));
-    add('JS のエラー', (v.errors ?? []).map((e) => e));
-    add('CSP 違反', (v.csp ?? []).map((e) => e));
-    add('宣言していない外部への通信（Zero-CDN）', (v.external ?? []).map((e) => `${e.host}  ${e.url}`));
+    for (const t of s.taps ?? []) note(CATS[0], `${t.selector}|${t.label}`, `${t.selector}「${t.label}」 ${Math.round(t.width)}×${Math.round(t.height)}px`, tag);
+    for (const c of s.contrast ?? []) note(CATS[1], `${c.selector}|${c.text}`, `${c.selector}「${c.text}」 ${c.ratio}（${c.required} 以上が要る） 文字 ${c.color} / 背景 ${c.background}`, tag);
+    for (const o of s.overflow?.offenders ?? []) note(CATS[2], o.selector, `${o.selector}（右端 ${Math.round(o.right)}px / 画面 ${s.overflow.clientWidth}px）`, tag);
+    for (const e of v.errors ?? []) note(CATS[3], e, e, tag);
+    for (const e of v.csp ?? []) note(CATS[4], e, e, tag);
+    for (const e of v.external ?? []) note(CATS[5], e.host, `${e.host}  ${e.url}`, tag);
     if (s.skipped?.imageBackgrounds) lines.push(`  （背景が画像の文字 ${s.skipped.imageBackgrounds} か所は判定していない。画面写真で見ること）`);
+  }
+  let findings = 0;
+  for (const [cat, m] of found) {
+    if (!m.size) continue;
+    findings += m.size;
+    lines.push('', `${cat}（${m.size} 件）`, ...[...m.values()].map((f) => `  ${f.text}  [${f.views.join('・')}]`));
   }
   if (notMeasured.length) lines.push('', `⛔ 測れなかったもの（${notMeasured.length} 件）。合格ではありません`, ...notMeasured.map((m) => `  ${m}`));
   const code = notMeasured.length ? 2 : (findings ? 1 : 0);
