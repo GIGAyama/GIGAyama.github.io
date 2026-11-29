@@ -19,11 +19,22 @@
  * 束ねる設定（standards/github/dependabot-*.yml）で本数は減るが、
  * 「マージする人がいない」「たまっても誰も知らない」は残る。この道具がその 2 つを持つ。
  *
+ * ⚠️ どれを自動で入れるかの決まりは、**ここにだけ書く**。配布先の dependabot.yml
+ *    （standards/github/dependabot-*.yml）には、この場所を指す 1 行しか書かない。
+ *    2 か所に書くと、決まりを変えるたびに 43 本へ配りなおすことになり、
+ *    配りそこねた 1 本だけが古い説明のまま残る。
+ *
  * ── マージする条件（ぜんぶ満たすものだけ）────────────────
  *
  *   1. Dependabot が立てた PR で、乗っているコミットもぜんぶ Dependabot のもの
- *   2. 本文から読んだ更新が 1 つ以上あり、どれもメジャー更新ではない
- *      （GIGA Standard v5 絶対安全規則 6。0.x の minor もメジャーとして扱う）
+ *   2. 本文と差分から読んだ更新が 1 つ以上あり、npm のメジャー更新を含まない
+ *      （GIGA Standard v5 絶対安全規則 6。正本の dependabot.yml でも受け取らない。
+ *       届くとすればセキュリティ更新なので、人が見る）
+ *      ・Actions のメジャー更新は入れる（2026-11-29 に運営者が決めた。
+ *        @v6 → @v7 のような上げは、Actions ではいつもメジャーになる。
+ *        壊れれば配布先の CI と配信が赤くなり、朝の見まわりが知らせる）
+ *      ・0.x の minor（0.4 → 0.5）は minor として入れる（Dependabot と同じ数えかた。
+ *        2026-11-29 に運営者が決めた。CI が緑であることで確かめる）
  *   3. 変えたファイルが package.json / lock / .github/workflows/ だけ
  *      （GAS の .gs / .html は変えない。絶対安全規則 10）
  *   4. CI（check run と commit status）が終わっていて、ぜんぶ緑。success が 1 つ以上ある
@@ -38,7 +49,7 @@
  *
  * ── 人に知らせるもの（1 つでもあれば exit 1 → Issue）──────────
  *
- *   ・Dependabot の PR で、CI が赤い・メジャー更新・版を読めない・想定外のファイル・
+ *   ・Dependabot の PR で、CI が赤い・npm のメジャー更新・版を読めない・想定外のファイル・
  *     Dependabot 以外のコミットが乗っている・ポータル自身の PR
  *   ・だれの PR でも、14 日以上開いているもの
  *   ・GitHub を読めなかったリポジトリ（測れなかったものを「たまっていない」に数えない）
@@ -98,8 +109,10 @@ export function bumpKind(from, to) {
   if (a.rest !== b.rest) return 'unknown';
   const up = (i) => (b.n[i] > a.n[i] ? 1 : b.n[i] < a.n[i] ? -1 : 0);
   if (up(0) !== 0) return up(0) > 0 ? 'major' : 'unknown';
-  /* 0.x は minor が上がると壊れうる（semver の約束）。メジャーとして扱う */
-  if (up(1) !== 0) return up(1) < 0 ? 'unknown' : a.n[0] === 0 ? 'major' : 'minor';
+  /* 0.x の minor（0.4 → 0.5）も minor と数える。Dependabot と同じ数えかたで、
+     入れるかどうかは CI で確かめる（2026-11-29 に運営者が決めた。それまではメジャー扱いで、
+     lucide-react 0.x などのまとめが毎回人に回っていた） */
+  if (up(1) !== 0) return up(1) < 0 ? 'unknown' : 'minor';
   if (up(2) !== 0) return up(2) > 0 ? 'patch' : 'unknown';
   return 'unknown';
 }
@@ -279,9 +292,14 @@ export function decide(pr, facts, now) {
   if (said !== null && names.size < said && !fromFiles.npmPatch) {
     return { action: 'attention', reason: `${said} 件の更新のうち ${names.size} 件しか読めない。人が見てからマージする` };
   }
-  const major = updates.filter((u) => bumpKind(u.from, u.to) === 'major');
+  /* Actions のメジャー更新は入れる（2026-11-29 に運営者が決めた）。止めるのは npm のメジャーだけ。
+     どちらの PR かは、Dependabot の枝の名前（dependabot/github_actions/…）と、変えたファイルで見る */
+  const workflowsOnly = (facts.files ?? []).length > 0
+    && (facts.files ?? []).every((f) => /^\.github\/workflows\//.test(f.filename));
+  const actionsPr = /^dependabot\/github_actions\//.test(pr.head?.ref ?? '') || workflowsOnly;
+  const major = actionsPr ? [] : updates.filter((u) => bumpKind(u.from, u.to) === 'major');
   if (major.length) {
-    return { action: 'attention', reason: `メジャー更新（${listOf(major)}）。人が見てからマージする` };
+    return { action: 'attention', reason: `npm のメジャー更新（${listOf(major)}）。人が見てからマージする（絶対安全規則 6）` };
   }
   const unread = updates.filter((u) => bumpKind(u.from, u.to) === 'unknown');
   if (unread.length) {
