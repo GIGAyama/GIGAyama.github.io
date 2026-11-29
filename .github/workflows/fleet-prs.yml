@@ -1,9 +1,11 @@
-# 配布先の PR の見まわり。毎晩、ポータルの側から艦隊ぜんぶの open な PR を見る。
+# 配布先の PR と枝の見まわり。毎晩、ポータルの側から艦隊ぜんぶを見る。
 #
 #   1. Dependabot の PR のうち、入れてよいもの（CI が緑・main に追いついている。
 #      npm のメジャー更新は除く）をマージする。遅れているものは Dependabot に追いつきを頼む
 #   2. 入れられないもの・14 日以上開いているものを、Issue 1 本で人に知らせる
-#   （どちらも tools/fleet-prs.mjs。条件の全部は冒頭に書いてある）
+#   （1・2 は tools/fleet-prs.mjs。条件の全部は冒頭に書いてある）
+#   3. 中身がもう main に入った作業済みの枝を消す（tools/fleet-branches.mjs。
+#      消す枝・消さない枝の決まりは冒頭に書いてある）
 #
 # ── なぜ要るのか ──────────────────────────────────────────
 #
@@ -13,6 +15,10 @@
 # 束ねる設定（standards/github/dependabot-*.yml）で本数は減るが、
 # 「マージする人がいない」「たまっても誰も知らない」はこちらが持つ。
 #
+# 枝も同じで、2026-11-29 に数えたら 44 本に 721 本あり、659 本は作業済みだった。
+# PR をマージしても枝は残る。Claude のセッションからは消せない（作業用の枝にしか
+# 書けない）ので、PR のマージと同じ PAT で、ここで消す。
+#
 # ── なぜ夜なのか ──────────────────────────────────────────
 #
 # マージすると、配布先の main で配信が走る。子どもが使っている時間に
@@ -21,15 +27,16 @@
 #
 # ── トークン ──────────────────────────────────────────────
 #
-# マージと rebase の依頼は PAT_TOKEN で行う。GITHUB_TOKEN は自分のリポジトリにしか
+# マージと rebase の依頼、枝を消すのは PAT_TOKEN で行う。GITHUB_TOKEN は自分のリポジトリにしか
 # 書けないうえ、GITHUB_TOKEN でマージした push では配布先のワークフロー（配信）が
 # 起動しない。緑でマージされたのに画面だけ古い、というエラーの出ない壊れ方になる。
 #
 # ⚠️ PAT を使うジョブなので、配布先のコードを checkout も実行もしない。
-#    tools/fleet-prs.mjs は GitHub API だけを読み書きする（テストで固定してある）。
+#    tools/fleet-prs.mjs と tools/fleet-branches.mjs は GitHub API だけを読み書きする
+#    （どちらもテストで固定してある）。
 #    ここに npm ci やビルドを足すと、乗っ取られた版のインストールスクリプトが
 #    艦隊ぜんぶに書けるトークンを読める形になる。
-name: 配布先の PR の見まわり
+name: 配布先の PR と枝の見まわり
 
 on:
   schedule:
@@ -93,4 +100,55 @@ jobs:
             --status "$STATUS" \
             --detail-file "$RUNNER_TEMP/fleet-prs.txt" \
             --hint 'CI が赤い Dependabot の PR は、たいてい依存から作る生成物（vendor_*.html など）の作り直しが要る。Claude Code に「Dependabot の赤い PR を直して」と頼めば、作り直して入れられる。npm のメジャー更新は中身を見てからマージし、入れないものは理由を書いて閉じる' \
+            --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+
+  branches:
+    name: 作業済みの枝を消す
+    # PR を入れたあとに走らせる（その晩に入れた PR の枝も、同じ晩に片づく）。
+    # 同じ PAT を 2 つのジョブで同時に使うと、GitHub の書きこみの上限に早く当たる
+    needs: prs
+    # 人が見る PR があるだけで上のジョブは赤くなる。それでも枝の片づけは進める
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    # 1 本ごとに 1 秒待ちながら消す（1 回に 300 本まで）。たまっていた晩は 10 分ほど
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # 見分けが壊れていたら、要る枝を消す
+      - name: 見分ける仕組みそのもののテスト
+        run: node --test tools/fleet-branches.test.mjs
+      - name: PAT_TOKEN があるか先に確かめる
+        if: github.ref == 'refs/heads/main'
+        env:
+          PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+        run: |
+          if [ -z "$PAT_TOKEN" ]; then
+            msg='PAT_TOKEN が設定されていません。艦隊の作業済みの枝を消すには、リポジトリをまたげるトークンが要ります（docs/operations/pat-token.md）。'
+            echo "::error title=PAT_TOKEN が設定されていません::$msg"
+            echo "$msg" > "$RUNNER_TEMP/fleet-branches.txt"
+            exit 1
+          fi
+          echo "PAT_TOKEN は設定されています"
+      - name: 作業済みの枝を消す
+        env:
+          GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
+          # main 以外の枝から手で走らせた回は、見るだけにする（1 本も消さない）
+          DELETE: ${{ github.ref == 'refs/heads/main' && '--delete' || '' }}
+        run: node tools/fleet-branches.mjs $DELETE --report "$RUNNER_TEMP/fleet-branches.txt"
+      - name: 結果を Issue に知らせる
+        if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          STATUS: ${{ job.status }}
+        run: |
+          node tools/report-issue.mjs --key fleet-branches \
+            --title '🔴 配布先の作業済みの枝を消せませんでした' \
+            --status "$STATUS" \
+            --detail-file "$RUNNER_TEMP/fleet-branches.txt" \
+            --hint 'たいていは PAT_TOKEN の期限切れか権限の不足（docs/operations/pat-token.md）。消せなかった枝は残しておいても害はなく、次の晩にもう一度消しにいく。消した枝の名前と SHA は、実行の記録に出ている（戻すときは、その SHA から同じ名前の枝を作りなおす）' \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

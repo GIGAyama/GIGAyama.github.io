@@ -1264,6 +1264,44 @@
      "contains": "DEPENDABOT_LOCAL"
     }
    ]
+  },
+  {
+   "date": "2026-11-29",
+   "symptom": "艦隊の 44 本に枝が 721 本あり、そのうち 659 本は中身がもう既定の枝に入っている作業済みの枝だった（Claude のセッションの枝が 646 本）。PR をマージしても枝は残り、消す人も消す仕組みも無かった。Claude のセッションは作業用の枝にしか書けず、ほかの枝を消す push は 403 で断られる",
+   "guardedBy": [
+    {
+     "file": "tools/fleet-branches.test.mjs",
+     "contains": "開いている PR の枝と、そのマージ先の枝は消さない"
+    },
+    {
+     "file": "tools/fleet-branches.test.mjs",
+     "contains": "作業用の名前（/ で区切った名前と ccr-…）の枝だけを消す"
+    },
+    {
+     "file": "tools/fleet-branches.test.mjs",
+     "contains": "既定の枝に無いコミットがある枝は、古くても消さない"
+    },
+    {
+     "file": "tools/fleet-branches.test.mjs",
+     "contains": "読んだあとに先頭が動いた枝は消さない"
+    },
+    {
+     "file": "tools/fleet-branches.test.mjs",
+     "contains": "1 回に消す本数には上限があり、残りは次の回に回す"
+    },
+    {
+     "file": "tools/fleet-branches.test.mjs",
+     "contains": "PAT を持つこの道具は、配布先のコードを動かさない"
+    },
+    {
+     "file": ".github/workflows/fleet-prs.yml",
+     "contains": "node tools/fleet-branches.mjs"
+    },
+    {
+     "file": ".github/workflows/standards-ci.yml",
+     "contains": "node --test tools/fleet-branches.test.mjs"
+    }
+   ]
   }
  ]
 }

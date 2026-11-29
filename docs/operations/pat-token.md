@@ -14,6 +14,10 @@
 2 つで、配布のために付けたものと同じです。**切れると、配布と一緒に
 Dependabot の PR のマージも止まります**（たまった PR は Issue `fleet-prs` に出ます）。
 
+同じ晩に、作業済みの枝（中身がもう main に入ったもの）も消しています
+（`tools/fleet-branches.mjs`）。要る権限は Contents の 1 つで、これも同じです。
+切れても害は無く、枝が消えずに残るだけです（Issue `fleet-branches` に出ます）。
+
 ---
 
 ## 1. なぜ要るのか
@@ -195,6 +199,7 @@ node tools/distribute.mjs --dry-run --repo Typa
 
 - `.github/workflows/auto-distribute.yml` — このトークンを使うワークフロー
 - `.github/workflows/fleet-prs.yml` / `tools/fleet-prs.mjs` — このトークンで、配布先の Dependabot の PR をマージする（2026-11-29 から）
+- `.github/workflows/fleet-prs.yml` / `tools/fleet-branches.mjs` — このトークンで、配布先の作業済みの枝を消す（2026-11-29 から）
 - `tools/distribute.mjs` — 実際に配る本体
 - `.github/workflows/fleet-health.yml` / `tools/check-pat-expiry.mjs` — 期限が近づいたら Issue で知らせる
 - `docs/architecture/SYSTEM_MASTER.md` §3.2 — 正本同期の全体像

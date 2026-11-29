@@ -117,6 +117,11 @@ jobs:
       # ここが崩れると、入れてはいけない更新が子どもの端末へ届く
       - name: 配布先の PR を見まわる仕組みのテスト
         run: node --test tools/fleet-prs.test.mjs
+      # 配布先の作業済みの枝を、毎晩消すかどうか決めるところ（fleet-prs.yml）。
+      # 既定の枝・開いている PR の枝・main に無いコミットがある枝・develop のような
+      # 名前の枝を消さないこと、消す直前に先頭を見なおすことを固定してある
+      - name: 配布先の作業済みの枝を消す仕組みのテスト
+        run: node --test tools/fleet-branches.test.mjs
       # dependabot.yml の 2 本の正本のどちらを配るか。初めて配るときに、いまの設定の
       # 「npm を見るか」を覆さないこと（生成物を持つリポジトリで、必ず赤い PR を立てないため）
       - name: dependabot.yml の正本の選び方のテスト
