@@ -81,6 +81,7 @@ node tools/fleet-ci.mjs                # 配布先の main で、いま赤いワ
 node tools/fleet-prs.mjs --dry-run     # 配布先の open な PR。毎晩これが入れてよいものをマージする
 node tools/fleet-branches.mjs          # 配布先の作業済みの枝。毎晩これが消す（--delete で消す）
 node tools/verify-runtime.mjs          # 公開中の画面を実ブラウザで巡回して実測
+node standards/skills/giga-measure/scripts/measure-ui.mjs   # 手元の画面を実ブラウザで測る（配布先では .claude/skills/ の下）
 node tools/register-repos.mjs          # 台帳に無いリポジトリを、足すか人に聞くか（--apply で書く）
 ```
 

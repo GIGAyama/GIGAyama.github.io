@@ -1,0 +1,47 @@
+# 画面の実測の道具（standards/skills/giga-measure）を、実ブラウザで確かめる。
+#
+# standards-ci.yml には入れない。毎回 Chromium を入れると、ポータルの CI がほぼ倍の長さになる。
+# ブラウザを使わない部分（しきい値・配るフォルダの選び方・終わり方）は standards-ci.yml が
+# 毎回見ている。ここは、道具そのものを直したときだけ、画面の中で測るところまで確かめる。
+#
+# ⚠️ 確かめるファイルは、わざと *.test.mjs という名前にしていない。配布先には
+#    `node --test` を引数なしで走らせるリポジトリがあり、そこでブラウザを起こすと落ちる。
+name: 画面の実測の道具を確かめる
+
+on:
+  pull_request:
+    paths:
+      - 'standards/skills/giga-measure/**'
+      - '.github/workflows/measure-ci.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'standards/skills/giga-measure/**'
+      - '.github/workflows/measure-ci.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  browser:
+    name: 実ブラウザで測る
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      # ポータルには package.json が無い（意図的）。verify-runtime.yml と同じ入れ方
+      - name: playwright を入れる
+        run: |
+          npm i --no-save --prefix "$RUNNER_TEMP/pw" playwright
+          npx --yes --prefix "$RUNNER_TEMP/pw" playwright install --with-deps chromium
+          echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - name: 画面の中で測るところ（タップ領域・コントラスト・はみ出し）
+        run: node --test standards/skills/giga-measure/scripts/inpage.browser-check.mjs
+      - name: 配って開いて測る流れ（終わり方 0・1・2）
+        run: node --test standards/skills/giga-measure/scripts/measure-ui.browser-check.mjs

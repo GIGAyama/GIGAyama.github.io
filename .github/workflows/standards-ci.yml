@@ -247,6 +247,14 @@ jobs:
       #    食い違っていないかは tools/lib/changelog.test.mjs のほうで見ている
       - name: 更新ログの書式の検査のテスト
         run: node --test standards/skills/giga-changelog/scripts/*.test.mjs
+      # 画面の実測（giga-measure）の、ブラウザを使わない部分。しきい値の出どころ・配るフォルダの
+      # 選び方・「測れなかった」を合格にしない終わり方を見る。画面の中で測るところは
+      # measure-ci.yml（道具を直したときだけ、実ブラウザで）
+      - name: 画面の実測の道具のテスト
+        run: node --test standards/skills/giga-measure/scripts/measure-lib.test.mjs
+      # 外への通信の決まりを写して持っているので、正本（verify-no-external）と同じ答えか
+      - name: 画面の実測と通信の記録の、決まりの食い違いのテスト
+        run: node --test tools/lib/measure-parity.test.mjs
       # 朝の組み直しの安全弁。GitHub が見えなかっただけの朝に、更新ログの台帳を
       # 空で上書きしてコミットすると、公開ページから全アプリの更新が消える。
       # 「置いていない」と「読めなかった」を分けているかを、ここで押さえる
