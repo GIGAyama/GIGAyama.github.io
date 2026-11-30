@@ -39,13 +39,16 @@
  *      （GAS の .gs / .html は変えない。絶対安全規則 10）
  *   4. CI（check run と commit status）が終わっていて、ぜんぶ緑。success が 1 つ以上ある
  *   5. いまの既定の枝に追いついている（behind_by が 0）。追いついた PR の CI は、
- *      いまの main の上で走ったものになる。遅れていれば `@dependabot rebase` を
- *      頼み（1 日 1 回まで）、次の回に見る
+ *      いまの main の上で走ったものになる。遅れていれば `@dependabot rebase` を頼み、
+ *      **同じ回のうちに**、積みなおして CI が終わるのを待ってから見なおす（最大 30 分）。
+ *      次の回に回すと、そのあいだに main が進んでまた遅れ、いつまでも入らない
+ *      （2026-11-29〜30 に 8 本がこれで残った）。頼みなおすのは、前に頼んだものに
+ *      Dependabot が応えたあとか、20 時間たってから
  *   6. hold（または「保留」）ラベルが付いていない。ポータル自身の PR ではない
  *      （ポータルは PAT を持つワークフローを抱えているので、人が見てから入れる）
  *
- *   1 回の見まわりでマージするのは、1 本のリポジトリにつき 1 本まで。
- *   マージすると残りの PR はまた遅れるので、Dependabot に追いつきを頼んで次の回に回す。
+ *   1 本のリポジトリで一度に入れるのは 1 本まで。マージすると残りの PR はまた遅れるので、
+ *   Dependabot に追いつきを頼み、入れた 1 本の上で CI が緑になってから、同じ回の見なおしで入れる。
  *
  * ── 人に知らせるもの（1 つでもあれば exit 1 → Issue）──────────
  *
@@ -78,8 +81,27 @@ const API = 'https://api.github.com';
 export const DEPENDABOT = 'dependabot[bot]';
 /** だれの PR でも、これだけ開いていたら知らせる */
 export const STALE_DAYS = 14;
-/** 同じ PR に `@dependabot rebase` を頼みなおすまでの間 */
+/** 同じ PR に `@dependabot rebase` を頼みなおすまでの間（Dependabot がまだ応えていないとき） */
 export const REBASE_EVERY_HOURS = 20;
+/** 追いつきを頼んだ PR を、同じ回のうちに見なおす上限と間隔 */
+export const CATCH_UP_WAIT_MS = 30 * 60 * 1000;
+export const CATCH_UP_POLL_MS = 90 * 1000;
+/** 積みなおした直後で、CI がまだ 1 つも始まっていない時間 */
+export const CI_START_GRACE_MS = 10 * 60 * 1000;
+
+/**
+ * `@dependabot rebase` を頼んだばかりで、まだ応えてもらっていないか。
+ * 頼んだあとに Dependabot が積みなおしていれば（先頭のコミットが頼んだ時刻より新しい）、
+ * そのあと main がまた進んだということなので、20 時間たっていなくても頼みなおしてよい。
+ * 見ないと、予約の遅れで晩と晩の間が 20 時間を切った日に、頼めずに 1 晩むだにする。
+ */
+export function rebaseAskedRecently(facts, now) {
+  const last = facts.lastRebaseAt ? Date.parse(facts.lastRebaseAt) : NaN;
+  if (!Number.isFinite(last)) return false;
+  const head = facts.headAt ? Date.parse(facts.headAt) : NaN;
+  if (Number.isFinite(head) && head > last) return false;
+  return now.getTime() - last < REBASE_EVERY_HOURS * 60 * 60 * 1000;
+}
 export const HOLD_LABELS = new Set(['hold', '保留']);
 const GREEN = new Set(['success', 'skipped', 'neutral']);
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -257,7 +279,8 @@ const listOf = (updates) => [...new Set(updates.map((u) => `${u.name} ${u.from} 
  * @param {number} [facts.behindBy]
  * @param {string|null} [facts.lastRebaseAt] 最後に `@dependabot rebase` を頼んだ時刻
  * @param {Date} now
- * @returns {{action: 'merge'|'rebase'|'wait'|'attention'|'skip', reason: string}}
+ * @returns {{action: 'merge'|'rebase'|'wait'|'attention'|'skip', reason: string, retry?: boolean}}
+ *   retry: 同じ回のうちに待てば片づきそうか（追いつき待ち・CI の途中）。catchUp が見なおす
  */
 export function decide(pr, facts, now) {
   const ageDays = (now.getTime() - Date.parse(pr.created_at)) / DAY_MS;
@@ -322,7 +345,13 @@ export function decide(pr, facts, now) {
   if (ci.state === 'red') return { action: 'attention', reason: `CI が赤い（${ci.failing.join('、')}）` };
   if (ci.state !== 'green') {
     const what = ci.state === 'pending' ? 'CI の途中' : 'CI が走っていない';
-    return stale ? { action: 'attention', reason: staleReason(what) } : { action: 'wait', reason: what };
+    /* 同じ回のうちに見なおす値うちがあるのは、CI が走っているか、積みなおした直後で
+       まだ CI が始まっていないときだけ（PR で CI が走らないリポジトリを 30 分待たない） */
+    const head = facts.headAt ? Date.parse(facts.headAt) : NaN;
+    const justPushed = Number.isFinite(head) && now.getTime() - head < CI_START_GRACE_MS;
+    return stale
+      ? { action: 'attention', reason: staleReason(what) }
+      : { action: 'wait', reason: what, retry: ci.state === 'pending' || justPushed };
   }
 
   if (facts.mergeable === false || facts.mergeableState === 'dirty') {
@@ -332,14 +361,12 @@ export function decide(pr, facts, now) {
   if (facts.mergeableState === 'blocked') return { action: 'attention', reason: 'ブランチの保護ルールで止まっている' };
 
   if ((facts.behindBy ?? 0) > 0) {
-    const last = facts.lastRebaseAt ? Date.parse(facts.lastRebaseAt) : NaN;
-    const recently = Number.isFinite(last) && now.getTime() - last < REBASE_EVERY_HOURS * 60 * 60 * 1000;
     if (stale) return { action: 'attention', reason: staleReason('main に追いつかない') };
-    return recently
-      ? { action: 'wait', reason: 'main に追いつくのを待っている（rebase は頼んである）' }
-      : { action: 'rebase', reason: `main より ${facts.behindBy} コミット遅れている` };
+    return rebaseAskedRecently(facts, now)
+      ? { action: 'wait', reason: 'main に追いつくのを待っている（rebase は頼んである）', retry: true }
+      : { action: 'rebase', reason: `main より ${facts.behindBy} コミット遅れている`, retry: true };
   }
-  if (facts.mergeable == null) return { action: 'wait', reason: 'GitHub がマージできるかを計算している途中' };
+  if (facts.mergeable == null) return { action: 'wait', reason: 'GitHub がマージできるかを計算している途中', retry: true };
 
   if (facts.isSelf) {
     return { action: 'attention', reason: '入れてよい形だが、ポータル自身の PR は自動ではマージしない（PAT を持つワークフローがあるため）' };
@@ -429,6 +456,9 @@ export async function factsFor(owner, repo, info, pr, me) {
     get(`/repos/${owner}/${repo}/compare/${encodeURIComponent(info.default_branch)}...${pr.head.sha}`),
   ]);
   const behindBy = Number(compare?.behind_by ?? 0);
+  /* 先頭のコミットを積んだ時刻（GitHub は古い順に返す）。Dependabot が積みなおすと新しくなる */
+  const list = Array.isArray(commits) ? commits : [];
+  const headAt = list.length ? list[list.length - 1]?.commit?.committer?.date ?? null : null;
   return {
     isSelf: false,
     commits,
@@ -437,6 +467,7 @@ export async function factsFor(owner, repo, info, pr, me) {
     mergeable: detail?.mergeable ?? null,
     mergeableState: detail?.mergeable_state ?? '',
     behindBy,
+    headAt,
     lastRebaseAt: behindBy > 0 ? await lastRebaseRequest(owner, repo, pr.number, me) : null,
   };
 }
@@ -457,15 +488,15 @@ export async function inspectRepo(owner, repo, { isSelf, dryRun, me, now }) {
     const row = { repo, number: pr.number, title: pr.title, url: pr.html_url };
     const facts = pr.user?.login === DEPENDABOT ? await factsFor(owner, repo, info, pr, me) : {};
     facts.isSelf = isSelf;
-    let { action, reason } = decide(pr, facts, now);
-    /* このリポジトリでは今夜 1 本入れた。残りは遅れるので、追いつきを頼んで次の回に回す */
+    let { action, reason, retry = false } = decide(pr, facts, now);
+    /* このリポジトリでは今 1 本入れた。残りは遅れるので、追いつきを頼む。
+       追いついた（入れた 1 本の上で CI が緑になった）ら、同じ回の見なおしで入れる */
     if (action === 'merge' && mergedHere) {
-      const recently = facts.lastRebaseAt && now.getTime() - Date.parse(facts.lastRebaseAt) < REBASE_EVERY_HOURS * 3600e3;
-      ({ action, reason } = recently
-        ? { action: 'wait', reason: '同じリポジトリで先に 1 本マージした（次の回に見る）' }
-        : { action: 'rebase', reason: '同じリポジトリで先に 1 本マージした（追いついてから入れる）' });
+      ({ action, reason, retry } = rebaseAskedRecently(facts, now)
+        ? { action: 'wait', reason: '同じリポジトリで先に 1 本マージした（追いつくのを待っている）', retry: true }
+        : { action: 'rebase', reason: '同じリポジトリで先に 1 本マージした（追いついてから入れる）', retry: true });
     }
-    Object.assign(row, { action, reason });
+    Object.assign(row, { action, reason, retry });
 
     if (action === 'merge') {
       if (!dryRun) {
@@ -480,11 +511,50 @@ export async function inspectRepo(owner, repo, { isSelf, dryRun, me, now }) {
     } else if (action === 'rebase' && !dryRun) {
       /* ⚠️ 本文は命令の 1 行だけにする。Dependabot は余計な字のついたコメントを命令として読まない */
       try { await api('POST', `/repos/${owner}/${repo}/issues/${pr.number}/comments`, { body: '@dependabot rebase' }); }
-      catch (error) { Object.assign(row, { action: 'attention', reason: `rebase を頼めなかった: ${error.message}` }); }
+      catch (error) { Object.assign(row, { action: 'attention', reason: `rebase を頼めなかった: ${error.message}`, retry: false }); }
     }
     rows.push(row);
   }
   return rows;
+}
+
+/** 同じ回のうちに見なおすリポジトリ（待てば片づきそうな PR が残っているもの） */
+export function reposToRetry(rows) {
+  return [...new Set(rows.filter((r) => r.retry).map((r) => r.repo))];
+}
+
+/**
+ * 追いつきを頼んだ PR を、同じ回のうちに見なおして入れる。
+ *
+ * 次の回まで待つと、そのあいだに main が進んで（配布・ほかのマージ）また遅れ、いつまでも入らない。
+ * 2026-11-29 の初めての回では 8 本とも遅れていて rebase を頼んだが、同じ日の夜の配布で
+ * main がまた進み、翌日の回でもまた遅れている、という形で 1 本も入らなかった。
+ * Dependabot が積みなおし、その上で CI が終わるのを待ってから、同じ決まりで見なおす
+ * （入れる条件はゆるめない。追いついていて、CI が緑のものだけを入れる）。
+ *
+ * @param {Array<object>} rows 1 回目の結果
+ * @param {(repo: string) => Promise<Array<object>>} inspect 1 本のリポジトリを見なおす
+ * @returns {Promise<Array<object>>} 見なおしたあとの結果（入れたものは残す）
+ */
+export async function catchUp(rows, inspect, {
+  waitMs = CATCH_UP_WAIT_MS, pollMs = CATCH_UP_POLL_MS,
+  sleep = (ms) => new Promise((r) => setTimeout(r, ms)), clock = () => Date.now(),
+} = {}) {
+  const end = clock() + waitMs;
+  let current = rows;
+  const gaveUp = new Set();
+  let pending = reposToRetry(current);
+  while (pending.length && clock() + pollMs <= end) {
+    await sleep(pollMs);
+    for (const repo of pending) {
+      let fresh;
+      try { fresh = await inspect(repo); } catch { gaveUp.add(repo); continue; }
+      /* 入れたものは、もう open な PR の一覧に出ない。結果から消さずに残す */
+      current = current.filter((r) => r.repo !== repo || (r.action === 'merge' && r.done)).concat(fresh);
+    }
+    pending = reposToRetry(current).filter((repo) => !gaveUp.has(repo));
+  }
+  return current;
 }
 
 async function main(argv) {
@@ -506,12 +576,17 @@ async function main(argv) {
   let me = null;
   if (process.env.GITHUB_TOKEN) { try { me = (await get('/user'))?.login ?? null; } catch { me = null; } }
   const now = new Date();
-  const rows = [];
+  let rows = [];
   const unmeasured = [];
   /* 1 本ずつ順に見る。マージと rebase の依頼を、同じリポジトリの中で順番どおりにするため */
   for (const repo of repos) {
     try { rows.push(...await inspectRepo(ledger.owner, repo, { isSelf: repo === ledger.self, dryRun, me, now })); }
     catch (error) { unmeasured.push({ repo, error: error.message }); }
+  }
+  /* 追いつきを頼んだものは、同じ回のうちに見なおして入れる（--dry-run では頼んでいないので待たない） */
+  if (!dryRun && reposToRetry(rows).length) {
+    console.log(`追いつきを待って見なおす: ${reposToRetry(rows).join('、')}（最大 ${CATCH_UP_WAIT_MS / 60000} 分）`);
+    rows = await catchUp(rows, (repo) => inspectRepo(ledger.owner, repo, { isSelf: repo === ledger.self, dryRun, me, now: new Date() }));
   }
 
   const out = summarize(rows, unmeasured, { repos: repos.length, today: todayJst(now), dryRun });

@@ -57,8 +57,9 @@ jobs:
   prs:
     name: Dependabot の PR を入れ、たまっているものを知らせる
     runs-on: ubuntu-latest
-    # 44 本 × open な PR ぶんの GitHub API。ふつうは 1 分かからない
-    timeout-minutes: 20
+    # 44 本 × open な PR ぶんの GitHub API はふつう 1 分かからない。追いつきを頼んだ PR があれば、
+    # 積みなおして CI が終わるのを同じ回のうちに最大 30 分待つ（tools/fleet-prs.mjs の catchUp）
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
         with:
