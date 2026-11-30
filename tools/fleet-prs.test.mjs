@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  DEPENDABOT, STALE_DAYS, bumpKind, ciState, decide, fileAllowed, inspectRepo, parseUpdates, statedCount, summarize,
-  updatesFromFiles,
+  CATCH_UP_WAIT_MS, DEPENDABOT, STALE_DAYS, bumpKind, catchUp, ciState, decide, fileAllowed, inspectRepo, parseUpdates,
+  reposToRetry, statedCount, summarize, updatesFromFiles,
 } from './fleet-prs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -137,6 +137,30 @@ test('main より遅れていれば、マージせず rebase を頼む。頼ん�
   assert.equal(eligible({}, { behindBy: 3, lastRebaseAt: daysAgo(2) }).action, 'rebase');
 });
 
+test('頼んだ rebase に Dependabot が応えたあとで main がまた進んでいれば、20 時間たっていなくても頼みなおす', () => {
+  const asked = new Date(NOW.getTime() - 17 * 3600e3).toISOString();
+  /* 予約の遅れで、前の回から 17 時間しかたっていない晩。前に頼んだものには応えてもらっている */
+  const answered = new Date(NOW.getTime() - 16.9 * 3600e3).toISOString();
+  assert.equal(eligible({}, { behindBy: 2, lastRebaseAt: asked, headAt: answered }).action, 'rebase');
+  /* まだ応えてもらっていなければ、重ねて頼まない */
+  const before = new Date(NOW.getTime() - 18 * 3600e3).toISOString();
+  assert.equal(eligible({}, { behindBy: 2, lastRebaseAt: asked, headAt: before }).action, 'wait');
+});
+
+test('同じ回のうちに見なおす値うちがあるものに印を付ける（追いつき待ち・CI の途中・計算中）', () => {
+  assert.equal(eligible({}, { behindBy: 3 }).retry, true);
+  assert.equal(eligible({}, { behindBy: 3, lastRebaseAt: new Date(NOW.getTime() - 600e3).toISOString() }).retry, true);
+  assert.equal(eligible({}, { ci: { state: 'pending', failing: [] } }).retry, true);
+  assert.equal(eligible({}, { mergeable: null }).retry, true);
+  /* 積みなおした直後で CI がまだ始まっていないものは待つ。PR で CI が走らないリポジトリは待たない */
+  assert.equal(eligible({}, { ci: { state: 'none', failing: [] }, headAt: new Date(NOW.getTime() - 120e3).toISOString() }).retry, true);
+  assert.equal(eligible({}, { ci: { state: 'none', failing: [] }, headAt: daysAgo(1) }).retry, false);
+  /* 待っても変わらないものには付けない */
+  assert.ok(!eligible({}, { ci: { state: 'red', failing: ['ci'] } }).retry);
+  assert.ok(!eligible({}, { mergeable: false, mergeableState: 'dirty' }).retry);
+  assert.ok(!eligible().retry);
+});
+
 test('想定外のファイル（GAS の .html など）を変えていたら、マージしない', () => {
   const r = eligible({}, { files: [{ filename: 'package.json' }, { filename: 'vendor_js.html' }] });
   assert.equal(r.action, 'attention');
@@ -204,6 +228,17 @@ test('PAT を持つこの道具は、配布先のコードを動かさない（�
   assert.doesNotMatch(src, /node:child_process|execSync|execFile|spawn\(/);
 });
 
+test('本番の回は、追いつきを頼んだものを同じ回のうちに見なおす。--dry-run では頼んでいないので待たない', () => {
+  const src = fs.readFileSync(path.join(HERE, 'fleet-prs.mjs'), 'utf8');
+  const main = src.slice(src.indexOf('async function main('));
+  assert.match(main, /if \(!dryRun && reposToRetry\(rows\)\.length\) \{[\s\S]*?rows = await catchUp\(rows,/);
+  /* 待つ上限は、ワークフローの時間の上限に収まっていること（収まらないと、入れる前に止められる） */
+  const wf = fs.readFileSync(path.join(HERE, '..', '.github', 'workflows', 'fleet-prs.yml'), 'utf8');
+  const prsJob = wf.slice(wf.indexOf('  prs:'), wf.indexOf('  branches:'));
+  const minutes = Number(prsJob.match(/timeout-minutes:\s*(\d+)/)?.[1]);
+  assert.ok(minutes * 60e3 >= CATCH_UP_WAIT_MS + 10 * 60e3, `prs ジョブの timeout-minutes（${minutes}）が、見なおしの上限に足りない`);
+});
+
 /* ── 1 本のリポジトリを見まわる流れ（GitHub を偽物に差し替える）──────── */
 
 /** 偽の GitHub。道ごとに返すものを決め、書いた呼び出しを控える */
@@ -268,6 +303,84 @@ test('入れてよい PR が同じリポジトリに 2 本あれば、1 本だ�
   assert.equal(writes[0].body.sha, 'aaa1111');
   /* Dependabot は余計な字のついたコメントを命令として読まない */
   assert.deepEqual(writes[1].body, { body: '@dependabot rebase' });
+});
+
+test('同じリポジトリで先に 1 本入れたら、残りには追いつきを頼み、同じ回の見なおしに回す', async () => {
+  const { rows } = await patrol({ dryRun: false });
+  assert.equal(rows[1].retry, true);
+  assert.ok(!rows[0].retry);
+  assert.ok(!rows[2].retry);
+});
+
+/* ── 同じ回のうちの見なおし（catchUp）──────────────────── */
+
+/** 呼ばれるたびに、決めた順に結果を返す偽の見なおし */
+function scripted(byRepo) {
+  const calls = [];
+  const inspect = async (repo) => {
+    calls.push(repo);
+    const queue = byRepo[repo];
+    const next = queue.length > 1 ? queue.shift() : queue[0];
+    if (next instanceof Error) throw next;
+    return next;
+  };
+  return { inspect, calls };
+}
+const fakeTime = () => {
+  let t = 0;
+  return { clock: () => t, sleep: async (ms) => { t += ms; } };
+};
+const row = (repo, number, action, extra = {}) => ({ repo, number, title: 't', url: 'u', action, reason: 'r', ...extra });
+
+test('追いつきを頼んだ PR は、積みなおして CI が緑になったところで、同じ回のうちに入れる', async () => {
+  const first = [row('Typa', 2, 'rebase', { retry: true }), row('Gobblet', 9, 'skip')];
+  const { inspect, calls } = scripted({
+    Typa: [
+      [row('Typa', 2, 'wait', { retry: true })],                  // まだ積みなおしていない
+      [row('Typa', 2, 'wait', { retry: true, reason: 'CI の途中' })], // 積みなおして CI が走っている
+      [row('Typa', 2, 'merge', { done: 'マージ済み' })],           // 追いついて緑
+      [],                                                         // 入れたので、もう open な PR は無い
+    ],
+  });
+  const t = fakeTime();
+  const out = await catchUp(first, inspect, { ...t, waitMs: 30 * 60e3, pollMs: 90e3 });
+  assert.deepEqual(calls, ['Typa', 'Typa', 'Typa']);
+  assert.deepEqual(out.map((r) => [r.repo, r.number, r.action]), [['Gobblet', 9, 'skip'], ['Typa', 2, 'merge']]);
+  assert.ok(t.clock() < 30 * 60e3, '片づいたら上限まで待たない');
+});
+
+test('入れた PR は、見なおしのときに open な一覧から消えても、結果から消さない', async () => {
+  const first = [row('Typa', 1, 'merge', { done: 'マージ済み' }), row('Typa', 2, 'rebase', { retry: true })];
+  const { inspect } = scripted({ Typa: [[row('Typa', 2, 'merge', { done: 'マージ済み' })]] });
+  const out = await catchUp(first, inspect, { ...fakeTime(), waitMs: 10 * 60e3, pollMs: 60e3 });
+  assert.deepEqual(out.map((r) => [r.number, r.action]), [[1, 'merge'], [2, 'merge']]);
+});
+
+test('上限まで待っても追いつかなければ、待っているまま返す（次の回に見る）', async () => {
+  const first = [row('Typa', 2, 'rebase', { retry: true })];
+  const { inspect, calls } = scripted({ Typa: [[row('Typa', 2, 'wait', { retry: true })]] });
+  const t = fakeTime();
+  const out = await catchUp(first, inspect, { ...t, waitMs: 30 * 60e3, pollMs: 90e3 });
+  assert.equal(out[0].action, 'wait');
+  assert.equal(calls.length, 20);
+  assert.ok(t.clock() <= 30 * 60e3);
+});
+
+test('見なおしで読めなかったリポジトリは、1 回目の結果のまま、それ以上は見ない', async () => {
+  const first = [row('Typa', 2, 'rebase', { retry: true })];
+  const { inspect, calls } = scripted({ Typa: [new Error('HTTP 502')] });
+  const out = await catchUp(first, inspect, { ...fakeTime(), waitMs: 30 * 60e3, pollMs: 90e3 });
+  assert.equal(calls.length, 1);
+  assert.deepEqual(out.map((r) => r.action), ['rebase']);
+});
+
+test('待つものが無ければ、1 秒も待たない', async () => {
+  const t = fakeTime();
+  const { inspect, calls } = scripted({});
+  await catchUp([row('Typa', 1, 'merge', { done: 'マージ済み' }), row('Typa', 3, 'attention')], inspect, t);
+  assert.equal(calls.length, 0);
+  assert.equal(t.clock(), 0);
+  assert.deepEqual(reposToRetry([row('A', 1, 'wait', { retry: true }), row('A', 2, 'wait', { retry: true }), row('B', 3, 'wait')]), ['A']);
 });
 
 test('--dry-run では GitHub に 1 つも書かない', async () => {
