@@ -39,7 +39,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2025-10-09",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -119,8 +119,8 @@
    "account": "google",
    "storage": "google",
    "publishedAt": "2025-10-11",
-   "updatedAt": "2026-11-30",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2026-12-01",
+   "changedAt": "2026-12-01"
   },
   {
    "repo": "Hiding-animal",
@@ -150,7 +150,7 @@
    "grades": [],
    "storage": "device",
    "publishedAt": "2026-03-05",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -200,7 +200,7 @@
    ],
    "storage": "device",
    "publishedAt": "2026-07-23",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -214,7 +214,7 @@
     1
    ],
    "publishedAt": "2026-03-02",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -240,8 +240,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-16",
-   "updatedAt": "2026-11-30",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2026-12-01",
+   "changedAt": "2026-12-01"
   },
   {
    "repo": "KEISAN-BLOCK",
@@ -256,7 +256,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-07-24",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -272,7 +272,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-06-12",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -308,7 +308,7 @@
     6
    ],
    "publishedAt": "2026-02-15",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -330,7 +330,7 @@
     6
    ],
    "publishedAt": "2026-03-12",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -349,8 +349,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-29",
-   "updatedAt": "2026-11-30",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2026-12-01",
+   "changedAt": "2026-12-01"
   },
   {
    "repo": "online-100square-calculation",
@@ -370,7 +370,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2025-10-16",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -439,7 +439,7 @@
    "account": "teacher",
    "storage": "google",
    "publishedAt": "2026-03-07",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -456,7 +456,7 @@
     6
    ],
    "publishedAt": "2026-02-21",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -482,7 +482,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-11",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -502,7 +502,7 @@
    ],
    "account": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -523,7 +523,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -548,7 +548,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-02-01",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-09-04"
   },
   {
@@ -572,7 +572,7 @@
    "account": "google",
    "storage": "google",
    "publishedAt": "2026-02-11",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -593,7 +593,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -612,7 +612,7 @@
    "account": "google",
    "storage": "google",
    "publishedAt": "2026-02-11",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -624,7 +624,7 @@
    "hosts": [],
    "grades": [],
    "publishedAt": "2026-02-01",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -640,7 +640,7 @@
     3
    ],
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -660,7 +660,7 @@
    "account": "google",
    "storage": "google",
    "publishedAt": "2026-02-11",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -674,8 +674,8 @@
     1
    ],
    "publishedAt": "2026-06-01",
-   "updatedAt": "2026-11-30",
-   "changedAt": "2026-11-30"
+   "updatedAt": "2026-12-01",
+   "changedAt": "2026-12-01"
   },
   {
    "repo": "Typa",
@@ -692,7 +692,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-07-29",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -711,7 +711,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2025-10-11",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -747,7 +747,7 @@
    "grades": [],
    "storage": "device",
    "publishedAt": "2026-08-07",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -758,7 +758,7 @@
    "category": null,
    "grades": [],
    "publishedAt": "2026-02-24",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-01",
    "changedAt": "2026-11-30"
   },
   {
