@@ -79,8 +79,8 @@
    "account": "google",
    "storage": "google",
    "publishedAt": "2026-02-21",
-   "updatedAt": "2026-12-02",
-   "changedAt": "2026-11-18"
+   "updatedAt": "2026-12-05",
+   "changedAt": "2026-12-05"
   },
   {
    "repo": "Gobblet",
@@ -291,8 +291,8 @@
    ],
    "account": "google",
    "publishedAt": "2026-01-29",
-   "updatedAt": "2026-12-02",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2026-12-05",
+   "changedAt": "2026-12-05"
   },
   {
    "repo": "Moral_note",
@@ -391,8 +391,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-02-07",
-   "updatedAt": "2026-12-02",
-   "changedAt": "2026-11-30"
+   "updatedAt": "2026-12-05",
+   "changedAt": "2026-12-05"
   },
   {
    "repo": "online-manuscript-paper-pro",
