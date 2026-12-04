@@ -24,6 +24,9 @@
 # マージすると、配布先の main で配信が走る。子どもが使っている時間に
 # 画面の中身を差し替えないよう、授業の無い夜に入れる。入れたあとの main の CI は、
 # 次の朝の見まわり（fleet-health.yml）が見る。
+# 予約は大きく遅れるので、時刻だけでは守れない。予約で始まった回が授業の時間帯に
+# 当たったら、tools/fleet-prs.mjs が知らせるだけにする（--respect-school-hours）。
+# 枝を消すのは画面に響かないので、時間帯によらず続ける。
 #
 # ── トークン ──────────────────────────────────────────────
 #
@@ -40,9 +43,13 @@ name: 配布先の PR と枝の見まわり
 
 on:
   schedule:
-    # GitHub の schedule は 1.6〜6.3 時間遅れる（2026-10〜11 の実測）。
-    # 遅れても翌朝の授業より前に終わる時刻に置く。
-    - cron: '7 10 * * *'       # UTC 10:07 ＝ 日本時間 19:07（遅れこみで 21 時〜翌 1 時半ごろ）
+    # GitHub の schedule は大きく遅れ、落ちる日もある。この見まわりは 2026-11-29〜12-04 の実測で
+    # 2〜22 時間遅れ、12/1 は 13 時間遅れて朝 8:20 に始まり、授業の時間帯にマージと公開が起きた。
+    # そこで 2 回置く（片方が落ちても、もう片方が走る）。予約で始まった回が授業の時間帯
+    # （日本時間の平日 7:30〜16:30）に当たったら、マージせず知らせるだけにする（下の SCHOOL_HOURS）。
+    # 2 回とも走っても、入れる条件は同じなので二重には入らない（入れたものは閉じていて、もう見ない）。
+    - cron: '7 4 * * *'        # UTC 04:07 ＝ 日本時間 13:07
+    - cron: '7 13 * * *'       # UTC 13:07 ＝ 日本時間 22:07（予備）
   workflow_dispatch:
 
 permissions:
@@ -89,7 +96,9 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.PAT_TOKEN }}
           # main 以外の枝から手で走らせた回は、見るだけにする（マージも rebase の依頼もしない）
           DRY_RUN: ${{ github.ref != 'refs/heads/main' && '--dry-run' || '' }}
-        run: node tools/fleet-prs.mjs $DRY_RUN --report "$RUNNER_TEMP/fleet-prs.txt"
+          # 予約で始まった回だけ、授業の時間帯ならマージしない（手で走らせた回は、押した人の判断に任せる）
+          SCHOOL_HOURS: ${{ github.event_name == 'schedule' && '--respect-school-hours' || '' }}
+        run: node tools/fleet-prs.mjs $DRY_RUN $SCHOOL_HOURS --report "$RUNNER_TEMP/fleet-prs.txt"
       - name: 結果を Issue に知らせる
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         env:
