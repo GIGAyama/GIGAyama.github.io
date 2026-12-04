@@ -4,8 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CATCH_UP_WAIT_MS, DEPENDABOT, STALE_DAYS, bumpKind, catchUp, ciState, decide, fileAllowed, inspectRepo, parseUpdates,
-  reposToRetry, statedCount, summarize, updatesFromFiles,
+  CATCH_UP_WAIT_MS, DEPENDABOT, STALE_DAYS, bumpKind, catchUp, ciState, decide, fileAllowed, inSchoolHours, inspectRepo,
+  parseUpdates, reposToRetry, statedCount, summarize, updatesFromFiles,
 } from './fleet-prs.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -226,6 +226,41 @@ test('人が見るものが無ければ exit 0。読めなかったリポジト�
 test('PAT を持つこの道具は、配布先のコードを動かさない（インストールもビルドもしない）', () => {
   const src = fs.readFileSync(path.join(HERE, 'fleet-prs.mjs'), 'utf8');
   assert.doesNotMatch(src, /node:child_process|execSync|execFile|spawn\(/);
+});
+
+/* ── 授業の時間帯の守り（予約は大きく遅れる）──────────────── */
+
+/** 日本時間の日時を UTC の Date にする（2026-12-07 は月曜） */
+const jst = (s) => new Date(`${s}+09:00`);
+
+test('授業の時間帯は、日本時間の平日 7:30〜16:30（境目と、UTC では前の日になる朝も含めて）', () => {
+  assert.equal(inSchoolHours(jst('2026-12-07T07:29:00')), false);
+  assert.equal(inSchoolHours(jst('2026-12-07T07:30:00')), true);
+  /* 月曜の 8:20（12/1 に見まわりが始まった時刻）。UTC ではまだ日曜の 23:20 */
+  assert.equal(inSchoolHours(jst('2026-12-07T08:20:00')), true);
+  assert.equal(inSchoolHours(jst('2026-12-11T16:29:00')), true);
+  assert.equal(inSchoolHours(jst('2026-12-11T16:30:00')), false);
+  /* 土日は授業が無い */
+  assert.equal(inSchoolHours(jst('2026-12-05T10:00:00')), false);
+  assert.equal(inSchoolHours(jst('2026-12-06T10:00:00')), false);
+  /* 夜の予約の時刻 */
+  assert.equal(inSchoolHours(jst('2026-12-07T22:07:00')), false);
+});
+
+test('予約で始まった回が授業の時間帯なら、マージも rebase の依頼もせず、知らせるだけにする', () => {
+  const src = fs.readFileSync(path.join(HERE, 'fleet-prs.mjs'), 'utf8');
+  const main = src.slice(src.indexOf('async function main('));
+  assert.match(main, /const schoolHours = argv\.includes\('--respect-school-hours'\) && inSchoolHours\(new Date\(\)\);/);
+  assert.match(main, /const dryRun = argv\.includes\('--dry-run'\) \|\| schoolHours;/);
+  const out = summarize([{ repo: 'Typa', number: 1, title: 't', url: 'u', action: 'merge', reason: 'r' }], [], {
+    repos: 1, today: '2026-12-07', dryRun: true, dryRunWhy: '授業の時間帯な',
+  });
+  assert.match(out.lines.join('\n'), /授業の時間帯なので、実際にはしていない/);
+  /* 守りを付けるのは予約の回だけ（手で走らせた回は、押した人の判断に任せる）。予約は 2 回置く */
+  const wf = fs.readFileSync(path.join(HERE, '..', '.github', 'workflows', 'fleet-prs.yml'), 'utf8');
+  assert.match(wf, /SCHOOL_HOURS: \$\{\{ github\.event_name == 'schedule' && '--respect-school-hours' \|\| '' \}\}/);
+  assert.match(wf, /node tools\/fleet-prs\.mjs \$DRY_RUN \$SCHOOL_HOURS /);
+  assert.equal((wf.match(/^\s+- cron: '/gm) ?? []).length, 2, '予約は 2 回（片方が落ちても、もう片方が走る）');
 });
 
 test('本番の回は、追いつきを頼んだものを同じ回のうちに見なおす。--dry-run では頼んでいないので待たない', () => {

@@ -5,6 +5,9 @@
  *
  *   node tools/fleet-prs.mjs                    マージする・Dependabot に追いつきを頼む
  *   node tools/fleet-prs.mjs --dry-run          何をするかを出すだけ（GitHub に書かない）
+ *   node tools/fleet-prs.mjs --respect-school-hours
+ *                                               授業の時間帯（日本時間の平日 7:30〜16:30）に始まったら、
+ *                                               --dry-run と同じく知らせるだけにする（予約で走る回に付ける）
  *   node tools/fleet-prs.mjs --repo Typa        1 本だけ
  *   node tools/fleet-prs.mjs --report out.txt   人が見るものだけを書き出す（Issue に貼る）
  *   node tools/fleet-prs.mjs --json             機械が読む形
@@ -88,6 +91,22 @@ export const CATCH_UP_WAIT_MS = 30 * 60 * 1000;
 export const CATCH_UP_POLL_MS = 90 * 1000;
 /** 積みなおした直後で、CI がまだ 1 つも始まっていない時間 */
 export const CI_START_GRACE_MS = 10 * 60 * 1000;
+/** 授業の時間帯（日本時間の平日、0 時からの分）。--respect-school-hours の回は、ここでマージしない */
+export const SCHOOL_HOURS = { from: 7 * 60 + 30, to: 16 * 60 + 30 };
+
+/**
+ * 日本時間の平日 7:30〜16:30 か。GitHub の予約は大きく遅れ（2026-12-01 は 13 時間遅れて朝 8:20 に
+ * 始まった）、そのままだと授業の時間帯にマージと公開が起きる。公開されたアプリは、教室の端末で
+ * 次に開いたときに新しい版の知らせを出すので、授業のとちゅうで画面が変わりうる。
+ * 祝日は見ない（平日の祝日は、知らせるだけにして次の回に回すだけで、困ることはない）。
+ */
+export function inSchoolHours(date) {
+  const jst = new Date(date.getTime() + 9 * 60 * 60 * 1000);
+  const day = jst.getUTCDay();
+  if (day === 0 || day === 6) return false;
+  const minutes = jst.getUTCHours() * 60 + jst.getUTCMinutes();
+  return minutes >= SCHOOL_HOURS.from && minutes < SCHOOL_HOURS.to;
+}
 
 /**
  * `@dependabot rebase` を頼んだばかりで、まだ応えてもらっていないか。
@@ -380,13 +399,13 @@ export function decide(pr, facts, now) {
  *
  * @param {Array<{repo: string, number: number, title: string, url: string, action: string, reason: string, done?: string}>} rows
  * @param {Array<{repo: string, error: string}>} unmeasured
- * @param {{repos: number, today: string, dryRun: boolean}} meta
+ * @param {{repos: number, today: string, dryRun: boolean, dryRunWhy?: string|null}} meta
  */
-export function summarize(rows, unmeasured, { repos, today, dryRun }) {
+export function summarize(rows, unmeasured, { repos, today, dryRun, dryRunWhy = null }) {
   const pick = (action) => rows.filter((r) => r.action === action);
   const line = (r, withUrl) => `  ${r.repo}#${r.number}  ${r.reason}${r.done ? `（${r.done}）` : ''}${withUrl ? ` — ${r.url}` : ''}`;
   const section = (head, items, withUrl = false) => (items.length ? [`${head}（${items.length} 本）`, ...items.map((r) => line(r, withUrl)), ''] : []);
-  const will = dryRun ? '（--dry-run なので、実際にはしていない）' : '';
+  const will = dryRun ? `（${dryRunWhy ?? '--dry-run な'}ので、実際にはしていない）` : '';
   const attention = [
     ...section('👀 人が見る', pick('attention'), true),
     ...(unmeasured.length
@@ -559,7 +578,13 @@ export async function catchUp(rows, inspect, {
 
 async function main(argv) {
   const ledger = JSON.parse(fs.readFileSync(path.join(HERE, 'distribution.json'), 'utf8'));
-  const dryRun = argv.includes('--dry-run');
+  /* 予約で始まった回が授業の時間帯に当たったら、マージも rebase の依頼もせず、知らせるだけにする。
+     入れてよいものは次の回（夜の予約か予備の回）に入れる */
+  const schoolHours = argv.includes('--respect-school-hours') && inSchoolHours(new Date());
+  const dryRun = argv.includes('--dry-run') || schoolHours;
+  if (schoolHours) {
+    console.log('授業の時間帯（日本時間の平日 7:30〜16:30）に始まった回なので、マージも rebase の依頼もせず、知らせるだけにする');
+  }
   const at = (flag) => { const i = argv.indexOf(flag); return i >= 0 ? argv[i + 1] : null; };
   const only = at('--repo');
   const reportPath = at('--report');
@@ -589,7 +614,9 @@ async function main(argv) {
     rows = await catchUp(rows, (repo) => inspectRepo(ledger.owner, repo, { isSelf: repo === ledger.self, dryRun, me, now: new Date() }));
   }
 
-  const out = summarize(rows, unmeasured, { repos: repos.length, today: todayJst(now), dryRun });
+  const out = summarize(rows, unmeasured, {
+    repos: repos.length, today: todayJst(now), dryRun, dryRunWhy: schoolHours ? '授業の時間帯な' : null,
+  });
   if (argv.includes('--json')) console.log(JSON.stringify({ rows, unmeasured }, null, 2));
   else for (const l of out.lines) console.log(l);
   if (reportPath) fs.writeFileSync(reportPath, out.report.join('\n') + (out.report.length ? '\n' : ''), 'utf8');
