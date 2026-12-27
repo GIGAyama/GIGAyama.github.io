@@ -1,6 +1,6 @@
 {
  "_comment": "tools/build-articles.mjs が書き出す。手で書き足さない。",
- "generatedAt": "2026-12-27",
+ "generatedAt": "2026-12-28",
  "items": [
   {
    "slug": "digital-newspaper",
@@ -337,8 +337,8 @@
    "source": "docs/note/schoolplan-editor-note-article.md",
    "images": 23,
    "imageHost": "subdomain",
-   "charCount": 9402,
-   "updatedAt": "2026-08-27"
+   "charCount": 9446,
+   "updatedAt": "2026-12-27"
   },
   {
    "slug": "townmap-mikke",
