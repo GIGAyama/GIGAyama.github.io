@@ -17,6 +17,7 @@
  * ===================================================================== */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { ACCOUNT_LABEL, CATEGORY_LABEL, STORAGE_LABEL, USE_LABEL } from './lib/categories.mjs';
+import { aiProblems } from './lib/ai-use.mjs';
 import { HOST_INFO } from './lib/hosts.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
@@ -369,6 +370,11 @@ ok(badAccount.length === 0, `account は ${Object.keys(ACCOUNT_LABEL).join(' / '
 const badStorage = shown.filter((a) => a.storage !== undefined && !STORAGE_LABEL[a.storage]);
 ok(badStorage.length === 0, `storage は ${Object.keys(STORAGE_LABEL).join(' / ')} のどれか`,
    badStorage.map((a) => `${a.slug}:${a.storage}`).join(', '));
+
+/* AI の使いかた。項目が 1 つでも欠けると、画面では節ごと出なくなる。
+   黙って消えるほうが、欠けたまま出るより気づきにくいので、ここで止める。 */
+const badAi = apps.flatMap((a) => aiProblems(a).map((p) => `${a.slug}: ${p}`));
+ok(badAi.length === 0, `ai の項目がそろっている（${apps.filter((a) => a.ai).length} 本）`, badAi.join(', '));
 
 const noAccount = shown.filter((a) => a.account === undefined);
 const noStorage = shown.filter((a) => a.storage === undefined);

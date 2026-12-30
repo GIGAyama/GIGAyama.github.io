@@ -11,6 +11,7 @@ import { stripRuby } from './plain-text.mjs';
 import { readingOf, tocOf, withAnchors } from './article-toc.mjs';
 import { shareOf } from './article-share.mjs';
 import { changelogSection, changesOf } from './changelog.mjs';
+import { AI_CHIP_LABEL, aiSection } from './ai-use.mjs';
 import { ACCOUNT_LABEL, CATEGORY_LABEL, CATEGORY_COLOR, STORAGE_LABEL, USE_LABEL, gradeLabel } from './categories.mjs';
 
 /** 記事の題につけてある連載名。ページでは見出しから外し、上に小さく添える。 */
@@ -267,6 +268,8 @@ ${toc}${shareOf({ url, title: headline })}    </aside>
       ? `<span class="chip chip--plain">${esc(ACCOUNT_LABEL[app.account])}</span>` : '',
     STORAGE_LABEL[app.storage]
       ? `<span class="chip chip--plain">${esc(STORAGE_LABEL[app.storage])}</span>` : '',
+    AI_CHIP_LABEL[app.ai?.who]
+      ? `<span class="chip chip--plain">${esc(AI_CHIP_LABEL[app.ai.who])}</span>` : '',
   ].filter(Boolean);
 
   return `<!DOCTYPE html>
@@ -337,7 +340,7 @@ ${rail}    <div class="prose prose--article">
 ${body}
     </div>
 
-${changelogSection(changesOf(changelog), esc)}    <!-- 狭い画面でだけ、読んでいるあいだ下に貼り付く。position: sticky なので、
+${aiSection(app)}${changelogSection(changesOf(changelog), esc)}    <!-- 狭い画面でだけ、読んでいるあいだ下に貼り付く。position: sticky なので、
          本文を読み終えるとこの位置に収まり、下の「開く」と重ならない -->
     <p class="article__sticky">
       <a class="btn btn--primary" href="${appUrl}">${esc(app.name)} を開く</a>

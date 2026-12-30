@@ -36,6 +36,7 @@
 import { esc } from './article-md.mjs';
 import { readingOf, tocOf, withAnchors } from './article-toc.mjs';
 import { stripRuby } from './plain-text.mjs';
+import { aiSection } from './ai-use.mjs';
 import { changelogSection, changesOf } from './changelog.mjs';
 import { ACCOUNT_LABEL, STORAGE_LABEL, gradeLabel } from './categories.mjs';
 import { HOST_INFO, LEVEL_LABEL, hostsOf } from './hosts.mjs';
@@ -310,7 +311,7 @@ ${rail}    <div class="prose prose--article">
 ${body}
     </div>
 
-${schoolSection(app)}${changelogSection(changesOf(changelog), esc)}    <!-- 紙に刷って回覧されたとき、ここへ戻ってこられる唯一の手がかり。
+${schoolSection(app)}${aiSection(app)}${changelogSection(changesOf(changelog), esc)}    <!-- 紙に刷って回覧されたとき、ここへ戻ってこられる唯一の手がかり。
          画面では出さない（すぐ上のアドレスバーに同じものが出ている） -->
     <p class="manual__url">このマニュアルは ${url} にあります（${day.replace(/-/g, '/')} 現在）</p>
 
