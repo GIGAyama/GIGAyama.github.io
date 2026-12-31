@@ -62,6 +62,22 @@ test('欠けた項目・知らない値・終わった型番を見つける', ()
   assert.equal(aiSection({ ...APP, ai: { ...AI, holds: '' } }), '', '欠けたまま出さない');
 });
 
+test('端末の中で動く AI では、キーと年齢の決まりを出さない', () => {
+  const html = aiSection({ ...APP, ai: { ...AI, place: 'device', model: '小さな AI' } });
+  assert.ok(html.includes('端末の中だけで動きます'));
+  assert.ok(!html.includes('Gemini API'));
+  assert.ok(!html.includes('18 歳以上'));
+  assert.equal(aiProblems({ ...APP, ai: { ...AI, place: 'cloud' } }).length, 1);
+});
+
+test('外の AI を使うアプリと、端末の中の AI のアプリを取り違えていない', () => {
+  /* 端末の中だけと書いたアプリが Gemini へつなぐ宛先を持っていたら、説明がうそになる */
+  const { items } = JSON.parse(readFileSync(new URL('../../data/apps.json', import.meta.url), 'utf8'));
+  const bad = items.filter((a) => a.ai?.place === 'device'
+    && (a.hosts?.includes('generativelanguage.googleapis.com') || /gemini/i.test(a.ai.model)));
+  assert.deepEqual(bad.map((a) => a.slug), []);
+});
+
 test('タグをそのまま通さない', () => {
   const html = aiSection({ ...APP, ai: { ...AI, sends: '<script>x</script>' } });
   assert.ok(!html.includes('<script>'));

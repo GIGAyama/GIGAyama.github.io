@@ -33,6 +33,24 @@ export const AI_CHIP_LABEL = {
   self: 'AI は使う人が動かす',
 };
 
+/**
+ * AI がどこで動くか。ai.place を書いていなければ api（外の AI に送る）として扱う。
+ * ⚠️ 端末の中だけで動くと書くのは、コードで通信先を確かめたアプリだけ。
+ *    年齢の決まりは Gemini API のものなので、端末の中の AI には出さない。
+ */
+export const AI_PLACE = {
+  api: {
+    lead: `AI の機能は、Gemini API のキーを用意したときだけ動きます。
+        用意しなければ、AI には何も送りません。`,
+    age: ['年齢', 'AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）'],
+  },
+  device: {
+    lead: `AI は、使っている端末の中だけで動きます。キーの登録は要らず、
+        読んだものを外へ送りません。`,
+    age: null,
+  },
+};
+
 /** data/apps.json の ai に、必ず書く項目。並びは画面に出る順 */
 export const AI_FIELDS = [
   ['model', '使う AI'],
@@ -57,6 +75,7 @@ export function aiProblems(app) {
   if (ai === null || typeof ai !== 'object' || Array.isArray(ai)) return ['ai の形が違う'];
   const out = [];
   if (!Object.hasOwn(AI_WHO_LABEL, ai.who)) out.push(`who:${ai.who}`);
+  if (ai.place !== undefined && !Object.hasOwn(AI_PLACE, ai.place)) out.push(`place:${ai.place}`);
   for (const [key] of AI_FIELDS) {
     if (typeof ai[key] !== 'string' || !ai[key].trim()) out.push(`${key} が無い`);
   }
@@ -76,16 +95,16 @@ export function aiProblems(app) {
 export function aiSection(app) {
   if (!app.ai || aiProblems(app).length) return '';
   const { ai } = app;
+  const place = AI_PLACE[ai.place ?? 'api'];
   const facts = [
     ['動くとき', AI_WHO_LABEL[ai.who]],
     ...AI_FIELDS.map(([key, label]) => [label, ai[key]]),
-    /* Google の Gemini API は、使う人を 18 歳以上としている。全アプリで同じ */
-    ['年齢', 'AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）'],
+    /* Google の Gemini API は、使う人を 18 歳以上としている */
+    ...(place.age ? [place.age] : []),
   ];
   return `    <section class="manual__school ai-use" aria-labelledby="ai-title">
       <h2 id="ai-title">AI の使いかた</h2>
-      <p class="manual__school-lead">AI の機能は、Gemini API のキーを用意したときだけ動きます。
-        用意しなければ、AI には何も送りません。</p>
+      <p class="manual__school-lead">${place.lead}</p>
       <dl class="manual__facts">
 ${facts.map(([k, v]) => `        <div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('\n')}
       </dl>

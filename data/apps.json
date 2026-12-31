@@ -1,6 +1,6 @@
 {
  "_comment": "tools/sync-updates.mjs が日付を書き込む。grades（対象学年）・account（アカウント）・storage（記録の置き場所）・ai（AI の使いかた）は手で書く。grades の [] は「児童が使うものではない」、項目そのものが無いものは「まだ決めていない」。ai はコードで確かめたことだけを書き、アプリの側で型番や送るものを変えたらここも直す（tools/lib/ai-use.mjs）。",
- "generatedAt": "2026-12-30",
+ "generatedAt": "2026-12-31",
  "items": [
   {
    "repo": "Digital-Newspaper",
@@ -32,18 +32,17 @@
    "kind": "app",
    "slug": "digitalcloset",
    "category": "other",
-   "hosts": [
-    "generativelanguage.googleapis.com"
-   ],
+   "hosts": [],
    "grades": [],
    "account": "none",
    "storage": "device",
    "ai": {
+    "place": "device",
     "who": "self",
-    "model": "gemini-2.5-flash（使う人が設定で変えられます）",
+    "model": "服の写真を見分ける小さな AI（TinyCLIP）と、文字を読む AI（PaddleOCR）",
     "where": "服の写真の読み取り、着こなしの提案、相談",
-    "sends": "登録した服の情報と、選んだ画像",
-    "holds": "氏名やメールアドレス（ログインを使いません）",
+    "sends": "外へは送りません。端末の中の AI が読むのは、選んだ画像、登録した服の情報、入れた質問です",
+    "holds": "外へ送るものはありません",
     "shown": "児童が使うアプリではありません"
    },
    "publishedAt": "2025-10-09",
@@ -95,7 +94,7 @@
     "shown": "はじめは出ません。先生が設定で入れたときだけ、AI のことばが児童に返ります"
    },
    "publishedAt": "2026-02-21",
-   "updatedAt": "2026-12-05",
+   "updatedAt": "2026-12-30",
    "changedAt": "2026-12-05"
   },
   {
@@ -348,7 +347,7 @@
     "shown": "出ません"
    },
    "publishedAt": "2026-02-15",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2026-12-30",
    "changedAt": "2026-11-29"
   },
   {
@@ -443,7 +442,6 @@
    "hosts": [
     "0.peerjs.com",
     "eu-0.turn.peerjs.com",
-    "generativelanguage.googleapis.com",
     "stun.l.google.com",
     "us-0.turn.peerjs.com"
    ],
@@ -458,12 +456,13 @@
    "account": "none",
    "storage": "device",
    "ai": {
+    "place": "device",
     "who": "teacher",
-    "model": "gemini-2.5-flash",
-    "where": "作文の添削（1 つずつ、またはまとめて）",
-    "sends": "学年、題名、本文",
-    "holds": "氏名の欄。本文の中にある名前は、そのまま送られます",
-    "shown": "AI の添削は、すぐに児童の端末へ返ります。児童の画面では「先生からのコメント」と出て、AI の印は付きません"
+    "model": "Google の Gemma などをもとに、作文の添削だけに作り直した小さな AI",
+    "where": "作文の添削の案（1 人ずつ、またはまとめて）",
+    "sends": "外へは送りません。端末の中の AI が読むのは、題名、学級、本文です",
+    "holds": "AI には、氏名を渡しません。本文の中にある名前は、そのまま読まれます",
+    "shown": "先生が選んで「つける」を押した案だけが、赤ペンとして届きます。AI の案をもとにしたことは、児童の画面には出ません"
    },
    "publishedAt": "2026-02-08",
    "updatedAt": "2026-12-02",
@@ -868,7 +867,7 @@
     "shown": "登録した教科・学年・説明文が、リンク集に出ます"
    },
    "publishedAt": "2026-03-25",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2026-12-30",
    "changedAt": "2026-11-29"
   }
  ]

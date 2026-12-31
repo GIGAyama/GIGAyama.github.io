@@ -53,7 +53,7 @@ const TOPICS = {
   /* --- 国語・言葉 --- */
   'Haiku-meeting':              ['google-apps-script', 'react', 'haiku', 'japanese-language', 'writing'],
   'online-manuscript-paper-lite': ['writing', 'japanese-language', 'vertical-writing', 'single-file', 'offline-first'],
-  'online-manuscript-paper-pro':  ['google-apps-script', 'react', 'writing', 'japanese-language', 'vertical-writing'],
+  'online-manuscript-paper-pro':  ['react', 'gemma', 'on-device-ai', 'writing', 'japanese-language', 'vertical-writing'],
   'Online-Publisher-pro':       ['google-apps-script', 'react', 'gemini-api', 'writing', 'japanese-language'],
   KANJI_Town:                   ['kanji', 'japanese-language', 'learning-game'],
   KANA_Master:                  ['hiragana', 'katakana', 'japanese-language', 'handwriting'],
