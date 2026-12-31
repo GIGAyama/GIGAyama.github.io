@@ -1,6 +1,6 @@
 {
  "_comment": "tools/build-manuals.mjs が書き出す。手で書き足さない。",
- "generatedAt": "2026-12-30",
+ "generatedAt": "2027-01-01",
  "items": [
   {
    "slug": "digital-textbook",
@@ -142,13 +142,13 @@
    "repo": "online-manuscript-paper-pro",
    "name": "オンライン原稿用紙 Pro",
    "title": "オンライン原稿用紙 Pro つかいかた",
-   "summary": "このページは、オンライン原稿用紙 Pro を はじめて 開く人のための つかいかたです。画面の 写真と 見くらべながら、上から じゅんに 読んでください。後半には、先生だけが つかう 画面の 説明も あります。",
+   "summary": "このページは、オンライン原稿用紙 Pro を はじめて つかう 人のための つかいかたです。画面の 写真と 見くらべながら 読んでください。いそいで いるときは、つぎの めやすで えらべます。",
    "source": "docs/manual/manual.md",
    "chapters": 21,
-   "images": 45,
+   "images": 58,
    "imageHost": "subdomain",
-   "charCount": 15645,
-   "updatedAt": "2026-09-01",
+   "charCount": 18189,
+   "updatedAt": "2027-01-01",
    "termsUrl": "https://online-manuscript-paper-pro.giga-school.com/terms.html",
    "privacyUrl": "https://online-manuscript-paper-pro.giga-school.com/privacy.html"
   },

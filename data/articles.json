@@ -1,6 +1,6 @@
 {
  "_comment": "tools/build-articles.mjs が書き出す。手で書き足さない。",
- "generatedAt": "2026-12-30",
+ "generatedAt": "2027-01-01",
  "items": [
   {
    "slug": "digital-newspaper",
@@ -36,10 +36,10 @@
    "headline": "「今日は何を着よう」で朝を削らない。手持ちの服だけで考えるクローゼット帳アプリ「デジタルワードローブ」",
    "summary": "朝、クローゼットの前でしばらく動けなくなること、ありませんか。",
    "source": "docs/note/digital-closet-note-article.md",
-   "images": 21,
+   "images": 23,
    "imageHost": "mirror",
-   "charCount": 6094,
-   "updatedAt": "2026-08-20"
+   "charCount": 7499,
+   "updatedAt": "2027-01-01"
   },
   {
    "slug": "gamification",
@@ -231,10 +231,10 @@
    "headline": "作文の赤ペンで放課後が終わる。原稿用紙をなぞって返せる作文アプリ「オンライン原稿用紙 Pro」",
    "summary": "作文の授業でいちばん時間がかかるのは、書かせているあいだではなくて、集めたあとではないでしょうか。",
    "source": "docs/note/online-manuscript-paper-pro-note-article.md",
-   "images": 29,
+   "images": 36,
    "imageHost": "subdomain",
-   "charCount": 5467,
-   "updatedAt": "2026-08-20"
+   "charCount": 6750,
+   "updatedAt": "2027-01-01"
   },
   {
    "slug": "online-publisher-pro",
