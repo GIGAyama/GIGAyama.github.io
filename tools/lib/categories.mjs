@@ -64,7 +64,7 @@ export function gradeLabel(grades) {
  *
  * ⚠️ Google Apps Script で動いているかどうかからは決められない。
  *    GAS のウェブアプリでも、公開の設定によってはログインが要らない。
- *    実際、パクパクゴブレットとオンライン原稿用紙 Pro は GAS だが、
+ *    実際、パクパクゴブレットは GAS だが、
  *    記事には「アカウントもログインもいりません」と書いてある。
  */
 export const ACCOUNT_LABEL = {
