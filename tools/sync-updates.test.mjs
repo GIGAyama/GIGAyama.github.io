@@ -12,7 +12,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyIndexEdits, mergeChangelogs } from './sync-updates.mjs';
+import { applyIndexEdits, mergeChangelogs, render } from './sync-updates.mjs';
 
 const BEFORE = { Qalc: '## 2026-08-01\n- 前の中身\n', Typa: '## 2026-07-01\n- 前の中身\n' };
 
@@ -109,4 +109,11 @@ test('data/apps.json に載っていないリポジトリは、これまでど�
      消したリポジトリの更新ログが名無しで出つづける。 */
   const html = build({ 'GIGAyama/なにか': '## 2026-08-30\n- なにかを直しました\n' });
   assert.ok(!html.includes('なにかを直しました'));
+});
+
+test('サブドメインの無いツールが新しく並んでも、落ちずに GitHub へつなぐ', () => {
+  /* 拡張機能のように slug の無いものは、行き先が GitHub になる。ここだけ別の道を
+     通るので、ふだんの朝には 1 回も動かない。落ちると、その朝の更新情報が全部止まる */
+  const tool = { repo: 'app_launcher', name: 'アプリ一覧', kind: 'tool', publishedAt: '2026-12-31', updatedAt: '2026-12-31' };
+  assert.match(render({ items: [...DATA.items, tool] }), /href="https:\/\/github\.com\/GIGAyama\/app_launcher" rel="noopener"/);
 });

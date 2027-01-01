@@ -1,23 +1,25 @@
 #!/usr/bin/env python3
 """記事の画面写真のうち、GitHub からしか読めないものを自分のドメインに移す。
 
-  python3 tools/build-article-images.py          足りないものだけ作る
-  python3 tools/build-article-images.py --force  作り直す
-  python3 tools/build-article-images.py --check  足りていないものがあるかだけ見る
+  python3 tools/build-article-images.py                足りないものと、撮り直されたものを作る
+  python3 tools/build-article-images.py --slug qalc    そのアプリだけ（何度でも書ける）
+  python3 tools/build-article-images.py --force        ぜんぶ作り直す
+  python3 tools/build-article-images.py --check        ページが指す控えが、みな在るかを見る
+                                                       （ネットワークは使わない）
 
-  使い方マニュアルの画面写真も、同じ仕組みで移す。
+  使い方マニュアルの画面写真も、同じ仕組みで移す（--kind manual を足す）。
 
-  python3 tools/build-article-images.py --kind manual
-  python3 tools/build-article-images.py --kind manual --check
+⚠️ **ふだん、人が走らせることはない。** 記事は tools/build-articles.mjs、マニュアルは
+   tools/build-manuals.mjs が、ページを書く手前でこれを呼ぶ（tools/lib/make-pictures.mjs）。
+   2026-12 までは人が走らせるまで控えができず、写真が 1 枚足されるたびに朝の更新が
+   全部止まっていた（わけは tools/lib/held.mjs）。
 
-  ※ 記事は tools/build-articles.mjs、マニュアルは tools/build-manuals.mjs の
-     あとに走らせる（どれが GitHub から読んでいるかを、書き出された
-     ページと台帳から見分けるため）
+終わりかた: 0 ＝ そろった ／ 3 ＝ 作れなかったものがある（❌ の行に名前と理由を出す）
 
   ⚠️ マニュアルは印刷して配られる。GitHub を塞いでいる学校では、控えが
      無いと画面写真が 1 枚も出ない。記事より効く。
 
-必要なもの: Pillow（pip install pillow）。build-og.py と同じで、
+必要なもの: Pillow（手元なら pip install pillow。朝の流れは tools/requirements.txt の版を入れる）。
 絵を作るときだけ要る。--check は入っていなくても通る。
 
 ── なぜ要るのか ────────────────────────────────
@@ -53,21 +55,26 @@ build-articles.mjs のコメントにあるとおり見送られている。
 assets/article/<slug>/<元のファイル名>.webp
 
 assets/thumbs/ と同じ考え方で、自分のドメインから配る。
-build-articles.mjs は、ここにファイルがあればそちらを指し、
-無ければこれまでどおり raw.githubusercontent.com に落ちる。
-**この道具を走らせなくても記事は壊れない。**
+build-articles.mjs は、ここにそろっている記事だけを、ここを指す形で書き出す。
+1 枚でも足りなければ、その記事は前の日のページのまま残る。
 """
 
+import argparse
+import http.client
+import io
 import json
+import os
 import re
 import sys
+import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parent.parent
 APPS = ROOT / 'apps'
-DATA = ROOT / 'data' / 'apps.json'
 
 # 記事とマニュアルで、置き場も台帳も別にする。どちらも 01-home.png のような
 # 名前になるので、同じ入れ物に入れると必ずぶつかる。
@@ -91,49 +98,81 @@ KIND = KINDS['article']          # main() が --kind で差し替える
 OUT = KIND['out']
 NEEDS = KIND['needs']
 
-RAW = 'https://raw.githubusercontent.com/'
-# 記事のページに残っている GitHub 直リンク
-SRC_RE = re.compile(r'src="(https://raw\.githubusercontent\.com/[^"]+)"')
-
 # 画面写真は横 1000px 前後。これ以上は読むのに要らない
 MAX_W = 1280
 QUALITY = 78
-TIMEOUT = 30
+
+# 答えなかったときの待ちかた。1 回の揺れで 1 本が据え置かれないよう、少し待って
+# やり直す。続けて答えなければ相手が落ちているので、残りはもう聞かない
+TIMEOUT = 20
+WAITS = (1, 4)
+GIVE_UP_AFTER = 3
+
+LEFT_UNDONE = 3          # 終わりかた。tools/lib/held.mjs の HELD_EXIT と同じ
 
 
-def targets() -> dict[str, list[str]]:
-    """どの記事の、どの画像を移すのかを決める。
+class NotThere(Exception):
+    """GitHub が「無い」と答えた。待っても直らない。"""
 
-    build-articles.mjs が書き出す data/article-images.json を使う。
+
+class Unreachable(Exception):
+    """GitHub が答えない。次の回には直っているかもしれない。"""
+
+
+missed = 0               # 続けて答えなかった回数
+missed_why = ''
+
+
+def ask(url: str, method: str = 'GET') -> tuple[int | None, bytes]:
+    """取りに行く。戻り値は（Content-Length, 中身）。HEAD なら中身は空。"""
+    global missed, missed_why
+    if missed >= GIVE_UP_AFTER:
+        raise Unreachable(missed_why)              # もう聞かない。文は同じにして、1 行にまとめる
+    # 画像の名前に日本語が入っていることがある
+    req = urllib.request.Request(urllib.parse.quote(url, safe="%/:?=&#+,;@~!$'()*"),
+                                 method=method, headers={'User-Agent': 'giga-school-build'})
+    why = ''
+    for wait in (*WAITS, None):
+        try:
+            with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
+                body = r.read()
+                size = r.headers.get('Content-Length')
+            missed = 0
+            return (int(size) if size else None), body
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                missed = 0
+                raise NotThere from e
+            why = f'HTTP {e.code}'
+            if e.code < 500 and e.code != 429:
+                break                              # 待っても変わらない断られかた
+        except (OSError, http.client.HTTPException) as e:
+            why = type(e).__name__
+        if wait is not None:
+            time.sleep(wait)
+    missed += 1
+    missed_why = f'GitHub が答えませんでした（{why}）'
+    raise Unreachable(missed_why)
+
+
+def targets(only: list[str]) -> dict[str, list[str]]:
+    """どのアプリの、どの画像を移すのか。
+
+    組み立ての側が書き出す台帳（data/article-images.json）を読む。
     ここには「サブドメインから画像が読めなかった記事」と、その画像ぜんぶの
     元 URL が入っている。
 
-    ⚠️ 以前はここで、書き出し済みのページから raw の URL を拾っていた。
+    ⚠️ 以前は、書き出し済みのページから raw の URL を拾っていた。
        それだと、いちど控えに載った記事はページに raw が 1 つも出なくなるので、
        あとから足した画像も撮り直した画像も、二度と対象に入らない。
        2026-08-25 に qalc で、足した 2 枚が出ず、撮り直した 5 枚が古いまま
        残っているのが見つかった。
     """
-    out: dict[str, list[str]] = {}
-
-    # 1. build-articles.mjs が書き出した一覧
-    if NEEDS.exists():
-        data = json.loads(NEEDS.read_text(encoding='utf-8'))
-        for slug, v in data.get('apps', {}).items():
-            if v.get('images'):
-                out.setdefault(slug, []).extend(v['images'])
-
-    # 2. 書き出し済みのページに残っている raw の URL。
-    #    一覧がまだ無いとき、一覧に載っていない記事があるときの補い。
-    #    どちらか片方だけを見ると、その分だけ穴が空く。
-    for page in sorted(APPS.glob(KIND['pages'])):
-        # 記事は apps/<slug>/index.html、マニュアルは apps/<slug>/manual/index.html
-        slug = page.parent.name if KIND['pages'] == '*/index.html' else page.parent.parent.name
-        urls = SRC_RE.findall(page.read_text(encoding='utf-8'))
-        if urls:
-            out.setdefault(slug, []).extend(urls)
-
-    return {slug: sorted(set(urls)) for slug, urls in sorted(out.items())}
+    if not NEEDS.exists():
+        return {}
+    apps = json.loads(NEEDS.read_text(encoding='utf-8')).get('apps', {})
+    return {slug: sorted(set(v.get('images') or []))
+            for slug, v in sorted(apps.items()) if not only or slug in only}
 
 
 def sources_path(slug: str) -> Path:
@@ -148,22 +187,10 @@ def load_sources(slug: str) -> dict:
         return {}
 
 
-def remote_size(url: str) -> int | None:
-    """元の大きさを HEAD で聞く。分からなければ None。"""
-    req = urllib.request.Request(url, method='HEAD',
-                                 headers={'User-Agent': 'giga-school-build'})
-    try:
-        with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-            n = r.headers.get('Content-Length')
-            return int(n) if n is not None else None
-    except Exception:                                # noqa: BLE001
-        return None
-
-
 # 控えと元の関係。3 つある。真偽の 2 つに潰さないこと（下の ⚠️ を読むこと）
 FRESH = 'fresh'        # 元と同じ。そのままでよい
-CHANGED = 'changed'    # 元が差しかわった。作り直しが要る
-UNKNOWN = 'unknown'    # 分からない。元に届かなかったか、いつの控えかの記録が無い
+CHANGED = 'changed'    # 元が差しかわった、またはいつの控えか分からない。作り直す
+UNKNOWN = 'unknown'    # 元に届かなかった。控えは在るので、そのまま使う
 
 
 def freshness(url: str, name: str, seen: dict) -> str:
@@ -172,26 +199,22 @@ def freshness(url: str, name: str, seen: dict) -> str:
     撮り直した画像は、名前が同じまま中身だけ変わる。ここを見ないと、
     古い写真がページに出たまま誰も気づかない。
 
-    ⚠️ ここはかつて is_stale() という真偽を返す関数で、「分からない」が
-       両側に潰れていた。**潰れ方が、深刻度と逆向きだった。**
-
-         ・元に届かなかったとき（remote_size が None）→ False＝「そのまま」
-           GitHub が落ちた朝は 317 枚ぜんぶが黙って緑になる。
-           重い側（欠け）が見えなくなる形。
-         ・いつの控えかの記録が無いとき → True＝「差しかわった」
-           2026-08-26 に 11 本ぶんの .sources.json が無く、**毎朝 230 枚が
-           偽の警報**になった。同じ出力に混ざっていた kanji-town の実欠け 8 枚は
-           238 件の 3% として埋もれ、2 朝またいで初めて直された。
-
-       どちらも「確かめられなかった」であって、「そのまま」でも
-       「差しかわった」でもない。分けて言う。
+    ⚠️ ここはかつて is_stale() という真偽を返す関数で、「元に届かなかった」が
+       「そのまま」に、「いつの控えかの記録が無い」が「差しかわった」に潰れていた。
+       GitHub が落ちた朝は 317 枚ぜんぶが黙って緑になり、記録の無い朝は 230 枚が
+       偽の警報になって、混ざっていた本物の欠け 8 枚を埋もれさせた（2026-08-26）。
     """
     was = seen.get(name, {}).get('bytes')
     if not isinstance(was, int):
-        return UNKNOWN         # いつの控えか分からない
-    now = remote_size(url)
+        return CHANGED         # いつの控えか分からない。作り直せば記録が付く
+    try:
+        now, _ = ask(url, 'HEAD')
+    except NotThere:
+        return CHANGED         # 元が消えた。取りに行って、理由を言わせる
+    except Unreachable:
+        return UNKNOWN
     if now is None:
-        return UNKNOWN         # 元に届かなかった
+        return UNKNOWN
     return CHANGED if now != was else FRESH
 
 
@@ -205,115 +228,109 @@ def local_name(url: str) -> str:
     return re.sub(r'\.[a-z0-9]+$', '.webp', url.rsplit('/', 1)[-1], flags=re.I)
 
 
-def build(url: str, dst: Path) -> tuple[int, int]:
-    """1 枚を取ってきて WebP にする。戻り値は（WebP のバイト数, 元のバイト数）。"""
-    # Pillow は絵を作るときだけ要る。--check は入っていなくても通す
-    try:
-        from PIL import Image
-    except ImportError:
-        sys.exit('Pillow が要ります: pip install pillow')
+def build(url: str, dst: Path) -> int:
+    """1 枚を取ってきて WebP にする。戻り値は元のバイト数。"""
+    from PIL import Image
 
-    req = urllib.request.Request(url, headers={'User-Agent': 'giga-school-build'})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as r:
-        raw = r.read()
-    src_bytes = len(raw)
-
-    import io
+    _, raw = ask(url)
+    done = io.BytesIO()
     with Image.open(io.BytesIO(raw)) as im:
         if im.width > MAX_W:
             im = im.resize((MAX_W, round(im.height * MAX_W / im.width)), Image.LANCZOS)
-        dst.parent.mkdir(parents=True, exist_ok=True)
-        im.convert('RGB').save(dst, 'WEBP', quality=QUALITY, method=6)
-    return dst.stat().st_size, src_bytes
+        im.convert('RGB').save(done, 'WEBP', quality=QUALITY, method=6)
+
+    # ⚠️ 置き場へじかに書かない。途中で止まると、欠けた絵が「控えは在る」顔で残る
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    part = dst.with_name(dst.name + '.part')
+    try:
+        part.write_bytes(done.getvalue())
+        os.replace(part, dst)
+    finally:
+        part.unlink(missing_ok=True)
+    return len(raw)
 
 
-def main() -> int:
-    global KIND, OUT, NEEDS
-    force = '--force' in sys.argv
-    check = '--check' in sys.argv
+def why_not(e: Exception) -> str:
+    """作れなかったわけ。「待てば直る」のか「人が直す」のかが分かる言い方にする。"""
+    if isinstance(e, NotThere):
+        return 'アプリのリポジトリに、その名前の写真がありません'
+    if isinstance(e, Unreachable):
+        return f'{e}。次の回にもう一度取りに行きます'
+    if isinstance(e, ImportError):
+        return '絵を作る部品（Pillow）が入っていません'
+    return f'写真として読めませんでした（{type(e).__name__}）'
 
-    at = sys.argv.index('--kind') if '--kind' in sys.argv else -1
-    # ⚠️ ここを name にしないこと。下の取りこみの輪で name = local_name(url) が
-    #    同じ名を上書きするので、最後の案内が「--kind 40-system-status.webp」に化ける。
-    kind = sys.argv[at + 1] if at != -1 and at + 1 < len(sys.argv) else 'article'
-    if kind not in KINDS:
-        sys.exit(f'--kind は {" / ".join(KINDS)} のどれか（渡されたのは {kind}）')
-    KIND = KINDS[kind]
-    OUT, NEEDS = KIND['out'], KIND['needs']
 
-    if not APPS.exists():
-        sys.exit(f'{APPS} がありません。先に {KIND["builder"]} を走らせてください')
+def make(only: list[str], force: bool) -> int:
+    made = kept = unsure = 0
+    failed: dict[tuple[str, str], list[str]] = {}    # (slug, わけ) → 名前
 
-    todo = targets()
-    made = kept = total = 0
-    missing: list[str] = []
-    stale: list[str] = []
-    unknown: list[str] = []
-
+    todo = targets(only)
     for slug, urls in todo.items():
         seen = load_sources(slug)
-        changed = False
+        before = json.dumps(seen, sort_keys=True)
         for url in urls:
             name = local_name(url)
             dst = OUT / slug / name
             if dst.exists() and not force:
-                # 名前が同じまま中身が差しかわっていないかを見る
                 state = freshness(url, name, seen)
-                if state == FRESH:
+                if state != CHANGED:
                     kept += 1
-                    total += dst.stat().st_size
+                    unsure += state == UNKNOWN
                     continue
-                if check:
-                    # 「差しかわった」と「確かめられなかった」を混ぜない。
-                    # 前者は直すべきこと、後者はこちらの都合で見えなかっただけ
-                    (stale if state == CHANGED else unknown).append(f'{slug}/{name}')
-                    continue
-                # 作るほうは、これまでどおり CHANGED も UNKNOWN も作り直す。
-                # UNKNOWN は作り直せば指紋が取れて、次から確かめられるようになる
-            elif not dst.exists() and check:
-                missing.append(f'{slug}/{name}')
-                continue
-            elif check:
-                continue                       # --force と --check を同時に渡したとき
             try:
-                size, src_bytes = build(url, dst)
-                total += size
+                seen[name] = {'url': url, 'bytes': build(url, dst)}
                 made += 1
-                seen[name] = {'url': url, 'bytes': src_bytes}
-                changed = True
             except Exception as e:                       # noqa: BLE001
-                print(f'⚠️ 取れなかった {url}: {e}')
-        if changed:
+                note = '前の写真のまま出しています' if dst.exists() else 'まだ出せません'
+                # 人が探すのは、アプリに置いた名前のほう（01-home.png）。控えの名前ではない
+                failed.setdefault((slug, f'{why_not(e)}。{note}'), []).append(url.rsplit('/', 1)[-1])
+        if json.dumps(seen, sort_keys=True) != before:
             sources_path(slug).write_text(
                 json.dumps(seen, ensure_ascii=False, indent=1, sort_keys=True) + '\n',
                 encoding='utf-8')
 
-    if check:
-        if missing or stale:
-            if missing:
-                print(f'❌ 自分のドメインに無い画面写真が {len(missing)} 枚あります')
-                print(f'   例: {", ".join(missing[:5])}')
-            if stale:
-                print(f'❌ 元が差しかわった画面写真が {len(stale)} 枚あります')
-                print(f'   例: {", ".join(stale[:5])}')
-            if unknown:
-                print(f'   （ほかに {len(unknown)} 枚は元と照らせていません）')
-            print(f'   python3 tools/build-article-images.py --kind {kind} で作れます')
-            return 1
-        # ⚠️ 控えが在ることと、元と照らせたことは別。混ぜて「そろっています」と
-        #    言い切ると、GitHub が落ちた朝の緑と、ほんとうに確かめた朝の緑が
-        #    見分けられなくなる。分けて言う。
-        print(f'✅ {KIND["label"]}の画面写真はそろっています（{kept + len(unknown)} 枚）')
-        if unknown:
-            print(f'⚠️ うち {len(unknown)} 枚は、元と照らせていません')
-            print(f'   例: {", ".join(unknown[:5])}')
-            print('   raw.githubusercontent.com に届かなかったか、いつの控えかの')
-            print('   記録（.sources.json）が無いものです。控えは在るので止めません。')
-        return 0
+    print(f'{KIND["label"]}の画面写真：新しく {made} 枚 / そのまま {kept} 枚（{len(todo)} 本ぶん）')
+    if unsure:
+        print(f'  （うち {unsure} 枚は、元に届かず照らせていません。控えは在るので、そのまま使います）')
+    for (slug, why), names in failed.items():
+        more = f' ほか {len(names) - 4} 枚' if len(names) > 4 else ''
+        print(f'❌ {KIND["label"]}の画面写真（{slug}）: {"、".join(names[:4])}{more} … {why}')
+    return LEFT_UNDONE if failed else 0
 
-    print(f'{KIND["label"]}の画面写真：新しく {made} 枚 / そのまま {kept} 枚'
-          f'（{len(todo)} 本ぶん、合わせて {total / 1024 / 1024:.1f}MB）')
+
+def check() -> int:
+    """公開するページが指している控えが、みな手元に在るか。
+
+    ⚠️ 元のリポジトリとは照らさない。照らしていたころは、どこかのアプリが写真を
+       1 枚撮り直すだけで、**関係のない PR が赤くなった**（2026-12-31）。
+       元と照らすのは作る側の仕事で、毎日の組み立てが済ませている。
+    """
+    used = re.compile(rf'/assets/{OUT.name}/([^"\'\s)]+)')
+    names = {name for page in APPS.glob(KIND['pages'])
+             for name in used.findall(page.read_text(encoding='utf-8'))}
+    lacking = sorted(name for name in names if not (OUT / name).exists())
+    if lacking:
+        print(f'❌ ページが指しているのに、手元に無い画面写真が {len(lacking)} 枚あります')
+        print(f'   {", ".join(lacking[:5])}')
+        print(f'   node {KIND["builder"]} を走らせると、控えを作ってページを組み直します')
+        return 1
+    print(f'✅ {KIND["label"]}の画面写真はそろっています（{len(names)} 枚）')
     return 0
+
+
+def main() -> int:
+    global KIND, OUT, NEEDS
+    parser = argparse.ArgumentParser(description='記事とマニュアルの画面写真の控えを作る')
+    parser.add_argument('--kind', choices=KINDS, default='article')
+    parser.add_argument('--slug', action='append', default=[], help='このアプリだけ（何度でも）')
+    parser.add_argument('--force', action='store_true', help='作り直す')
+    parser.add_argument('--check', action='store_true', help='ページが指す控えが在るかだけ見る')
+    args = parser.parse_args()
+
+    KIND = KINDS[args.kind]
+    OUT, NEEDS = KIND['out'], KIND['needs']
+    return check() if args.check else make(args.slug, args.force)
 
 
 if __name__ == '__main__':

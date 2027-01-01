@@ -1,6 +1,6 @@
 {
  "_comment": "tools/sync-updates.mjs が日付を書き込む。grades（対象学年）・account（アカウント）・storage（記録の置き場所）・ai（AI の使いかた）は手で書く。grades の [] は「児童が使うものではない」、項目そのものが無いものは「まだ決めていない」。ai はコードで確かめたことだけを書き、アプリの側で型番や送るものを変えたらここも直す（tools/lib/ai-use.mjs）。",
- "generatedAt": "2026-12-31",
+ "generatedAt": "2027-01-01",
  "items": [
   {
    "repo": "Digital-Newspaper",
@@ -23,7 +23,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-01-23",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -46,8 +46,8 @@
     "shown": "児童が使うアプリではありません"
    },
    "publishedAt": "2025-10-09",
-   "updatedAt": "2026-12-01",
-   "changedAt": "2026-11-30"
+   "updatedAt": "2027-01-01",
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "Digital_textbook",
@@ -63,7 +63,7 @@
    "grades": [],
    "storage": "device",
    "publishedAt": "2026-02-11",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -94,7 +94,7 @@
     "shown": "はじめは出ません。先生が設定で入れたときだけ、AI のことばが児童に返ります"
    },
    "publishedAt": "2026-02-21",
-   "updatedAt": "2026-12-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-05"
   },
   {
@@ -115,7 +115,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -134,7 +134,7 @@
    "account": "google",
    "storage": "google",
    "publishedAt": "2025-10-11",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-01"
   },
   {
@@ -150,7 +150,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-11-08",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -173,7 +173,7 @@
     "shown": "出ません"
    },
    "publishedAt": "2026-03-05",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-02"
   },
   {
@@ -194,7 +194,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2026-03-01",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -208,7 +208,7 @@
     1
    ],
    "publishedAt": "2026-08-10",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -223,7 +223,7 @@
    ],
    "storage": "device",
    "publishedAt": "2026-07-23",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -236,8 +236,10 @@
    "grades": [
     1
    ],
+   "account": "none",
+   "storage": "device",
    "publishedAt": "2026-03-02",
-   "updatedAt": "2026-12-06",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -263,7 +265,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-16",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-01"
   },
   {
@@ -279,7 +281,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-07-24",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -295,7 +297,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-06-12",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-02"
   },
   {
@@ -322,7 +324,7 @@
     "shown": "先生が読んで返却したコメントと、先生が配ったワークシートが出ます"
    },
    "publishedAt": "2026-01-29",
-   "updatedAt": "2026-12-05",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-05"
   },
   {
@@ -347,7 +349,7 @@
     "shown": "出ません"
    },
    "publishedAt": "2026-02-15",
-   "updatedAt": "2026-12-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -369,7 +371,7 @@
     6
    ],
    "publishedAt": "2026-03-12",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -388,7 +390,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-29",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-01"
   },
   {
@@ -409,7 +411,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2025-10-16",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -430,7 +432,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-02-07",
-   "updatedAt": "2026-12-05",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-05"
   },
   {
@@ -465,8 +467,8 @@
     "shown": "先生が選んで「つける」を押した案だけが、赤ペンとして届きます。AI の案をもとにしたことは、児童の画面には出ません"
    },
    "publishedAt": "2026-02-08",
-   "updatedAt": "2026-12-02",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-01",
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "Online-Publisher-pro",
@@ -494,7 +496,7 @@
     "shown": "AI の添削は、すぐに児童の作品に付きます。児童の画面では「先生からのコメント」と出て、AI の印は付きません"
    },
    "publishedAt": "2026-03-07",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -511,7 +513,7 @@
     6
    ],
    "publishedAt": "2026-02-21",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -537,7 +539,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-11",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-02"
   },
   {
@@ -557,7 +559,7 @@
    ],
    "account": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-02"
   },
   {
@@ -578,7 +580,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-02"
   },
   {
@@ -603,7 +605,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-02-01",
-   "updatedAt": "2026-12-06",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-09-04"
   },
   {
@@ -635,7 +637,7 @@
     "shown": "先生が保存したコメントと線が出ます"
    },
    "publishedAt": "2026-02-11",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -656,7 +658,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -683,7 +685,7 @@
     "shown": "児童が使うアプリではありません"
    },
    "publishedAt": "2026-02-11",
-   "updatedAt": "2026-12-29",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-29"
   },
   {
@@ -695,7 +697,7 @@
    "hosts": [],
    "grades": [],
    "publishedAt": "2026-02-01",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -711,7 +713,7 @@
     3
    ],
    "publishedAt": "2025-10-10",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -739,7 +741,7 @@
     "shown": "出ません"
    },
    "publishedAt": "2026-02-11",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -753,7 +755,7 @@
     1
    ],
    "publishedAt": "2026-06-01",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-01"
   },
   {
@@ -771,7 +773,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-07-29",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -790,7 +792,7 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2025-10-11",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -811,7 +813,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2025-10-13",
-   "updatedAt": "2026-12-02",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -826,7 +828,7 @@
    "grades": [],
    "storage": "device",
    "publishedAt": "2026-08-07",
-   "updatedAt": "2026-12-28",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-12-28"
   },
   {
@@ -837,7 +839,7 @@
    "category": null,
    "grades": [],
    "publishedAt": "2026-02-24",
-   "updatedAt": "2026-12-01",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
   },
   {
@@ -848,7 +850,7 @@
    "category": null,
    "grades": [],
    "publishedAt": "2026-02-24",
-   "updatedAt": "2026-11-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   },
   {
@@ -867,7 +869,7 @@
     "shown": "登録した教科・学年・説明文が、リンク集に出ます"
    },
    "publishedAt": "2026-03-25",
-   "updatedAt": "2026-12-30",
+   "updatedAt": "2027-01-01",
    "changedAt": "2026-11-29"
   }
  ]

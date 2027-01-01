@@ -21,12 +21,14 @@ import { sitemap } from './lib/sitemap.mjs';
 import { feed } from './lib/feed.mjs';
 import { todayJst, jstDate } from './lib/dates.mjs';
 import {
-  normalizeLedger, serializeLedger, siteLastmod, stamp, stampStatic,
+  normalizeLedger, SENTINEL, serializeLedger, siteLastmod, stamp, stampStatic,
 } from './lib/lastmod.mjs';
-import { ghContentChangedAt, ghDoc } from './lib/gh.mjs';
+import { ghApi, ghContentChangedAt, ghDoc, OWNER } from './lib/gh.mjs';
 import { changesFeed, latestChanges } from './lib/changelog.mjs';
+import { cardsOf, sortCards, writeAppList, writeCardDates } from './lib/cards.mjs';
+import { countPlaces, writeCounts } from './lib/counts.mjs';
+import { HELD_EXIT, heldList } from './lib/held.mjs';
 
-const OWNER = 'GIGAyama';
 const AGENT = 'giga-school-sync-updates';
 const ROOT = new URL('..', import.meta.url);
 const DATA = new URL('data/apps.json', ROOT);
@@ -93,40 +95,19 @@ const jpShort = (iso) => {
  *   changelogs は repo → docs/CHANGELOG.md の中身。unread は読めなかった repo
  */
 async function refresh(items) {
-  const token = process.env.GITHUB_TOKEN;
-  const headers = {
-    accept: 'application/vnd.github+json',
-    'user-agent': 'giga-school-sync-updates',
-    ...(token ? { authorization: `Bearer ${token}` } : {}),
-  };
-  let changed = 0, failed = 0;
+  let changed = 0;
   const changelogs = {};   // repo → 中身。書いていない repo は載せない
   const unread = [];       // 読めなかった repo（「置いていない」とは別）
-
-  /* 手元のトークンが他のリポジトリを読めないことがある。
-     断られたら、認証なしでもう一度だけ試す（どれも公開リポジトリなので読める）。 */
-  const load = async (url) => {
-    let res = await fetch(url, { headers });
-    if ((res.status === 401 || res.status === 403 || res.status === 404) && headers.authorization) {
-      const { authorization, ...anon } = headers;
-      res = await fetch(url, { headers: anon });
-    }
-    return res;
-  };
+  /* 取れなかったものは、日付も更新ログも前の値のまま残す */
+  const held = heldList('更新日と更新ログ', items, (item) => item.repo);
 
   for (const item of items) {
-    const url = `https://api.github.com/repos/${OWNER}/${item.repo}`;
     try {
-      const res = await load(url);
+      const res = await ghApi(item.repo, AGENT);
       if (!res.ok) {
-        if (res.status === 404) {
-          console.warn(`  ${item.repo} が見つからない（削除された？）。`
-            + 'data/apps.json と index.html から外す必要がある。');
-        } else {
-          console.warn(`  取得できず ${item.repo}: HTTP ${res.status}`);
-        }
-        failed++;
-        continue;
+        throw new Error(res.status === 404
+          ? 'リポジトリが見つかりません（非公開にした・名前を変えた・消した？）'
+          : `取得できませんでした（HTTP ${res.status}）`);
       }
       const json = await res.json();
       const pushed = jstDate(json.pushed_at);
@@ -140,19 +121,22 @@ async function refresh(items) {
             —— tools/build-articles.mjs と tools/build-manuals.mjs が
             `a.publishedAt && a.updatedAt` の真偽で 42 本を絞っているので、
             意味を変えたり空にしたりすると**紹介ページが全部消える**。
-         取れなかったときは空のままにする（sitemap 側が lastmod を出さない）。 */
+         分からないとき（空文字）は sitemap 側が lastmod を出さない。
+         取れなかったとき（null）は前の値を残す。 */
       const content = await ghContentChangedAt(item.repo, AGENT);
-      if (content !== (item.changedAt || '')) { item.changedAt = content; changed++; }
+      if (content !== null && content !== (item.changedAt || '')) { item.changedAt = content; changed++; }
 
       /* 「何が変わったか」。本人が書いたものだけを読む（理由は tools/lib/changelog.mjs）。
          ⚠️ 「置いていない」と「読めなかった」を分ける。混ぜると、GitHub が見えない
             朝に 39 本ぶんが一斉に空になり、そのまま台帳を消してコミットする。 */
       const doc = await ghDoc(item.repo, 'docs/CHANGELOG.md', AGENT);
-      if (doc.failed) unread.push(item.repo);
-      else if (doc.text) changelogs[item.repo] = doc.text;
+      if (doc.failed) throw new Error('docs/CHANGELOG.md を取れませんでした');
+      if (doc.text) changelogs[item.repo] = doc.text;
     } catch (e) {
-      console.warn(`  取得できず ${item.repo}: ${e.message}`);
-      failed++;
+      /* ⚠️ どこでつまずいても unread に入れる。最初の 1 回で断られたときだけ
+         入れ忘れていて、そのアプリの更新ログがその日だけ消えていた。 */
+      unread.push(item.repo);
+      held.add(item.repo, item.name, e.message);
     }
   }
   /* ポータル自身の分。同じチェックアウトに在るので GitHub を叩かない。
@@ -163,9 +147,10 @@ async function refresh(items) {
   try { self = await readFile(SELF_CHANGELOG, 'utf8'); } catch { /* まだ書いていない */ }
   if (self.trim()) changelogs[SELF_REPO] = self;
 
-  console.log(`GitHub から取得：更新 ${changed} 件 / 失敗 ${failed} 件`
+  console.log(`GitHub から取得：更新 ${changed} 件 / 失敗 ${held.size} 件`
     + ` / 更新ログを書いているアプリ ${Object.keys(changelogs).length} 本`
     + `${self.trim() ? '（うち 1 本はこのサイト自身）' : ''}`);
+  for (const line of held.lines({ kept: '前の日の値のままにしています' })) console.log(line);
   return { changelogs, unread };
 }
 
@@ -311,14 +296,18 @@ function applyIndexEdits(raw, { data, articles, manuals, changelogs = {} }, last
   };
   let html = replaceBlock(raw, 'updates', render(data, latestChanges(changelogs, appOf)));
 
-  /* 本数と最終更新日も、数え直した値に合わせる */
-  const apps = data.items.filter((i) => shown(i) && i.kind === 'app').length;
-  const tools = data.items.filter((i) => shown(i) && i.kind === 'tool').length;
-  html = html
-    .replace(/(<dt>公開中のアプリ<\/dt><dd>)\d+/, `$1${apps}`)
-    .replace(/(<dt>拡張機能・ツール<\/dt><dd>)\d+/, `$1${tools}`)
-    .replace(/(最終更新：<time datetime=")[\d-]+(">)[^<]+/,
-      `$1${lastmod}$2${jpDate(lastmod)}`);
+  html = html.replace(/(最終更新：<time datetime=")[\d-]+(">)[^<]+/,
+    `$1${lastmod}$2${jpDate(lastmod)}`);
+
+  /* カードの日付と並び順と、検索エンジンに渡す一覧（lib/cards.mjs）。
+     ⚠️ 手を入れた日も「日付の場所」なので、ハッシュを測る 1 回目は SENTINEL を入れる。
+        画面に出ない日付が動いただけで、トップページの lastmod を今日にしないため。 */
+  html = writeCardDates(html, data.items, lastmod === SENTINEL ? SENTINEL : undefined);
+  html = writeAppList(sortCards(html));
+
+  /* 本数の数字も、数え直した値に合わせる。どこに何の数があるかは lib/counts.mjs が持つ */
+  html = writeCounts('index.html', html,
+    countPlaces({ apps: data.items, articles, cards: cardsOf(html) }));
 
   /* トップのカードに「紹介を読む」と「使い方を見る」を貼る。
      ⚠️ ここは以前 tools/build-articles.mjs がやっていた。index.html を書くのは
@@ -361,18 +350,12 @@ const main = async () => {
     const targets = data.items.filter(shown);
     const got = await refresh(targets);
     const merged = mergeChangelogs(changelogs, got, targets.length);
-    if (!merged) {
-      /* 1 本も読めなかった。GitHub が見えていないだけなので、台帳は触らない。
-         赤にして気づけるようにする（朝の流れは止めない）。 */
-      console.warn('⚠️ 更新ログを 1 本も読めなかった。data/changelog.json は書き替えない。');
-      process.exitCode = 1;
-    } else {
+    /* null は「1 本も読めなかった」。GitHub が見えていないだけなので、台帳は触らない */
+    if (merged) {
       changelogs = merged.apps;
-      if (merged.held) {
-        console.warn(`⚠️ 読めなかった ${merged.held} 本は、前の更新ログを据え置いた。`);
-      }
       await writeFile(CHANGELOG, serializeChangelogs(changelogs));
     }
+    if (got.unread.length) process.exitCode = HELD_EXIT;
   }
 
   /* 紹介ページの一覧。まだ作っていなければ、無いものとして進む */
@@ -439,12 +422,19 @@ const main = async () => {
   await writeFile(PRESS, press.text);
 
   /* ---------- 自己紹介（/profile/）----------
-     どの道具も書き出していない静的なページなので、ファイルの中身を直に測る。
-     これを入れるまで、ここだけ実行日が貼られていて、本当の日付が出ていなかった。 */
-  try {
-    stampStatic(ledger, '/profile/', await readFile(PROFILE, 'utf8'), today);
-  } catch (e) {
+     文章は手で書くページで、ここが触るのは本数の数字だけ（lib/counts.mjs）。
+     手で直していたころは、紹介の記事が 1 本増えるたびに、だれかが直すまで
+     検査がサイトぜんぶの公開を止めていた。
+     日付は、書き替えたあとの中身を直に測る。これを入れるまで、ここだけ
+     実行日が貼られていて、本当の日付が出ていなかった。 */
+  const raw = await readFile(PROFILE, 'utf8').catch(() => null);
+  if (raw === null) {
     delete ledger.pages['/profile/'];         // ページごと無くなった
+  } else {
+    const profile = writeCounts('profile/index.html', raw,
+      countPlaces({ apps: data.items, articles, cards: cardsOf(index.text) }));
+    if (profile !== raw) await writeFile(PROFILE, profile);
+    stampStatic(ledger, '/profile/', profile, today);
   }
 
   /* ---------- feed.xml と sitemap.xml ----------

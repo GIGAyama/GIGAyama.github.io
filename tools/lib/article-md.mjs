@@ -131,6 +131,10 @@ function inline(text) {
     .replace(RUBY_SLOT_RE, (_, i) => ruby[Number(i)]);
 }
 
+/** 段落か項目か写真の説明を 1 つ。アドレスだけのものには、押せるところを広げる印を付ける（assets/style.css の「押せる大きさ」） */
+const block = (tag, html) => `<${tag}${/^<a [^>]*>(?:(?!<\/a>).)*<\/a>$/.test(html)
+  ? ' class="prose__link"' : ''}>${html}</${tag}>`;
+
 /**
  * いま始まる番号つき手順が、少し前の手順の続きなら、その次の番号を返す。続きでなければ 1。
  *
@@ -299,7 +303,7 @@ export function renderArticle(markdown, { imageUrl }) {
           + `<a class="prose__zoom" href="${esc(src)}">`
           + `<img src="${esc(src)}" alt="${esc(alt)}" loading="lazy" decoding="async">`
           + '</a>'
-          + (caption ? `<figcaption>${inline(caption)}</figcaption>` : '')
+          + (caption ? block('figcaption', inline(caption)) : '')
           + '</figure>');
         return;
       }
@@ -307,7 +311,7 @@ export function renderArticle(markdown, { imageUrl }) {
       case 'p':
         charCount += countable(b.text);
         if (!lead) lead = b.text;
-        out.push(`<p>${inline(b.text)}</p>`);
+        out.push(block('p', inline(b.text)));
         return;
 
       case 'ol':
@@ -316,7 +320,7 @@ export function renderArticle(markdown, { imageUrl }) {
         /* 画面写真をはさんだ手順は、番号を続ける（b.start は blocksOf が決める）。
            付けないと、写真のたびに番号が 1 に戻る。 */
         const start = b.kind === 'ol' && b.start > 1 ? ` start="${b.start}"` : '';
-        out.push(`<${b.kind}${start}>` + b.items.map((i) => `<li>${inline(i)}</li>`).join('') + `</${b.kind}>`);
+        out.push(`<${b.kind}${start}>` + b.items.map((i) => block('li', inline(i))).join('') + `</${b.kind}>`);
         return;
       }
 

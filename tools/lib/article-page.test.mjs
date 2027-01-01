@@ -133,6 +133,14 @@ test('説明文では、ふりがな以外の < > を食わない', () => {
   assert.equal(summaryOf(lead), lead);
 });
 
+test('記事が変わった日を出す（アプリの push 日ではない）', () => {
+  const html = page({ updatedAt: '2026-08-20' });
+  assert.ok(html.includes('<time datetime="2026-08-20">2026/08/20</time> 現在'));
+  assert.ok(html.includes('<meta property="article:modified_time" content="2026-08-20">'));
+  assert.ok(html.includes('"dateModified": "2026-08-20"'));
+  assert.ok(!html.includes(APP.updatedAt), '配布があった日を、記事の日付として見せない');
+});
+
 test('同じ入力を 2 回組むと、バイトまで同じ', () => {
   /* ⚠️ 日付は中身のハッシュで決めている（tools/lib/lastmod.mjs）。組み立てが
      日によって揺れると、中身が同じでもハッシュが動き、lastmod が毎朝進む形に

@@ -108,7 +108,7 @@ export function categoryPage({ id, groups, lastmod }) {
             <p class="article-item__top">
               <span class="article-item__app">${esc(a.name)}</span>
             </p>
-            <h2 class="article-item__title"><a href="/apps/${a.slug}/">${esc(headlineOf(a.title))}</a></h2>
+            <h3 class="article-item__title"><a href="/apps/${a.slug}/">${esc(headlineOf(a.title))}</a></h3>
             <p class="article-item__lead">${esc(a.summary)}</p>
             <p class="article-item__meta">
               <time datetime="${a.app.publishedAt}">${a.app.publishedAt.replace(/-/g, '/')}</time>

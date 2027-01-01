@@ -2,7 +2,19 @@ name: 更新情報を書き直す
 
 # 各アプリのリポジトリを GitHub API で見に行き、公開日と最終更新日を data/apps.json に取り込んで、
 # index.html の「更新情報」の節（updates:start 〜 updates:end）を組み直す。
-# 変更があったときだけコミットする。
+# 紹介ページ・使い方マニュアル・開発記録も、各アプリの文書から組み直す。
+# 足りない画面写真の控えも、この中で作る。変更があったときだけコミットする。
+#
+# ── つまずいても、全部は止めない ─────────────────────
+#
+# 2026-11-15 から 11-28 まで、14 回つづけて何も公開できなかった。アプリ 3 本の
+# マニュアルに写真が足されただけで、控えを人が作るまで、関係のない更新まで全部が
+# 捨てられていた。いまは次の形にしてある（わけは tools/lib/held.mjs）。
+#
+#   ・つまずいたアプリだけを前の日のまま残し、ほかは公開する
+#   ・途中で落ちた手順は、書きかけを捨てて次へ進む（tools/run-step.mjs）
+#   ・公開したあとで、更新できなかったものと理由を並べて赤くする。Issue にも出る
+#   ・公開の前の検査（--gate）だけは、通らなければ止める
 
 on:
   schedule:
@@ -13,6 +25,9 @@ on:
     # ⚠️ 日本時間の 0 時より前に置かないこと。日付は日本時間で切るので
     #    （tools/lib/dates.mjs）、前の日のうちに走ると「きのう」の日付で刻まれる。
     - cron: '17 16 * * *'      # UTC 16:17 ＝ 日本時間 1:17（遅れこみで 3 時〜7 時半ごろ）
+    # 2 回目。GitHub やアプリのサイトが一瞬だけ答えなかった朝に、据え置いたものを
+    # その日のうちに拾いなおす。何も変わっていなければ、コミットも起きない。
+    - cron: '37 4 * * *'       # UTC 04:37 ＝ 日本時間 13:37（遅れこみで夕方〜夜）
   workflow_dispatch:            # 手で実行することもできる
 
 permissions:
@@ -26,9 +41,11 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
-    # 実測の最長 2.4 分。8 倍。42 本ぶんの GitHub API を叩くので、向こうが遅い朝のぶんを見ておく
+    # ふだんは 4 分ほど。組み立ては 5 手順あり、1 つの持ち時間は 8 分（tools/run-step.mjs）。
+    # その合計より長くしておく。ここが先に切れると「取り消された回」の扱いになり、
+    # 公開の手前で終わるうえに、Issue での知らせも出ない。
     # 既定は 360 分。固まったときに 6 時間ぶん食ってから落ちる
-    timeout-minutes: 20
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
 
@@ -36,10 +53,21 @@ jobs:
         with:
           node-version: 24
 
+      # 画面写真の控えと共有の絵を作る部品（Pillow）。版とハッシュは決め打ち。
+      # ⚠️ 入らなくても止めない。写真を足したアプリだけが前の日のまま残り、ほかは公開できる。
+      # ⚠️ この手順に GITHUB_TOKEN を渡さないこと。
+      - name: 絵を作る部品を入れる
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check \
+            --target "$RUNNER_TEMP/pictures" --no-deps --only-binary :all: --require-hashes \
+            -r tools/requirements.txt
+          echo "PYTHONPATH=$RUNNER_TEMP/pictures" >> "$GITHUB_ENV"
+
       - name: 日付を取り直して index.html を組み直す
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/sync-updates.mjs --fetch
+        run: node tools/run-step.mjs tools/sync-updates.mjs --fetch
 
       # 各アプリのリポジトリにある docs/devlog/*.md を取ってきて、
       # giga-school.com/devlog/ に組み直す。published: true のものだけ出る。
@@ -49,7 +77,7 @@ jobs:
       - name: 開発記録を組み直す
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/build-devlog.mjs
+        run: node tools/run-step.mjs tools/build-devlog.mjs
 
       # 各アプリのリポジトリにある docs/manual/manual.md を取ってきて、
       # giga-school.com/apps/<slug>/manual/ の使い方マニュアルとして書き出す。
@@ -57,44 +85,50 @@ jobs:
       #    ボタンを出すかどうかが data/manuals.json を見て決まるため。
       #    順を入れ替えると、マニュアルを公開した当日だけ入口が出ない
       #    （開発記録を紹介ページより先に置いてあるのと同じ理由）。
+      # アプリのサイトから読めない画面写真は、この中で控え（assets/manual/）を作る。
       - name: 使い方マニュアルを組み直す
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/build-manuals.mjs
+        run: node tools/run-step.mjs tools/build-manuals.mjs
 
       # 各アプリのリポジトリにある note 記事を取ってきて、
       # giga-school.com/apps/<slug>/ の紹介ページとして書き出す。
       # 日付を先に取り直しておくのは、ページに出す「最終更新」に使うため。
+      # 画面写真の控え（assets/article/）と共有の絵（assets/og/）も、この中で作る。
       - name: アプリの紹介ページを組み直す
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node tools/build-articles.mjs
+        run: node tools/run-step.mjs tools/build-articles.mjs
 
       # sitemap と /apps/ の一覧は data/articles.json を見て組む。
       # その articles.json をいま書き替えたので、もう一度組み直す。
       # ここは GitHub を見に行かないので、すぐ終わる。
+      # 記事が増えたときの「◯ 本」の数字（/profile/ など）も、ここで数え直す。
       - name: サイトマップと紹介ページの一覧を組み直す
-        run: node tools/sync-updates.mjs
+        run: node tools/run-step.mjs tools/sync-updates.mjs
+
+      # ここから下の 4 つは公開の前の検査。通らなければ、この回は何も公開しない。
 
       # カードの data-slug は「最近開いた順」の記録に使う。カードの「開く」の
       # 行き先と食い違うと、押したのとは別のアプリを開いたことになり、
       # その記録が端末に残り続ける。気づきにくいので、ここで止める。
       - name: カードの data-slug が食い違っていないか
-        run: node tools/check-cards.mjs
+        run: node tools/run-step.mjs --gate tools/check-cards.mjs
 
       # data/apps.json は 404.html の転送先の元になっている。
       # 取り込みで slug が壊れると、旧アドレスの受け皿が黙って効かなくなるので、
       # コミットする前にここで確かめる。
       - name: 旧アドレスの受け皿が壊れていないか
-        run: node tools/check-404-redirect.mjs
+        run: node tools/run-step.mjs --gate tools/check-404-redirect.mjs
 
       # 組み直したページが、自分のドメインの外から読み込んでいないか。
       # 2026-08-31、/apps/qalc/manual/ が画面写真 56 枚を
       # raw.githubusercontent.com から読んでいて、社内のフィルタリングが
       # 「カテゴリ：マルウェア」で giga-school.com ごと止めた。
       # 組み直すのは毎朝の自動処理なので、誰も目で見ない。ここで止める。
+      # （組み立ての側が外を指すページを書き出さないので、ふだんはここまで来ない）
       - name: 外から読み込んでいないか（Zero-CDN）
-        run: node tools/check-no-external.mjs
+        run: node tools/run-step.mjs --gate tools/check-no-external.mjs
 
       # index.html は Service Worker の先読み一覧に入っている。書き替えたのに
       # 版を刻み直さないと、キャッシュ名が変わらないので、書き替えた入口が
@@ -104,10 +138,10 @@ jobs:
       # コミットする前にここで刻む。
       - name: SW の版を刻み直す
         run: |
-          node tools/build-sw.mjs
+          node tools/run-step.mjs --gate tools/build-sw.mjs
           # 刻めたことをその場で確かめる。手順を入れ替えて刻む前にコミット
           # する形に戻ってしまったとき、ここで赤くなる。
-          node tools/build-sw.mjs --check
+          node tools/run-step.mjs --gate tools/build-sw.mjs --check
 
       - name: 変わっていたらコミットする
         # ⚠️ ここに並べた道だけがコミットに入る。組み直したのに並べ忘れた
@@ -118,12 +152,12 @@ jobs:
         #      tools/sync-updates.mjs  data/apps.json / data/lastmod.json /
         #                              data/changelog.json / index.html /
         #                              sitemap.xml / feed.xml / apps/ / filtering/ / press/ /
-        #                              data/search-index.json
+        #                              data/search-index.json / profile/index.html
         #      tools/build-devlog.mjs  data/devlog.json / devlog/
         #      tools/build-articles.mjs data/articles.json / apps/ /
-        #                              data/article-images.json
+        #                              data/article-images.json / assets/article/ / assets/og/
         #      tools/build-manuals.mjs data/manuals.json / apps/<slug>/manual/ /
-        #                              data/manual-images.json
+        #                              data/manual-images.json / assets/manual/
         #      tools/build-sw.mjs      sw.js
         #
         # ⚠️ 2 つの台帳を外さないこと。
@@ -138,7 +172,9 @@ jobs:
                  data/articles.json data/manuals.json \
                  data/devlog.json data/search-index.json \
                  data/article-images.json data/manual-images.json \
-                 index.html sitemap.xml feed.xml sw.js apps/ devlog/ filtering/ press/"
+                 assets/article/ assets/manual/ assets/og/ \
+                 index.html profile/index.html sitemap.xml feed.xml sw.js \
+                 apps/ devlog/ filtering/ press/"
           # git diff は追跡ずみのものしか見ない。新しく増えたページ（新しい
           # 紹介ページ、新しい分野の入口）は git status のほうで拾う。
           if git diff --quiet -- $PATHS && [ -z "$(git status --porcelain -- $PATHS)" ]; then
@@ -161,51 +197,39 @@ jobs:
           # ⚠️ ぶつかったら黙って片方を選ばない。ここに並ぶのは全部生成物だが、
           #    人が手で直した生成物（2026-08-31 の #126 がそう）もありうる。
           #    -X theirs で押し通すと、その直しが誰にも見えないまま消える。
+          # sw.js だけは別。版は配信物の中身から機械が作るので、人のマージとは必ず
+          # ぶつかるし、どちらの行を選んでも合わない。載せ直した中身で刻み直す。
           if ! git push; then
             echo "push が落ちた。main が進んだとみて、載せ直して 1 回だけやり直す。"
-            git pull --rebase origin main || {
-              git rebase --abort || true
-              echo "::error::組み直したものと人の直しが同じファイルでぶつかりました。手で見てください。"
-              exit 1
-            }
+            if ! git pull --rebase origin main; then
+              if [ "$(git diff --name-only --diff-filter=U)" != "sw.js" ]; then
+                git rebase --abort || true
+                echo "❌ 公開の直前に、人の直しと同じファイルでぶつかりました。この回は何も公開していません。次の回に組み直します" \
+                  | tee -a "$RUNNER_TEMP/stumbles.txt"
+                exit 1
+              fi
+              git checkout --theirs -- sw.js
+              node tools/build-sw.mjs
+              git add sw.js
+              GIT_EDITOR=true git rebase --continue
+            fi
             git push
           fi
 
-      # ⚠️ コミットの「あと」に見る。ここで止めると、その日の紹介ページの
-      #    組み直しごと落ちてしまう。赤は「やり残しの一覧」として読む
+      # ⚠️ 公開の「あと」に赤くする。先に赤くすると、つまずいた 1 本のために
+      #    ほかの更新まで捨てる形に戻る。赤は「やり残しの一覧」として読む
       #    （配布のとりのこし検査と同じ考え方）。
       #
-      # なぜここに要るか。この流れは GITHUB_TOKEN で push するので、GitHub の
-      # 仕様で standards-ci が起動しない。新しい紹介記事が入った朝は、共有の絵と
-      # 画面写真の控えがまだ無いまま main に入り、**誰にも気づかれずに main が
-      # 赤い状態**になる。2026-08-24 に quarto でそれが起きた。
-      # 作るには Pillow が要るので、ここでは足りないことを言うだけにする。
-      # ⚠️ 3 本を 1 つの run にまとめないこと。既定のシェルは `bash -e` なので、
-      #    最初に落ちた 1 本でステップが終わり、**残りは 1 行も出ない**。
-      #    それでは「やり残しの一覧」にならず、直す人は出ている分だけ直して
-      #    終わったと読み、翌朝また別の赤を見ることになる。
-      #    2026-08-31 は og ✅ → 記事 ✅ → マニュアル ❌ の順だったので 56 枚が
-      #    見えたが、og が欠けていれば 56 枚は隠れたままだった。
-      #
-      # ⚠️ `!cancelled()` を付けるのは、上の push が競合で落ちた日にも見るため。
-      #    条件を書かないと、直前のステップが赤い朝は点検ごと skip される。
-      #    main の状態がいちばん分からない日に限って何も分からなくなる。
-      - name: 共有の絵がそろっているか
+      # ⚠️ `!cancelled()` を付けるのは、検査や push で止まった日にも読み上げるため。
+      #    条件を書かないと、直前のステップが赤い日は一覧ごと skip される。
+      #    何が起きたのかいちばん分からない日に限って、何も分からなくなる。
+      - name: 更新できなかったものを読み上げる
         if: ${{ !cancelled() }}
-        run: python3 tools/build-og.py --check
+        run: node tools/run-step.mjs --report
 
-      - name: 紹介記事の画面写真がそろっているか
-        if: ${{ !cancelled() }}
-        run: python3 tools/build-article-images.py --check
-
-      - name: 使い方マニュアルの画面写真がそろっているか
-        if: ${{ !cancelled() }}
-        run: python3 tools/build-article-images.py --check --kind manual
-
-      # 落ちた朝を、人に届く形にする。次に緑で終わった朝が自分で閉じる。
-      # ⚠️ 上の 3 つの点検は「やり残しの一覧」として赤くなる。一覧は、読まれなければ
-      #    無いのと同じ。この流れは 35 日つづけて緑だったが、赤くなった朝に
-      #    気づく道はここにも無かった（2026-11-10）。
+      # 赤くなった回を、人に届く形にする。次に緑で終わった回が自分で閉じる。
+      # ⚠️ 一覧は、読まれなければ無いのと同じ。この流れは 35 日つづけて緑だったが、
+      #    赤くなった朝に気づく道はここにも無かった（2026-11-10）。
       - name: 結果を Issue に知らせる
         if: ${{ !cancelled() && github.ref == 'refs/heads/main' }}
         env:
@@ -213,7 +237,8 @@ jobs:
           STATUS: ${{ job.status }}
         run: |
           node tools/report-issue.mjs --key sync-updates \
-            --title '🔴 朝の組み直し（更新情報を書き直す）が失敗しました' \
+            --title '🔴 朝の組み直しで、更新できなかったものがあります' \
             --status "$STATUS" \
-            --hint '実行の記録で、赤い手順の出力を見る。画面写真の控えなら python3 tools/build-article-images.py（--kind manual）で作り直す' \
+            --detail-file "$RUNNER_TEMP/stumbles.txt" \
+            --hint '❌ の行に、更新できなかったものと理由が出ている。「答えませんでした」だけなら、次の回（およそ半日後）に自分で直る。ほかは、そこに書いてあるアプリの文書や写真を直す。❌ の行が無ければ、実行の記録で赤い手順を見る' \
             --run-url "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"

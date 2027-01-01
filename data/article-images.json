@@ -1,6 +1,6 @@
 {
- "_comment": "tools/build-articles.mjs が書き出す。手で書き足さない。 サブドメインから画像が読めない記事と、その元の URL。",
- "generatedAt": "2026-12-30",
+ "_comment": "tools/build-articles.mjs が書き出す。手で書き足さない。 サブドメインから画像が読めない紹介記事と、その元の URL。",
+ "generatedAt": "2027-01-01",
  "apps": {
   "digital-textbook": {
    "repo": "Digital_textbook",
@@ -48,9 +48,11 @@
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/14-detail.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/12-coord-select.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/13-coord-list.png",
+    "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/22-today.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/19-ai-add.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/20-ai-stylist.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/21-ai-chat.png",
+    "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/23-city.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/17-dispose-confirm.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/18-disposed.png",
     "https://raw.githubusercontent.com/GIGAyama/DigitalCloset/HEAD/docs/note/images/16-settings.png"
