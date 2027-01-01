@@ -1,4 +1,6 @@
-# ワークフローが使う Actions の版を、週に 1 回見てもらう。
+# ワークフローが使うものの版を、ひとりでに見てもらう。
+#
+# ── Actions（週に 1 回） ──
 #
 # 2026-11-10 に数えたら、ポータルの 5 本は actions/checkout@v4 のままで、毎回
 # 「Node.js 20 is deprecated」の警告を出していた。同じ日、配っている正本
@@ -16,5 +18,19 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 3
+    commit-message:
+      prefix: chore(ci)
+
+  # ── 画面写真の控えを作る部品（月に 1 回） ──
+  #
+  # tools/requirements.txt は、版と中身（ハッシュ）を決め打ちしている。そのままだと
+  # GitHub の機械の Python が上がった日に入らなくなり、写真を足したアプリの更新が
+  # 止まりはじめる。上げる PR が先に来るようにしておく。
+  # 上げてよいかは、朝の流れを通すテスト（tools/morning.test.mjs）が確かめる。
+  - package-ecosystem: pip
+    directory: /tools
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
     commit-message:
       prefix: chore(ci)

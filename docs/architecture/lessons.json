@@ -35,8 +35,8 @@
    "symptom": "Quarto 紹介ページの画像リンクが切れ、main が赤くなった",
    "guardedBy": [
     {
-     "file": "tools/build-articles.mjs",
-     "contains": "raw.githubusercontent.com"
+     "file": "tools/morning.test.mjs",
+     "contains": "ふつうの朝: 控えの要る写真も、その回のうちに作って公開する"
     }
    ]
   },
@@ -105,7 +105,12 @@
   {
    "date": "2026-08-28",
    "symptom": "記事の画面写真の指紋が無く、画像 230 枚が毎回『差しかわった』と数えられていた",
-   "unguarded": "この検査は自動では復旧しない。赤くなったら人が build-article-images.py を走らせて指紋を作り直す。機械で直せる形が無いので、宣言して残す（2026-08-28）"
+   "guardedBy": [
+    {
+     "file": "tools/build-article-images.test.mjs",
+     "contains": "いつの控えか分からなくなったら、作り直す"
+    }
+   ]
   },
   {
    "date": "2026-08-28",
@@ -304,12 +309,12 @@
    "symptom": "紹介ページの組み立てが、1 本も取れなかった朝に「記事が全部無くなった」と見なして 32 本を削除し、その削除をコミットする作りだった。手元で GitHub API に届かない状態で 1 回走らせただけで実際に消えた",
    "guardedBy": [
     {
-     "file": "tools/build-articles.mjs",
-     "contains": "1 本も組めなかったときは、1 枚も消さない"
+     "file": "tools/lib/doc-pages.mjs",
+     "contains": "1 本も組めなかったときの終わりかた。**何も書かず、何も消さない。**"
     },
     {
-     "file": "tools/build-manuals.mjs",
-     "contains": "1 本も組めなかったときは、1 枚も消さない"
+     "file": "tools/morning.test.mjs",
+     "contains": "GitHub がまるごと見えない朝は、何も消さず、何も変えない"
     }
    ]
   },
@@ -949,7 +954,7 @@
     },
     {
      "file": ".github/workflows/sync-updates.yml",
-     "contains": "node tools/check-no-external.mjs"
+     "contains": "--gate tools/check-no-external.mjs"
     }
    ]
   },
@@ -1405,6 +1410,68 @@
     {
      "file": "tools/fleet-prs.test.mjs",
      "contains": "予約で始まった回が授業の時間帯なら、マージも rebase の依頼もせず、知らせるだけにする"
+    }
+   ]
+  },
+  {
+   "date": "2026-10-03",
+   "symptom": "アプリのサイト 3 つが一瞬だけ答えなかった朝に、写真 104 枚の読み先が GitHub（raw.githubusercontent.com）へ切り替わり、Zero-CDN の検査が全部の公開を止めた。「答えなかった」を「そこには無い」と読んでいた",
+   "guardedBy": [
+    {
+     "file": "tools/lib/gh.test.mjs",
+     "contains": "写真の読み先は、1 回の「無い」では変えない（2026-10-03 に 104 枚が切り替わった）"
+    },
+    {
+     "file": "tools/lib/gh.test.mjs",
+     "contains": "「無い」と「確かめられなかった」を分ける"
+    }
+   ]
+  },
+  {
+   "date": "2026-11-15",
+   "symptom": "アプリ 3 本のマニュアルに写真が足されただけで、11/15 から 11/28 まで 14 回つづけて、サイト全体が 1 回も更新されなかった（12/31 にも別の 1 本で起きた）。控えを作る道具は人が走らせるもので、作られるまで組み立ては GitHub を指すページを書き、最後の検査がそれを止め、関係のないアプリの更新まで全部捨てていた。調べた 133 回のうち落ちたのは 20 回で、16 回が「控えが足りない」だった",
+   "guardedBy": [
+    {
+     "file": "tools/morning.test.mjs",
+     "contains": "写真が足され、撮り直され、記事が増え、別のアプリが取り下げた朝"
+    },
+    {
+     "file": "tools/morning.test.mjs",
+     "contains": "5 本が別々のわけで出せない朝でも、ほかは全部公開する"
+    },
+    {
+     "file": "tools/morning.test.mjs",
+     "contains": "手順が 1 つ途中で落ちた朝でも、残りの手順は公開する"
+    },
+    {
+     "file": "tools/run-step.test.mjs",
+     "contains": "途中で落ちたら、その手順が書いたものだけを捨てる"
+    },
+    {
+     "file": "tools/morning-push.test.mjs",
+     "contains": "同じファイルなら、どちらも消さずに止めて、わけを残す"
+    }
+   ]
+  },
+  {
+   "date": "2027-01-01",
+   "symptom": "人が手で直す前提の場所が、朝の更新を止める形で残っていた。紹介の記事が 1 本増えると /profile/ の「◯ 本」が合わず、記事やマニュアルを取り下げると Zero-CDN の検査が無いファイルを読んで落ち、どちらも全部の公開が止まる。一覧から外したアプリのページは、逆に公開されたまま残る。どれも起きる前に、わざとつまずかせて見つけた",
+   "guardedBy": [
+    {
+     "file": "tools/morning.test.mjs",
+     "contains": "記事が増えた朝は、本数の数字も一緒に変わる（人が直すのを待たない）"
+    },
+    {
+     "file": "tools/lib/counts.test.mjs",
+     "contains": "年表の過去の本数は、書き替えない"
+    },
+    {
+     "file": "tools/check-no-external.test.mjs",
+     "contains": "新しく増えたページも見る。取り下げたページで落ちない"
+    },
+    {
+     "file": "tools/morning.test.mjs",
+     "contains": "一覧から外したアプリは、次の朝に、ページも本数もそろって消える"
     }
    ]
   }

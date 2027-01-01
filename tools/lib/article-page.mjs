@@ -154,6 +154,20 @@ export function relatedOf(slug, all) {
 }
 
 /**
+ * 共有されたときの絵（og:image）に使える、記事の 1 枚目。中身が見えるカードになる。
+ *
+ * ただし raw.githubusercontent.com のものは使わない。SNS のクローラが
+ * 取りに行けないことがあり、ブランチの先頭を指すので壊れやすくもある。
+ * 自分のドメインの控え（/assets/article/…webp）も、WebP を読めないクローラがあるので使わない。
+ *
+ * @returns {string} 使えなければ空文字（tools/build-og.py が作る絵が要る）
+ */
+export function sharedPictureOf(article) {
+  const first = article.images[0]?.src || '';
+  return /^https:\/\/([a-z0-9-]+\.)?giga-school\.com\//.test(first) ? first : '';
+}
+
+/**
  * @param {object} o
  * @param {{name: string, slug: string, repo: string, publishedAt: string, updatedAt: string}} o.app
  * @param {{title: string, html: string, images: object[], lead: string}} o.article
@@ -167,16 +181,10 @@ export function articlePage({ app, article, related = [], prev = null, next = nu
   const appUrl = `https://${app.slug}.giga-school.com/`;
   const headline = headlineOf(article.title);
   const summary = summaryOf(article.lead);
-  /* og:image は記事の 1 枚目。中身が見えるカードになる。
-     ただし raw.githubusercontent.com のものは使わない。SNS のクローラが
-     取りに行けないことがあり、ブランチの先頭を指すので壊れやすくもある。
-     自分のドメインから出せないときは、サイト共通の絵に落とす。 */
-  const first = article.images[0]?.src || '';
-  const ownHost = /^https:\/\/([a-z0-9-]+\.)?giga-school\.com\//.test(first);
   /* 記事の写真が使えないときは、カードのサムネイルから作った絵を使う
      （tools/build-og.py）。それも無ければ、サイト共通の絵に落とす。
      ここでファイルの有無は見ない。組み立ては呼ぶ側から渡された事実だけで決める */
-  const ogImage = ownHost ? first : (ogCard || OG_FALLBACK);
+  const ogImage = sharedPictureOf(article) || ogCard || OG_FALLBACK;
 
   const ld = {
     '@context': 'https://schema.org',

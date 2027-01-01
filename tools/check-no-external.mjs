@@ -46,7 +46,7 @@
  *    こちらは「毎朝の組み直しが外を向いた瞬間に止める」ための、速い側の網。
  * ===================================================================== */
 import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 /** 自分のドメイン。サブドメイン（<アプリ名>.giga-school.com）も自分の側 */
@@ -111,11 +111,21 @@ export function isOwn(url) {
   return !/^[a-z][a-z0-9+.-]*:/i.test(url);   // 相対・絶対パスは自分の側
 }
 
-/** 配信される html / css / js を git から拾う（追跡していないものは配られない） */
+/**
+ * 配信される html / css / js を git から拾う。
+ *
+ * ⚠️ 朝の組み直しは、コミットする**前**にこれを使う。だから 2 つ気をつける。
+ *      まだ追跡していないもの … 新しく増えたページ。見ないと、外を向いた新しいページが
+ *                               その日だけ素通りして公開される
+ *      もう手元に無いもの     … 取り下げたページ。git の一覧にはまだ載っているので、
+ *                               そのまま開くと検査ごと落ちて、全部の公開が止まる
+ */
 export function servedFiles(root = new URL('..', import.meta.url)) {
-  return execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8' })
+  return execFileSync('git', ['-c', 'core.quotePath=false', 'ls-files',
+    '--cached', '--others', '--exclude-standard'], { cwd: root, encoding: 'utf8' })
     .split('\n')
-    .filter((f) => /\.(html|css|js|mjs)$/.test(f) && !SKIP.some((s) => f.startsWith(s)));
+    .filter((f) => /\.(html|css|js|mjs)$/.test(f) && !SKIP.some((s) => f.startsWith(s))
+      && existsSync(new URL(f, root)));
 }
 
 function main() {
@@ -141,7 +151,7 @@ function main() {
   console.log('学校や会社のフィルタリングは、外のホストの分類でページごと止めます。');
   console.log('2026-08-31 は raw.githubusercontent.com が「マルウェア」に当たり、');
   console.log('giga-school.com ごとブロックされました。自分のドメインへ控えを移してください。');
-  console.log('  画面写真: python3 tools/build-article-images.py → /assets/article/ と /assets/manual/');
+  console.log('  画面写真: node tools/build-articles.mjs（マニュアルは build-manuals.mjs）が控えを作ります');
   return 1;
 }
 

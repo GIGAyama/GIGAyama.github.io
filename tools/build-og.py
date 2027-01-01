@@ -1,16 +1,20 @@
 #!/usr/bin/env python3
 """共有されたときに出る絵（og:image）を、カードのサムネイルから作る。
 
-  python3 tools/build-og.py          足りないものだけ作る
-  python3 tools/build-og.py --force  作り直す
-  python3 tools/build-og.py --check  足りていないものがあるかだけ見る
+  python3 tools/build-og.py               足りないものだけ作る
+  python3 tools/build-og.py --slug qalc   そのアプリの絵を作る（何度でも書ける）
+  python3 tools/build-og.py --force       作り直す
+  python3 tools/build-og.py --check       足りていないものがあるかだけ見る
 
-  ※ tools/build-articles.mjs のあとに走らせる（どの記事が足りていないかを、
-     書き出されたページの og:image から見分けるため）
+⚠️ **ふだん、人が走らせることはない。** tools/build-articles.mjs が、記事のページを書く
+   手前で --slug を付けて呼ぶ（tools/lib/make-pictures.mjs）。先に作っておかないと、
+   ページが共通の絵を指したまま公開される。
 
-必要なもの: Pillow（pip install pillow）。**この 1 本だけが Pillow を使う。**
-しかも絵を作るときだけで、--check は入っていなくても通る。
-サイトの組み立て（tools/*.mjs）は依存なしのままで、これを走らせなくても壊れない。
+終わりかた: 0 ＝ そろった ／ 1 ＝ --check で足りない ／ 3 ＝ 作れなかったものがある
+
+必要なもの: Pillow（手元なら pip install pillow。朝の流れは tools/requirements.txt の版を入れる）。
+絵を作るときだけ要る。--check は入っていなくても通る。
+サイトの組み立て（tools/*.mjs）は依存なしのままで、これが無くても壊れない。
 
 ── なぜ要るのか ────────────────────────────────
 
@@ -49,6 +53,8 @@ assets/thumbs/<slug>-1.webp は、そのアプリの画面を作者が選んだ�
 絵は画面写真だけにしてある。
 """
 
+import argparse
+import os
 import sys
 from pathlib import Path
 
@@ -73,14 +79,12 @@ BG = (15, 74, 148)
 QUALITY = 82
 
 
-def build(src: Path, dst: Path) -> int:
-    """サムネイル 1 枚を 1200×630 の JPEG にする。戻り値はバイト数。"""
-    # Pillow は絵を作るときだけ要る。--check は入っていなくても通す
-    # （CI では足りているかを見るだけで、作りはしない）
-    try:
-        from PIL import Image
-    except ImportError:
-        sys.exit('Pillow が要ります: pip install pillow')
+LEFT_UNDONE = 3          # 終わりかた。tools/lib/held.mjs の HELD_EXIT と同じ
+
+
+def build(src: Path, dst: Path) -> None:
+    """サムネイル 1 枚を 1200×630 の JPEG にする。"""
+    from PIL import Image
 
     with Image.open(src) as im:
         im = im.convert('RGB')
@@ -93,8 +97,12 @@ def build(src: Path, dst: Path) -> int:
         card = Image.new('RGB', SIZE, BG)
         card.paste(shot, ((SIZE[0] - shot.width) // 2, (SIZE[1] - shot.height) // 2))
         dst.parent.mkdir(parents=True, exist_ok=True)
-        card.save(dst, 'JPEG', quality=QUALITY, optimize=True, progressive=True)
-    return dst.stat().st_size
+        part = dst.with_name(dst.name + '.part')
+        try:
+            card.save(part, 'JPEG', quality=QUALITY, optimize=True, progressive=True)
+            os.replace(part, dst)
+        finally:
+            part.unlink(missing_ok=True)
 
 
 def needed() -> list[str]:
@@ -108,42 +116,48 @@ def needed() -> list[str]:
     return out
 
 
-def main() -> int:
-    force = '--force' in sys.argv
-    check = '--check' in sys.argv
-
-    if not APPS.exists():
-        sys.exit(f'{APPS} がありません。先に tools/build-articles.mjs を走らせてください')
-
-    made, kept, missing, total = 0, 0, [], 0
-    for slug in needed():
-        src = THUMBS / f'{slug}-1.webp'
+def make(slugs: list[str], force: bool) -> int:
+    made = kept = 0
+    failed = []
+    for slug in slugs:
         dst = OUT / f'{slug}.jpg'
-        if not src.exists():
-            missing.append(f'{slug}（サムネイルがありません）')
-            continue
         if dst.exists() and not force:
             kept += 1
-            total += dst.stat().st_size
             continue
-        if check:
-            missing.append(slug)
-            continue
-        total += build(src, dst)
-        made += 1
+        try:
+            build(THUMBS / f'{slug}-1.webp', dst)
+            made += 1
+        except ImportError:
+            failed.append(f'{slug}（絵を作る部品（Pillow）が入っていません）')
+        except FileNotFoundError:
+            failed.append(f'{slug}（サムネイルがありません）')
+        except Exception as e:                           # noqa: BLE001
+            failed.append(f'{slug}（{type(e).__name__}）')
 
-    if check:
-        if missing:
-            print(f'❌ 共有の絵が足りません（{len(missing)} 本）: {", ".join(missing)}')
-            print('   python3 tools/build-og.py で作れます')
-            return 1
-        print(f'✅ 共有の絵はそろっています（{kept} 本）')
-        return 0
+    print(f'共有の絵：新しく {made} 本 / そのまま {kept} 本')
+    if failed:
+        print(f'❌ 共有の絵を作れませんでした: {"、".join(failed)}。サイト共通の絵のまま出しています')
+    return LEFT_UNDONE if failed else 0
 
-    if missing:
-        print(f'⚠️ サムネイルが無くて作れなかったもの: {", ".join(missing)}')
-    print(f'共有の絵：新しく {made} 本 / そのまま {kept} 本 / 合わせて {total / 1024:.0f}KB')
+
+def check() -> int:
+    slugs = needed()
+    lacking = [s for s in slugs if not (OUT / f'{s}.jpg').exists()]
+    if lacking:
+        print(f'❌ 共有の絵が足りません（{len(lacking)} 本）: {", ".join(lacking)}')
+        print('   python3 tools/build-og.py で作れます')
+        return 1
+    print(f'✅ 共有の絵はそろっています（{len(slugs)} 本）')
     return 0
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description='共有されたときに出る絵を作る')
+    parser.add_argument('--slug', action='append', default=[], help='このアプリの絵を作る（何度でも）')
+    parser.add_argument('--force', action='store_true', help='作り直す')
+    parser.add_argument('--check', action='store_true', help='足りていないものがあるかだけ見る')
+    args = parser.parse_args()
+    return check() if args.check else make(args.slug or needed(), args.force)
 
 
 if __name__ == '__main__':

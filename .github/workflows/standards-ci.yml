@@ -16,7 +16,8 @@ permissions:
 jobs:
   test:
     runs-on: ubuntu-latest
-    # 実測の最長 1.5 分（30 回の成功、中央 1.0 分）。10 倍。外へ出るのは画面写真の HEAD だけ
+    # 実測の最長 1.5 分（30 回の成功、中央 1.0 分）。10 倍。2027-01 に、朝の流れを通す
+    # テスト（30 秒ほど）が足された。外へ出るのは、絵を作る部品を取ってくるときだけ
     # 既定は 360 分。固まったときに 6 時間ぶん食ってから落ちる
     timeout-minutes: 15
     steps:
@@ -216,23 +217,20 @@ jobs:
       # ⚠️ 2026-11-10 まで、ここから呼ばれていなかった
       - name: 画面写真を撮る土台のテスト
         run: node --test standards/skills/note-article/scripts/capture.test.mjs
-      # 共有されたときの絵。足りないと、そのアプリだけ中身と関係ない絵で貼られる。
-      # 見るだけなので Pillow は要らない
+      # ── 絵が在るか ──
+      # 下の 3 つは、**公開しているページが指す絵が、リポジトリに在るか**だけを見る。
+      # 外へは聞かないし、Pillow も要らない。足りない絵を作るのは朝の流れの仕事で
+      # （2027-01 から。それまでは人が作るまで赤かった）、ここが赤くなるのは、
+      # 人の PR で絵を消した・名前を変えたとき。
+      #
+      # 共有されたときの絵。足りないと、そのアプリだけ中身と関係ない絵で貼られる
       - name: 共有の絵がそろっているか
         run: python3 tools/build-og.py --check
-      # 記事の画面写真。自分のドメインに控えが無いと、GitHub を塞いでいる学校で
-      # 11 本の記事の画像が 21 枚まとめて出なくなる。見るだけなので Pillow は要らない
+      # 記事の画面写真。GitHub を塞いでいる学校では、ここの控えだけが頼り
       - name: 記事の画面写真がそろっているか
         run: python3 tools/build-article-images.py --check
       # マニュアルの画面写真。記事と同じ危険だが、**マニュアルのほうが効く**。
-      # 印刷して配られるものなので、GitHub を塞いでいる学校で控えが無いと
-      # 「どのボタンを押すか」の絵が 1 枚も出ない。
-      # ⚠️ これが朝の流れ（sync-updates.yml）にしか無かったせいで、
-      #    人の PR は緑で通り、翌朝の bot コミットで初めて赤くなっていた。
-      #    2026-08-30 に kanji-town で、翌 08-31 に qalc で、同じ形で 2 度起きた。
-      # ⚠️ 通信が断たれても赤くならない。remote_size() が None を返すと
-      #    is_stale() は False（＝そのまま）に倒れるので、緑で抜ける。
-      #    実測: 通信を塞いで 2 秒で ✅。つながっていれば 14 秒
+      # 印刷して配られるものなので、控えが欠けると「どのボタンを押すか」の絵が出ない
       - name: 使い方マニュアルの画面写真がそろっているか
         run: python3 tools/build-article-images.py --check --kind manual
       - name: GIGA標準検査のテスト
@@ -260,6 +258,39 @@ jobs:
       # 「置いていない」と「読めなかった」を分けているかを、ここで押さえる
       - name: 更新ログの取りこみの安全弁のテスト
         run: node --test tools/sync-updates.test.mjs
+      # ── 朝の流れが、1 本のつまずきで全部止まらないか ──
+      # 2026-11-15 から 14 回つづけて、アプリ 3 本に写真が足されただけで何も公開できなかった。
+      # 道具のテストは、そのあいだもずっと緑だった。下の 5 つは、そこを塞いだぶん。
+      #
+      # 据え置きの帳面。つまずいた 1 本の行が台帳から落ちると、ページは在るのに
+      # どこからも辿れない。取り下げたものの行が残ると、無いページへのリンクが出る
+      - name: 据え置きの帳面のテスト
+        run: node --test tools/lib/held.test.mjs
+      # 「◯ 本」の数え直し。書き残すと下の検査が全部の公開を止め、書きすぎると
+      # 年表の過去の本数まで、きょうの数になる
+      - name: 本数の数え直しのテスト
+        run: node --test tools/lib/counts.test.mjs
+      # 手順を 1 つずつ走らせる入れ物。書きかけを残しても、戻しすぎても、黙って
+      # 通しても困るので、実際に落として、固まらせて見る
+      - name: 朝の手順の入れ物のテスト
+        run: node --test tools/run-step.test.mjs
+      # 絵を作る部品（Pillow）。朝の流れと同じ表から、同じ入れかたで入れる（同じかどうかは
+      # 下のテストが見る）。版を上げる PR は、ここから下の 3 つが緑なら、朝も動く
+      - name: 絵を作る部品を入れる
+        run: |
+          python3 -m pip install --quiet --disable-pip-version-check \
+            --target "$RUNNER_TEMP/pictures" --no-deps --only-binary :all: --require-hashes \
+            -r tools/requirements.txt
+          echo "PYTHONPATH=$RUNNER_TEMP/pictures" >> "$GITHUB_ENV"
+      # 控えを作る道具。写真 1 枚のつまずきで残りを作らなくなると、その 1 枚のために
+      # 全部のマニュアルが待つ。失敗を黙って通すと、欠けたまま「そろった」と言う
+      - name: 画面写真の控えを作る道具のテスト
+        run: node --test tools/build-article-images.test.mjs
+      # 朝の流れを、ワークフローに書いてある手順のまま、はじめから push まで通す。
+      # 11 月に壊れていたのは 1 つ 1 つの道具ではなく、つないだ形だった。
+      # GitHub とアプリのサイトは偽物（tools/fake/）で、push 先も手元。外へはつながない
+      - name: 朝の流れを、わざとつまずかせて通す
+        run: node --test tools/morning.test.mjs tools/morning-push.test.mjs
       # 書き出し先の台帳。PATHS に並べ忘れた道は、毎朝つくられては毎朝捨てられ、
       # しかも検査は組み直したあとを見るので緑のまま通る
       - name: 書き出し先が PATHS に並んでいるか

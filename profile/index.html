@@ -156,9 +156,9 @@
       </div>
     </header>
 
-    <!-- 数字は手で直す。トップページのヒーローや絞り込みの件数と同じ扱い（README「本数の数字はどこから来るか」）。
-         ⚠️ 紹介の記事だけは、アプリではなく記事が増えたときに動く。/apps/ は機械が数え直すので、
-            ここを直し忘れると 2 つの数がサイトの中で並ぶ。node tools/check-cards.mjs が止める -->
+    <!-- 数字は tools/sync-updates.mjs が数え直して書く。手で直さない（README「本数の数字はどこから来るか」）。
+         ⚠️ 数字の前後の文を書きかえたら、tools/lib/counts.mjs の表も直す。
+            見つからなくなると node tools/check-cards.mjs が止める -->
     <dl class="stats">
       <div><dt>公開中のアプリ</dt><dd>39<span class="unit">本</span></dd></div>
       <div><dt>拡張機能・ツール</dt><dd>3<span class="unit">本</span></dd></div>
