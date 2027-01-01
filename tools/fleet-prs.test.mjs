@@ -4,9 +4,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
-  CATCH_UP_WAIT_MS, DEPENDABOT, STALE_DAYS, bumpKind, catchUp, ciState, decide, fileAllowed, inSchoolHours, inspectRepo,
-  parseUpdates, reposToRetry, statedCount, summarize, updatesFromFiles,
+  ACTIONS_BOT, CATCH_UP_WAIT_MS, DEPENDABOT, REBUILT_PLACES, STALE_DAYS, bumpKind, catchUp, ciState, decide, fileAllowed,
+  inPlaces, inSchoolHours, inspectRepo, parseUpdates, reposToRetry, statedCount, summarize, updatesFromFiles,
 } from './fleet-prs.mjs';
+import { fleetRepos } from './fleet-status.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const NOW = new Date('2026-12-01T12:00:00Z');
@@ -502,4 +503,248 @@ test('範囲の書きかたが版でないもの（>= や ||）は、読めな�
   const r = eligible({ title: 't', body: '' }, { files: [{ filename: 'package.json', patch }, { filename: 'package-lock.json' }] });
   assert.equal(r.action, 'attention');
   assert.match(r.reason, /版の上がりかたを読めない/);
+});
+
+/* ── 作り直したファイルを認めるアプリ（オンライン原稿用紙 Lite）──────────── */
+
+const LITE = 'online-manuscript-paper-lite';
+const minutesAgo = (n) => new Date(NOW.getTime() - n * 60e3).toISOString();
+
+/* アプリの側のワークフローが積むコミット。形は、2027-01-02 に GitHub の上でためした実物と同じ */
+const REBUILD_COMMIT = {
+  author: { login: ACTIONS_BOT }, committer: { login: ACTIONS_BOT },
+  commit: {
+    author: { name: ACTIONS_BOT },
+    message: 'chore: 部品の更新に合わせて、配るファイルを作り直す [dependabot skip]\n\n.github/workflows/rebuild-generated.yml が、ビルドし直した結果を足した。',
+  },
+};
+const REBUILT_FILES = [{ filename: 'sw.js', status: 'modified' }, { filename: 'vendor/sweetalert2.js', status: 'modified' }];
+
+/** 作り直しが 1 つ足された、入れてよい形の PR。上書きして崩す */
+function rebuilt(factOver = {}, prOver = {}) {
+  return eligible(prOver, {
+    rebuiltPlaces: REBUILT_PLACES[LITE],
+    commits: [{ author: { login: DEPENDABOT } }, REBUILD_COMMIT],
+    files: [{ filename: 'package-lock.json' }, { filename: 'package.json' }, ...REBUILT_FILES],
+    changedFiles: 4,
+    rebuiltFiles: REBUILT_FILES,
+    headAt: minutesAgo(60),
+    ...factOver,
+  });
+}
+
+test('作り直しを認めるアプリでは、作り直したファイルが 1 つのコミットで足されただけの PR は、マージする', () => {
+  const r = rebuilt();
+  assert.equal(r.action, 'merge');
+  assert.equal(r.reason, 'vite 7.1.0 → 7.2.1、globals 17.13.0 → 17.14.0（作り直したファイル 2 個を含む）');
+});
+
+test('作り直しを認めていないアプリでは、同じ形の PR でもマージしない', () => {
+  const r = rebuilt({ rebuiltPlaces: [], rebuiltFiles: [] });
+  assert.equal(r.action, 'attention');
+  assert.match(r.reason, /Dependabot 以外のコミットが乗っている/);
+});
+
+test('作り直しのコミットが、決まった置き場のファイルの中身のほかも変えていたら、マージしない', () => {
+  const table = [
+    [{ filename: 'index.html', status: 'modified' }, '置き場の外'],
+    [{ filename: 'package.json', status: 'modified' }, 'Dependabot が変えてよいファイルでも、作り直しは変えない'],
+    [{ filename: 'src/vendor/a.js', status: 'modified' }, '途中に同じ名前のフォルダーがあるだけ'],
+    [{ filename: 'sw.js.html', status: 'modified' }, '名前の頭が同じだけ'],
+    [{ filename: 'vendor/new.js', status: 'added' }, '増えた'],
+    [{ filename: 'vendor/react.js', status: 'removed' }, '消えた'],
+    [{ filename: 'vendor/b.js', status: 'renamed', previous_filename: 'src/b.js' }, '名前が変わった'],
+  ];
+  for (const [odd, why] of table) {
+    const r = rebuilt({
+      rebuiltFiles: [...REBUILT_FILES, odd],
+      files: [{ filename: 'package.json' }, ...REBUILT_FILES, { filename: odd.filename }], changedFiles: 4,
+    });
+    assert.equal(r.action, 'attention', why);
+    assert.ok(r.reason.includes(`中身のほかも変えている（${odd.filename}）`), `${why}: ${r.reason}`);
+  }
+});
+
+test('作り直しのコミットを認めるのは、Dependabot のコミットのあとに 1 つだけ、人の手が入らずに乗っているとき', () => {
+  const dep = { author: { login: DEPENDABOT } };
+  const table = [
+    [[dep, REBUILD_COMMIT, REBUILD_COMMIT], '2 つ乗っている'],
+    [[REBUILD_COMMIT, dep], '最後ではない'],
+    [[REBUILD_COMMIT], 'Dependabot のコミットが無い'],
+    [[dep, { author: { login: 'someone' } }, REBUILD_COMMIT], '間に人のコミットがある'],
+    [[dep, { ...REBUILD_COMMIT, author: { login: 'someone' } }], '書いたのが人'],
+    [[dep, { ...REBUILD_COMMIT, committer: { login: 'someone' } }], '人が直して積みなおした'],
+    [[dep, { ...REBUILD_COMMIT, commit: { message: 'chore: 配るファイルを作り直す' } }], '追いつきを続けさせる印が無い'],
+  ];
+  for (const [commits, why] of table) {
+    const r = rebuilt({ commits });
+    assert.equal(r.action, 'attention', why);
+    assert.match(r.reason, /Dependabot 以外のコミットが乗っている/, why);
+  }
+});
+
+test('作り直しのコミットが無いのに配るファイルが変わっていたら、認めるアプリでもマージしない', () => {
+  const r = rebuilt({ commits: [{ author: { login: DEPENDABOT } }], rebuiltFiles: [] });
+  assert.equal(r.action, 'attention');
+  assert.match(r.reason, /想定外のファイルを変えている（sw\.js、vendor\/sweetalert2\.js）/);
+  /* 作り直しのコミットが乗っていても、Dependabot のほうが別のファイルを変えていれば入れない */
+  const both = rebuilt({ files: [{ filename: 'package.json' }, { filename: 'app.html' }, ...REBUILT_FILES] });
+  assert.equal(both.action, 'attention');
+  assert.match(both.reason, /想定外のファイルを変えている（app\.html）/);
+});
+
+test('作り直しが足された PR でも、ほかの条件は 1 つもゆるめない', () => {
+  const major = { title: 'chore(deps): bump vite from 7.3.1 to 8.0.0', body: 'Bumps [vite](https://github.com/vitejs/vite) from 7.3.1 to 8.0.0.\n' };
+  assert.match(rebuilt({}, major).reason, /npm のメジャー更新/);
+  assert.deepEqual(rebuilt({ ci: { state: 'red', failing: ['check: failure'] } }), { action: 'attention', reason: 'CI が赤い（check: failure）' });
+  /* 積んだばかりでも、作り直したあとの赤は待たない（もう足されているので、待っても緑にならない） */
+  assert.equal(rebuilt({ ci: { state: 'red', failing: ['check: failure'] }, headAt: minutesAgo(2) }).action, 'attention');
+  assert.equal(rebuilt({ ci: { state: 'pending', failing: [] } }).action, 'wait');
+  assert.equal(rebuilt({ behindBy: 2 }).action, 'rebase');
+  assert.equal(rebuilt({ isSelf: true }).action, 'attention');
+  assert.equal(rebuilt({}, { labels: [{ name: 'hold' }] }).action, 'skip');
+});
+
+test('作り直したファイルが足されるまでのあいだは、CI が赤くても待つ。10 分たっても足されなければ知らせる', () => {
+  const before = { commits: [{ author: { login: DEPENDABOT } }], files: [{ filename: 'package.json' }, { filename: 'package-lock.json' }], changedFiles: 2, rebuiltFiles: [] };
+  const red = { ci: { state: 'red', failing: ['check: failure'] } };
+  assert.deepEqual(rebuilt({ ...before, ...red, headAt: minutesAgo(2) }), {
+    action: 'wait', reason: '作り直したファイルが足されるのを待っている', retry: true,
+  });
+  assert.match(rebuilt({ ...before, ...red, headAt: minutesAgo(11) }).reason, /CI が赤い/);
+  /* 14 日たっても入っていない PR は、積みなおした直後でも待たずに知らせる */
+  assert.match(rebuilt({ ...before, ...red, headAt: minutesAgo(2) }, { created_at: daysAgo(STALE_DAYS) }).reason, /CI が赤い/);
+  /* 作り直しが動かない PR・アプリでは、赤はすぐ知らせる */
+  assert.match(rebuilt({ ...before, ...red, rebuiltPlaces: [], headAt: minutesAgo(2) }).reason, /CI が赤い/);
+  const actions = { title: SINGLE_ACTION.title, body: SINGLE_ACTION.body, head: { ref: 'dependabot/github_actions/actions/deploy-pages-5', sha: 'x' } };
+  assert.match(rebuilt({ ...before, ...red, files: [{ filename: '.github/workflows/ci.yml' }], changedFiles: 1, headAt: minutesAgo(2) }, actions).reason, /CI が赤い/);
+  /* 部品が配るファイルに入っていなければ、作り直しは足されない。CI は初めから緑なので、いままでどおり入る */
+  assert.equal(rebuilt(before).action, 'merge');
+});
+
+test('作り直したあとの CI が始まっていなければ、10 分だけ待ち、そのあとは知らせる（待っても始まらない）', () => {
+  const none = { ci: { state: 'none', failing: [] } };
+  const soon = rebuilt({ ...none, headAt: minutesAgo(1) });
+  assert.deepEqual([soon.action, soon.retry], ['wait', true]);
+  const late = rebuilt({ ...none, headAt: minutesAgo(11) });
+  assert.equal(late.action, 'attention');
+  assert.match(late.reason, /作り直したあとの CI が走っていない/);
+});
+
+test('変えたファイルの一覧を読みきれていなければ、マージしない（一覧は 100 個ずつしか返らない）', () => {
+  const r = rebuilt({ changedFiles: 101 });
+  assert.equal(r.action, 'attention');
+  assert.match(r.reason, /101 個のうち 4 個しか読めない/);
+  assert.match(rebuilt({ rebuiltFiles: [] }).reason, /作り直しのコミットが変えたファイルを読めない/);
+});
+
+test('作り直しを認めるアプリは台帳に在り、置き場は直下のフォルダーかファイルで、広すぎない', () => {
+  const ledger = JSON.parse(fs.readFileSync(path.join(HERE, 'distribution.json'), 'utf8'));
+  const repos = fleetRepos(ledger);
+  for (const [repo, places] of Object.entries(REBUILT_PLACES)) {
+    assert.ok(repos.includes(repo), `${repo} は台帳に無い（名前が変わっていないか）`);
+    assert.ok(places.length > 0, repo);
+    for (const p of places) assert.match(p, /^[\w-]+\/$|^[\w-]+\.\w+$/, `${repo}: ${p}`);
+    for (const f of ['package.json', 'package-lock.json', '.github/workflows/ci.yml', 'index.html', 'src/app.js', 'Code.gs', 'CLAUDE.md']) {
+      assert.equal(inPlaces(f, places), false, `${repo}: ${f}`);
+    }
+  }
+});
+
+/** 先頭のコミットが変わっていく、Lite の Dependabot の PR。night[n] が n 回目に見たときの姿 */
+function liteNight(night, repo = LITE) {
+  const at = `/repos/GIGAyama/${repo}`;
+  let n = 0;
+  let asked = null;
+  const now = () => night[Math.min(n, night.length - 1)];
+  const dep = (sha, date) => ({ sha, author: { login: DEPENDABOT }, committer: { login: 'web-flow' }, commit: { author: { name: DEPENDABOT }, committer: { date }, message: GROUPED.title } });
+  const bot = (sha, date) => ({ sha, ...REBUILD_COMMIT, commit: { ...REBUILD_COMMIT.commit, committer: { date } } });
+  const routes = {
+    [`GET ${at}`]: [200, { archived: false, default_branch: 'main', allow_merge_commit: true }],
+    [`GET ${at}/pulls`]: () => [200, [{
+      number: 90, title: GROUPED.title, body: GROUPED.body, html_url: 'u', user: { login: DEPENDABOT },
+      labels: [], draft: false, created_at: daysAgo(1), head: { sha: now().sha, ref: 'dependabot/npm_and_yarn/npm-minor-patch-1' },
+    }]],
+    [`GET ${at}/pulls/90`]: () => [200, { mergeable: true, mergeable_state: 'clean', changed_files: now().changed ?? (now().rebuilt ? 4 : 2) }],
+    [`GET ${at}/pulls/90/commits`]: () => [200, now().rebuilt ? [dep('dep', now().at), bot(now().sha, now().at)] : [dep(now().sha, now().at)]],
+    [`GET ${at}/pulls/90/files`]: () => [200, [{ filename: 'package-lock.json' }, { filename: 'package.json' }, ...(now().rebuilt ? REBUILT_FILES : [])]],
+    [`GET ${at}/issues/90/comments`]: () => [200, asked ? [{ body: '@dependabot rebase', created_at: asked, user: { login: 'GIGAyama' } }] : []],
+    [`POST ${at}/issues/90/comments`]: () => { asked = NOW.toISOString(); return [201, { id: 1 }]; },
+    [`PUT ${at}/pulls/90/merge`]: [200, { merged: true }],
+  };
+  for (const s of night) {
+    routes[`GET ${at}/commits/${s.sha}`] = [200, { sha: s.sha, files: REBUILT_FILES }];
+    routes[`GET ${at}/commits/${s.sha}/check-runs`] = () => [200, { check_runs: now().checks.map((conclusion) => ({ name: 'check', status: 'completed', conclusion })) }];
+    routes[`GET ${at}/commits/${s.sha}/status`] = [200, { state: 'pending', statuses: [] }];
+    routes[`GET ${at}/compare/main...${s.sha}`] = () => [200, { behind_by: now().behind ?? 0 }];
+  }
+  const gh = fakeGitHub(routes);
+  const t = fakeTime();
+  const seen = [];
+  const look = async () => {
+    const rows = await inspectRepo('GIGAyama', repo, { isSelf: false, dryRun: false, me: null, now: new Date(NOW.getTime() + t.clock()) });
+    seen.push(`${rows[0].action}: ${rows[0].reason}`);
+    n++;
+    return rows;
+  };
+  return { look, t, seen, gh };
+}
+const after = (seconds) => new Date(NOW.getTime() + seconds * 1e3).toISOString();
+
+test('Lite の PR が遅れていても、追いつき → 作り直し → CI のやり直しを待って、同じ回のうちに入れる', async () => {
+  const { look, t, seen, gh } = liteNight([
+    { sha: 'old1', rebuilt: true, at: daysAgo(1), checks: ['success'], behind: 2 },  // 追いつきを頼む
+    { sha: 'old1', rebuilt: true, at: daysAgo(1), checks: ['success'], behind: 2 },  // まだ積みなおしていない
+    { sha: 'new1', rebuilt: false, at: after(150), checks: ['failure'] },           // 積みなおした。作り直しはまだなので赤い
+    { sha: 'new2', rebuilt: true, at: after(230), checks: [] },                     // 作り直しが足された。CI はこれから
+    { sha: 'new2', rebuilt: true, at: after(230), checks: ['success'] },            // 緑になった
+  ]);
+  try {
+    const out = await catchUp(await look(), look, { ...t, waitMs: 30 * 60e3, pollMs: 90e3 });
+    assert.deepEqual(seen, [
+      'rebase: main より 2 コミット遅れている',
+      'wait: main に追いつくのを待っている（rebase は頼んである）',
+      'wait: 作り直したファイルが足されるのを待っている',
+      'wait: CI が走っていない',
+      'merge: vite 7.1.0 → 7.2.1、globals 17.13.0 → 17.14.0（作り直したファイル 2 個を含む）',
+    ]);
+    assert.deepEqual(out.map((r) => [r.repo, r.number, r.action, r.done]), [[LITE, 90, 'merge', 'マージ済み']]);
+    const writes = gh.calls.filter((c) => c.method !== 'GET');
+    assert.deepEqual(writes.map((w) => `${w.method} ${w.path}`), [
+      `POST /repos/GIGAyama/${LITE}/issues/90/comments`, `PUT /repos/GIGAyama/${LITE}/pulls/90/merge`,
+    ]);
+    /* 入れるのは、作り直したあとの先頭 */
+    assert.equal(writes[1].body.sha, 'new2');
+  } finally { gh.restore(); }
+});
+
+test('作り直しが最後まで足されなければ、待つのをやめて「CI が赤い」と知らせる', async () => {
+  const { look, t, seen, gh } = liteNight([{ sha: 'new1', rebuilt: false, at: NOW.toISOString(), checks: ['failure'] }]);
+  try {
+    const out = await catchUp(await look(), look, { ...t, waitMs: 30 * 60e3, pollMs: 90e3 });
+    assert.equal(seen[0], 'wait: 作り直したファイルが足されるのを待っている');
+    assert.deepEqual(out.map((r) => [r.action, r.reason]), [['attention', 'CI が赤い（check: failure）']]);
+    assert.ok(t.clock() <= 12 * 60e3, '10 分をすぎたら、上限まで待たない');
+    assert.deepEqual(gh.calls.filter((c) => c.method !== 'GET'), []);
+  } finally { gh.restore(); }
+});
+
+test('作り直しを認めていないアプリでは、同じ形のコミットが乗っていても入れない', async () => {
+  const { look, gh } = liteNight([{ sha: 'new2', rebuilt: true, at: daysAgo(1), checks: ['success'] }], 'Typa');
+  try {
+    const rows = await look();
+    assert.equal(rows[0].action, 'attention');
+    assert.match(rows[0].reason, /Dependabot 以外のコミットが乗っている/);
+    assert.deepEqual(gh.calls.filter((c) => c.method !== 'GET'), []);
+  } finally { gh.restore(); }
+});
+
+test('GitHub が数えたファイルの数と、読めた数が合わない PR は、入れずに知らせる', async () => {
+  const { look, gh } = liteNight([{ sha: 'new2', rebuilt: true, at: daysAgo(1), checks: ['success'], changed: 104 }]);
+  try {
+    const rows = await look();
+    assert.equal(rows[0].action, 'attention');
+    assert.match(rows[0].reason, /104 個のうち 4 個しか読めない/);
+    assert.deepEqual(gh.calls.filter((c) => c.method !== 'GET'), []);
+  } finally { gh.restore(); }
 });

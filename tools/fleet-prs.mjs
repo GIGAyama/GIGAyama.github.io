@@ -30,6 +30,7 @@
  * ── マージする条件（ぜんぶ満たすものだけ）────────────────
  *
  *   1. Dependabot が立てた PR で、乗っているコミットもぜんぶ Dependabot のもの
+ *      （認める例外は、下の「作り直したファイル」だけ）
  *   2. 本文と差分から読んだ更新が 1 つ以上あり、npm のメジャー更新を含まない
  *      （GIGA Standard v5 絶対安全規則 6。正本の dependabot.yml でも受け取らない。
  *       届くとすればセキュリティ更新なので、人が見る）
@@ -39,7 +40,8 @@
  *      ・0.x の minor（0.4 → 0.5）は minor として入れる（Dependabot と同じ数えかた。
  *        2026-11-29 に運営者が決めた。CI が緑であることで確かめる）
  *   3. 変えたファイルが package.json / lock / .github/workflows/ だけ
- *      （GAS の .gs / .html は変えない。絶対安全規則 10）
+ *      （GAS の .gs / .html は変えない。絶対安全規則 10。
+ *       認める例外は、下の「作り直したファイル」だけ）
  *   4. CI（check run と commit status）が終わっていて、ぜんぶ緑。success が 1 つ以上ある
  *   5. いまの既定の枝に追いついている（behind_by が 0）。追いついた PR の CI は、
  *      いまの main の上で走ったものになる。遅れていれば `@dependabot rebase` を頼み、
@@ -53,10 +55,32 @@
  *   1 本のリポジトリで一度に入れるのは 1 本まで。マージすると残りの PR はまた遅れるので、
  *   Dependabot に追いつきを頼み、入れた 1 本の上で CI が緑になってから、同じ回の見なおしで入れる。
  *
+ * ── 作り直したファイル（下の REBUILT_PLACES に並べたアプリだけ）────────
+ *
+ *   部品から作ったファイルをコミットして配っているアプリでは、そのファイルに入る部品が
+ *   上がると、作り直してコミットするまで CI が赤い。Dependabot は package.json と lock しか
+ *   上げないので、そのたびに人の手が要った（2026-11〜2027-01 に、3 つのアプリの 5 本）。
+ *   オンライン原稿用紙 Lite では、アプリの側のワークフロー（rebuild-generated.yml）が
+ *   作り直して、PR にコミットを 1 つ足すようにした。次をぜんぶ満たすときだけ、それを認める。
+ *
+ *     ・Dependabot のコミットのあとに、1 つだけ乗っている
+ *     ・書いた人も積んだ人も github-actions[bot]（人が手を入れると、積んだ人が変わる）
+ *     ・文に [dependabot skip] がある（無いと、追いつきを頼んでも Dependabot が応えない）
+ *     ・変えたのは、そのアプリの決まった置き場に前からあるファイルの、中身だけ
+ *       （ファイルが増えた・消えた・名前が変わったものは、人が見る）
+ *
+ *   上の条件は 1 つもゆるめない。見る CI は、作り直したあとの中身で走ったもの。
+ *   作り直しは Dependabot が積んでから 1 分ほどで足される。それまで CI は赤いので、
+ *   積んでから 10 分のあいだは、赤くても待って、同じ回のうちに見なおす。
+ *
+ *   ⚠️ アプリを並べる前に、そのアプリの main に 2 つがそろっていることを確かめる。
+ *      rebuild-generated.yml と、CI の「乗っているファイルが、いま部品から作り直したものと
+ *      同じか」を見る手順。あとのほうが無いと、別のものが混ざっていても緑になる。
+ *
  * ── 人に知らせるもの（1 つでもあれば exit 1 → Issue）──────────
  *
  *   ・Dependabot の PR で、CI が赤い・npm のメジャー更新・版を読めない・想定外のファイル・
- *     Dependabot 以外のコミットが乗っている・ポータル自身の PR
+ *     Dependabot 以外のコミットが乗っている（認める例外のほか）・ポータル自身の PR
  *   ・だれの PR でも、14 日以上開いているもの
  *   ・GitHub を読めなかったリポジトリ（測れなかったものを「たまっていない」に数えない）
  *
@@ -82,6 +106,18 @@ const AGENT = 'giga-fleet-prs';
 const API = 'https://api.github.com';
 
 export const DEPENDABOT = 'dependabot[bot]';
+/** ワークフローが GITHUB_TOKEN で積んだコミットの名前 */
+export const ACTIONS_BOT = 'github-actions[bot]';
+/**
+ * 作り直したファイルを認めるアプリと、そのファイルの置き場（冒頭の「作り直したファイル」）。
+ * フォルダーは末尾を / にする。
+ *
+ * 置き場は、そのアプリの rebuild-generated.yml の GENERATED と同じにする。
+ * ずれても、入ってしまうことはない（決まった置き場の外のファイルとして、人に回る）。
+ */
+export const REBUILT_PLACES = {
+  'online-manuscript-paper-lite': ['js/', 'css/', 'vendor/', 'sw.js'],
+};
 /** だれの PR でも、これだけ開いていたら知らせる */
 export const STALE_DAYS = 14;
 /** 同じ PR に `@dependabot rebase` を頼みなおすまでの間（Dependabot がまだ応えていないとき） */
@@ -89,7 +125,7 @@ export const REBASE_EVERY_HOURS = 20;
 /** 追いつきを頼んだ PR を、同じ回のうちに見なおす上限と間隔 */
 export const CATCH_UP_WAIT_MS = 30 * 60 * 1000;
 export const CATCH_UP_POLL_MS = 90 * 1000;
-/** 積みなおした直後で、CI がまだ 1 つも始まっていない時間 */
+/** 積みなおした直後で、CI がまだ始まっていない・作り直したファイルがまだ足されていない時間 */
 export const CI_START_GRACE_MS = 10 * 60 * 1000;
 /** 授業の時間帯（日本時間の平日、0 時からの分）。--respect-school-hours の回は、ここでマージしない */
 export const SCHOOL_HOURS = { from: 7 * 60 + 30, to: 16 * 60 + 30 };
@@ -258,6 +294,28 @@ export function fileAllowed(filename) {
 }
 
 /**
+ * 決まった置き場のファイルか。フォルダーはその下のぜんぶ、ファイルは名前がぴったり同じもの。
+ *
+ * @param {string} filename
+ * @param {string[]} places REBUILT_PLACES の 1 本ぶん
+ */
+export function inPlaces(filename, places) {
+  const f = String(filename ?? '');
+  return places.some((p) => (p.endsWith('/') ? f.startsWith(p) : f === p));
+}
+
+/**
+ * アプリの側のワークフローが、作り直して積んだコミットか。
+ * 人がこのコミットを直して積みなおすと、書いた人は同じままで、積んだ人（committer）が変わる。
+ * 名前は git の設定で名乗れるので、これだけでは信じない（変えたファイルと CI を decide が見る）。
+ */
+export function isRebuildCommit(commit) {
+  return commit?.author?.login === ACTIONS_BOT
+    && commit?.committer?.login === ACTIONS_BOT
+    && /\[dependabot skip\]/i.test(String(commit?.commit?.message ?? ''));
+}
+
+/**
  * CI の状態。check run と commit status の両方を見る。
  *
  * @param {Array<{name: string, status: string, conclusion: string|null}>} checkRuns
@@ -290,8 +348,11 @@ const listOf = (updates) => [...new Set(updates.map((u) => `${u.name} ${u.from} 
  * @param {object} pr GitHub の pulls の 1 件（number, title, body, user, draft, labels, created_at）
  * @param {object} facts 読んだもの
  * @param {boolean} facts.isSelf ポータル自身の PR か
- * @param {Array<{author?: {login?: string}, commit?: {author?: {name?: string}}}>} [facts.commits]
+ * @param {Array<{author?: {login?: string}, commit?: {author?: {name?: string}}}>} [facts.commits] 古い順
  * @param {Array<{filename: string}>} [facts.files]
+ * @param {number|null} [facts.changedFiles] GitHub が数えた、変えたファイルの数（files を読みきれたかを見る）
+ * @param {string[]} [facts.rebuiltPlaces] 作り直したファイルを認める置き場（認めないアプリでは空）
+ * @param {Array<{filename: string, status: string}>} [facts.rebuiltFiles] 作り直しのコミットが変えたファイル
  * @param {{state: string, failing: string[]}} [facts.ci] ciState の結果
  * @param {boolean|null} [facts.mergeable]
  * @param {string} [facts.mergeableState]
@@ -349,25 +410,54 @@ export function decide(pr, facts, now) {
   }
 
   const files = facts.files ?? [];
-  const foreign = files.map((f) => f.filename).filter((f) => !fileAllowed(f));
-  if (files.length === 0) return { action: 'attention', reason: '変えたファイルを読めない' };
-  if (foreign.length) return { action: 'attention', reason: `Dependabot が想定外のファイルを変えている（${foreign.join('、')}）` };
-
   const commits = facts.commits ?? [];
-  const others = commits.filter((c) => (c.author?.login ?? c.commit?.author?.name) !== DEPENDABOT);
+  if (files.length === 0) return { action: 'attention', reason: '変えたファイルを読めない' };
   if (commits.length === 0) return { action: 'attention', reason: 'コミットを読めない' };
+  /* ファイルの一覧は 100 個ずつしか返らない。読んでいないものを「問題なし」に数えない */
+  if (facts.changedFiles != null && facts.changedFiles !== files.length) {
+    return { action: 'attention', reason: `変えたファイル ${facts.changedFiles} 個のうち ${files.length} 個しか読めない。人が見てからマージする` };
+  }
+
+  /* 作り直しのコミットを認めるのは、Dependabot のコミットのあとに 1 つだけ乗っているとき。
+     2 つ目や、途中にはさまったものは、「Dependabot 以外のコミット」に数える */
+  const places = facts.rebuiltPlaces ?? [];
+  const rebuilt = places.length > 0 && commits.length > 1 && isRebuildCommit(commits[commits.length - 1]);
+  const others = (rebuilt ? commits.slice(0, -1) : commits)
+    .filter((c) => (c.author?.login ?? c.commit?.author?.name) !== DEPENDABOT);
   if (others.length) {
     return { action: 'attention', reason: 'Dependabot 以外のコミットが乗っている。人が見てからマージする' };
   }
+  if (rebuilt) {
+    const remade = facts.rebuiltFiles ?? [];
+    const odd = remade.filter((f) => f.status !== 'modified' || !inPlaces(f.filename, places));
+    if (remade.length === 0) return { action: 'attention', reason: '作り直しのコミットが変えたファイルを読めない' };
+    if (odd.length) {
+      return { action: 'attention', reason: `作り直しのコミットが、決まった置き場のファイルの中身のほかも変えている（${odd.map((f) => f.filename).join('、')}）` };
+    }
+  }
+  const foreign = files.map((f) => f.filename).filter((f) => !fileAllowed(f) && !(rebuilt && inPlaces(f, places)));
+  if (foreign.length) return { action: 'attention', reason: `Dependabot が想定外のファイルを変えている（${foreign.join('、')}）` };
 
   const ci = facts.ci ?? { state: 'none', failing: [] };
-  if (ci.state === 'red') return { action: 'attention', reason: `CI が赤い（${ci.failing.join('、')}）` };
+  const head = facts.headAt ? Date.parse(facts.headAt) : NaN;
+  const justPushed = Number.isFinite(head) && now.getTime() - head < CI_START_GRACE_MS;
+  if (ci.state === 'red') {
+    /* 配るファイルに入る部品が上がると、作り直したファイルが足されるまで CI は赤い。ここで
+       「赤い」と決めると、同じ回の見なおしがそこで終わり、足されて緑になっても、その晩は入らない
+       （Actions の PR では作り直しは動かないので、待たない） */
+    if (places.length > 0 && !actionsPr && !rebuilt && justPushed && !stale) {
+      return { action: 'wait', reason: '作り直したファイルが足されるのを待っている', retry: true };
+    }
+    return { action: 'attention', reason: `CI が赤い（${ci.failing.join('、')}）` };
+  }
   if (ci.state !== 'green') {
+    /* 作り直したあとの CI は、アプリの側のワークフローが起こす。起こしそこねると、待っても始まらない */
+    if (rebuilt && ci.state === 'none' && !justPushed) {
+      return { action: 'attention', reason: '作り直したあとの CI が走っていない。Actions の CI で Run workflow を押し、この PR の枝を選ぶ' };
+    }
     const what = ci.state === 'pending' ? 'CI の途中' : 'CI が走っていない';
     /* 同じ回のうちに見なおす値うちがあるのは、CI が走っているか、積みなおした直後で
        まだ CI が始まっていないときだけ（PR で CI が走らないリポジトリを 30 分待たない） */
-    const head = facts.headAt ? Date.parse(facts.headAt) : NaN;
-    const justPushed = Number.isFinite(head) && now.getTime() - head < CI_START_GRACE_MS;
     return stale
       ? { action: 'attention', reason: staleReason(what) }
       : { action: 'wait', reason: what, retry: ci.state === 'pending' || justPushed };
@@ -390,7 +480,7 @@ export function decide(pr, facts, now) {
   if (facts.isSelf) {
     return { action: 'attention', reason: '入れてよい形だが、ポータル自身の PR は自動ではマージしない（PAT を持つワークフローがあるため）' };
   }
-  return { action: 'merge', reason: listOf(updates) };
+  return { action: 'merge', reason: `${listOf(updates)}${rebuilt ? `（作り直したファイル ${facts.rebuiltFiles.length} 個を含む）` : ''}` };
 }
 
 /**
@@ -477,11 +567,18 @@ export async function factsFor(owner, repo, info, pr, me) {
   const behindBy = Number(compare?.behind_by ?? 0);
   /* 先頭のコミットを積んだ時刻（GitHub は古い順に返す）。Dependabot が積みなおすと新しくなる */
   const list = Array.isArray(commits) ? commits : [];
-  const headAt = list.length ? list[list.length - 1]?.commit?.committer?.date ?? null : null;
+  const last = list[list.length - 1];
+  const headAt = last?.commit?.committer?.date ?? null;
+  /* 作り直しを認めるアプリでだけ、そのコミットが変えたファイルを読む */
+  const rebuiltPlaces = REBUILT_PLACES[repo] ?? [];
+  const rebuild = rebuiltPlaces.length > 0 && isRebuildCommit(last) ? await get(`/repos/${owner}/${repo}/commits/${last.sha}`) : null;
   return {
     isSelf: false,
     commits,
     files,
+    changedFiles: detail?.changed_files ?? null,
+    rebuiltPlaces,
+    rebuiltFiles: rebuild?.files ?? [],
     ci: ciState(checks?.check_runs, status),
     mergeable: detail?.mergeable ?? null,
     mergeableState: detail?.mergeable_state ?? '',
