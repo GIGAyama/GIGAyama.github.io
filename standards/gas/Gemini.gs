@@ -133,8 +133,10 @@ var GigaGemini = (function () {
       detail = (j.error && j.error.message) ? j.error.message : '';
     } catch (e) { /* JSON でないときは素の本文を使わない（長すぎるため） */ }
     if (code === 429) return new Error('AI_BUSY: AIが混み合っています。少し時間をおいて、もう一度お試しください');
+    // キーの打ちまちがいには、403 ではなく 400（API_KEY_INVALID）が返る（2027-01-01 に実際に呼んで確かめた）。
+    // 400 をまとめて「依頼の形」と言うと、先生はキーを見直さない
+    if (code === 403 || (code === 400 && /API[ _]key/i.test(body))) return new Error('AI_ERROR: Gemini APIキーが使えませんでした。設定画面でキーを確かめてください');
     if (code === 400) return new Error('AI_ERROR: AIへの依頼の形が正しくありませんでした' + (detail ? '（' + detail + '）' : ''));
-    if (code === 403) return new Error('AI_ERROR: Gemini APIキーが使えませんでした。設定画面でキーを確かめてください');
     // 待っても直らないので「しばらくしてから」とは言わない。HTTP 404 の字は、別のモデルで
     // 呼び直すかどうかを決めるアプリ（まなびクエスト）が見ているので、消さないこと
     if (code === 404) return new Error('AI_ERROR: 使おうとしたAIのモデルが見つかりませんでした（HTTP 404）。提供が終わったのかもしれません。モデルの設定を確かめるか、アプリを新しい版にしてください');

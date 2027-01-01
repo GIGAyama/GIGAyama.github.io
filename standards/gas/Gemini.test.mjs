@@ -120,6 +120,20 @@ test('403 はキーの問題だと分かる文言で伝える', () => {
   assert.throws(() => G.call(REQ), /APIキー/);
 });
 
+test('キーの打ちまちがい（HTTP 400）も、キーの問題だと分かる文言で伝える', () => {
+  // 2027-01-01 に、でたらめなキーで実際に呼んで返ってきたものの写し
+  const body = JSON.stringify({ error: {
+    code: 400, message: 'API key not valid. Please pass a valid API key.', status: 'INVALID_ARGUMENT',
+    details: [{ '@type': 'type.googleapis.com/google.rpc.ErrorInfo', reason: 'API_KEY_INVALID' }],
+  } });
+  const { G, calls } = load([{ code: 400, body }]);
+  assert.throws(() => G.call(REQ), /APIキーが使えませんでした/);
+  assert.equal(calls.length, 1, '無駄な再試行をしている');
+  // ほかの 400 は、いままでどおり理由を添える
+  const other = load([{ code: 400, body: errBody('Invalid JSON payload') }]);
+  assert.throws(() => other.G.call(REQ), /依頼の形.*Invalid JSON payload/);
+});
+
 test('404 は待っても直らないと分かる文言で、すぐに伝える', () => {
   const { G, calls } = load([{ code: 404, body: errBody('models/gemini-2.0-flash is not found') }]);
   assert.throws(() => G.call(REQ), (e) => {
