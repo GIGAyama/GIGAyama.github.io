@@ -53,6 +53,19 @@ for (const { slug, body } of cards) {
   ok(open === slug, `${slug}`, open ?? '「開く」のリンクが見つからない');
 }
 
+/* 学校が「使ってよいか」を決めるときに、まず開く 2 ページ。
+ * 39 枚のうち 2 枚だけ無いことに、2027-01-01 まで気づけなかった。リンクが無いだけでなく、
+ * 行き先のページそのものが無く、アプリの下の「プライバシー」も 404 になっていた。
+ * ⚠️ 行き先が本当に在るかは、別のサイトなのでここからは見えない。アプリを足すときは、
+ *    アプリの側に 2 ページを置いて公開してから、カードにリンクを書く。 */
+console.log('\n■ カードに「プライバシー」と「利用規約」がある');
+for (const [file, name] of [['privacy.html', 'プライバシー'], ['terms.html', '利用規約']]) {
+  const off = cards.filter((c) => !new RegExp(
+    `<a href="https://${c.slug}\\.giga-school\\.com/${file}">(?:<svg.*?</svg>)?${name}</a>`,
+  ).test(c.body)).map((c) => c.slug);
+  ok(off.length === 0, `「${name}」が、そのアプリの ${file} を指している（カード ${cards.length} 枚）`, off.join(', '));
+}
+
 console.log('\n■ カードに「つかいかた」が入っている');
 const noUse = cards.filter((c) => c.uses.length === 0).map((c) => c.slug);
 ok(noUse.length === 0, `data-use の無いカードが無い（カード ${cards.length} 枚）`, noUse.join(', '));
