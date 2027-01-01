@@ -9,7 +9,11 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { isOwn, loadsIn, servedFiles } from './check-no-external.mjs';
 
 test('自分の側と外を見分ける', () => {
@@ -96,4 +100,20 @@ test('いま配信しているものに、外からの読み込みが無い', ()
     for (const l of loadsIn(readFileSync(new URL(f, root), 'utf8')))
       if (!isOwn(l.url)) bad.push(`${f}  ${l.how} → ${l.url}`);
   assert.deepEqual(bad, []);
+});
+
+test('新しく増えたページも見る。取り下げたページで落ちない', () => {
+  /* 朝の組み直しは、コミットする前にここを通る。git の一覧だけを見ていたころは、
+     増えたページがその日だけ素通りし、減ったページがあると検査ごと落ちて、
+     全部の公開が止まる形だった（2027-01-01 に、止まる前に見つけた） */
+  const dir = mkdtempSync(join(tmpdir(), 'served-'));
+  const git = (...args) => execFileSync('git', args, { cwd: dir });
+  try {
+    for (const f of ['index.html', 'yameta.html']) writeFileSync(join(dir, f), '');
+    git('init', '-q');
+    git('add', '-A');
+    rmSync(join(dir, 'yameta.html'));
+    writeFileSync(join(dir, '新しい.html'), '');
+    assert.deepEqual(servedFiles(pathToFileURL(`${dir}/`)).sort(), ['index.html', '新しい.html']);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
 });

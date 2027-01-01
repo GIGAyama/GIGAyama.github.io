@@ -9,15 +9,17 @@
  * 行き先と食い違うと、押したのとは別のアプリを開いたことになる。
  * 記録は端末の中に残り続けるので、気づきにくい壊れ方になる。
  *
- * 絞り込みボタンに書いてある件数も見る。手で書く数字なので、カードを
- * 増やしたときに数字だけ古くなりやすい。「8 本」と書いてあるのに 7 本しか
- * 出ない、という壊れ方は、画面を見ても気づけない。
+ * 絞り込みの件数や「◯ 本」の数字も見る。「8 本」と書いてあるのに 7 本しか
+ * 出ない、という壊れ方は、画面を見ても気づけない。数え直して書くのは
+ * tools/sync-updates.mjs で、どこに何の数があるかの表は tools/lib/counts.mjs が持つ。
+ * ここは、書きかたが変わって数え直しが届かなくなった場所を見つける役目。
  *
- * ここでは index.html だけを読んで確かめる。ブラウザは要らない。
+ * 組み立てずみのページを読んで確かめる。ブラウザは要らない。
  * ===================================================================== */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { ACCOUNT_LABEL, CATEGORY_LABEL, STORAGE_LABEL, USE_LABEL } from './lib/categories.mjs';
 import { HOST_INFO } from './lib/hosts.mjs';
+import { cardsOf, countPlaces, readCount } from './lib/counts.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 /* 学年の検査（下のほう）より先に要るので、ここで読む */
@@ -29,8 +31,7 @@ const ok = (cond, label, extra) => {
   if (!cond) failed++;
 };
 
-const cards = [...html.matchAll(/<li class="card" ([^>]*data-slug="([a-z0-9-]+)"[^>]*)>([\s\S]*?)<\/li>/g)]
-  .map(([, attrs, slug, body]) => ({ slug, attrs, body }));
+const cards = cardsOf(html);
 
 console.log('■ カードに data-slug が入っている');
 ok(cards.length > 0, `data-slug のあるカードが ${cards.length} 枚ある`);
@@ -48,58 +49,20 @@ for (const { slug, body } of cards) {
   ok(open === slug, `${slug}`, open ?? '「開く」のリンクが見つからない');
 }
 
-/* -----------------------------------------------------------------
- * 絞り込みの 2 本目（つかいかた）
- * -----------------------------------------------------------------
- * 件数は手で書く。カードを増やしたときに数字だけ古くなると、
- * 「8 本」と書いてあるのに 7 本しか出ない、という壊れ方をする。
- * 見た目には気づけないので、ここで数え直して突き合わせる。
- * 教科（data-cat）も同じ理由で見る。
- * --------------------------------------------------------------- */
-const USES = ['susumu', 'renshu', 'shiraberu', 'tsukuru', 'furikaeru', 'minna', 'sensei', 'hoka'];
-const CATS = ['kokugo', 'sansu', 'tankyu', 'gakkyu', 'koumu', 'seisaku', 'game', 'other'];
-
 console.log('\n■ カードに「つかいかた」が入っている');
-const uses = new Map(cards.map((c) => [c.slug, (c.attrs.match(/data-use="([^"]*)"/)?.[1] ?? '').split(' ').filter(Boolean)]));
-const noUse = [...uses].filter(([, v]) => v.length === 0).map(([slug]) => slug);
+const noUse = cards.filter((c) => c.uses.length === 0).map((c) => c.slug);
 ok(noUse.length === 0, `data-use の無いカードが無い（カード ${cards.length} 枚）`, noUse.join(', '));
-const unknown = [...uses].flatMap(([slug, v]) => v.filter((u) => !USES.includes(u)).map((u) => `${slug}:${u}`));
+const unknown = cards.flatMap((c) => c.uses.filter((u) => !(u in USE_LABEL)).map((u) => `${c.slug}:${u}`));
 ok(unknown.length === 0, '知らない「つかいかた」が無い', unknown.join(', '));
 
-console.log('\n■ 絞り込みの選択肢の件数が、カードの数と合っている');
-/* <select data-filter="cat"> の中の <option value="kokugo">国語・言葉（8）</option> を読む。
-   選択肢は 2 つの系統にあり、同じ value（all / そのほか）が両方に出てくるので、
-   まず系統ごとに切り出してから数を拾う。 */
-const selectOf = (name) =>
-  html.match(new RegExp(`<select[^>]*data-filter="${name}"[\\s\\S]*?</select>`))?.[0] ?? '';
-
-const optionCount = (name, id) =>
-  Number(selectOf(name).match(new RegExp(`<option value="${id}">[^<（]*（(\\d+)）</option>`))?.[1]);
-
-const realCat = (id) => cards.filter((c) => (c.attrs.match(/data-cat="([^"]*)"/)?.[1] ?? '') === id).length;
-const realUse = (id) => [...uses.values()].filter((v) => v.includes(id)).length;
-
-for (const id of CATS) {
-  ok(optionCount('cat', id) === realCat(id), `教科・分野：${id} は ${realCat(id)} 本`,
-     `選択肢には ${optionCount('cat', id)} と書いてある`);
-}
-for (const id of USES) {
-  ok(optionCount('use', id) === realUse(id), `つかいかた：${id} は ${realUse(id)} 本`,
-     `選択肢には ${optionCount('use', id)} と書いてある`);
-}
 /* -----------------------------------------------------------------
  * 絞り込みの 3 本目（学年）
  * -----------------------------------------------------------------
- * ⚠️ 件数がずれると、いちばん静かに壊れる。「3年生（24）」と書いてあるのに
- *    23 本しか出ない、という壊れ方は目で見て気づけない。
- *    しかも学年は data/apps.json とカードの両方にあるので、
- *    ずれる口が 2 つある。両方見る。
+ * ⚠️ 学年は data/apps.json とカードの両方にある。カードのほうがずれると、
+ *    「3年生（24）」の数え直しまで一緒にずれて、静かに合ってしまう。
  * --------------------------------------------------------------- */
 console.log('\n■ カードの学年が data/apps.json と同じ');
-const cardGrades = new Map(cards.map((c) => [
-  c.slug,
-  (c.attrs.match(/data-grades="([^"]*)"/)?.[1] ?? '').split(' ').filter(Boolean).map(Number),
-]));
+const cardGrades = new Map(cards.map((c) => [c.slug, c.grades]));
 const bySlug = new Map(apps.filter((a) => a.slug).map((a) => [a.slug, a]));
 const drift = [...cardGrades].filter(([slug, g]) => {
   const want = bySlug.get(slug)?.grades ?? [];
@@ -113,114 +76,33 @@ const teacherOnly = [...cardGrades].filter(([, g]) => g.length === 0).map(([slug
 ok(teacherOnly.every((slug) => (bySlug.get(slug)?.grades ?? []).length === 0),
    `data-grades の無いカード ${teacherOnly.length} 枚は、apps.json でも学年なし`);
 
-console.log('\n■ 学年の選択肢の件数が、カードの数と合っている');
-const realGrade = (n) => [...cardGrades.values()].filter((g) => g.includes(Number(n))).length;
-for (const n of [1, 2, 3, 4, 5, 6]) {
-  ok(optionCount('grade', String(n)) === realGrade(n), `${n}年生は ${realGrade(n)} 本`,
-     `選択肢には ${optionCount('grade', String(n))} と書いてある`);
-}
-
-/* 「すべて」は 3 つの系統に 1 つずつある。どれもカードの総数。
-   ⚠️ 学年の「すべて」も総数（38）でよい。学年を選んだときにだけ
-      先生用の 7 本が外れる、という動きにしてある */
-for (const name of ['grade', 'cat', 'use']) {
-  ok(optionCount(name, 'all') === cards.length, `「すべて」（${name}）は ${cards.length} 本`, optionCount(name, 'all'));
-}
-
 /* -----------------------------------------------------------------
- * 自己紹介ページの内訳
+ * 「◯ 本」の数字
  * -----------------------------------------------------------------
- * /profile/ にも同じ数字が並んでいる。トップだけ直して片方が古くなると、
- * 「8 本」と書いてあるボタンを押したら 7 本、ということが起きる。
- * --------------------------------------------------------------- */
-console.log('\n■ 自己紹介ページの内訳が、カードの数と合っている');
-const profile = readFileSync(new URL('../profile/index.html', import.meta.url), 'utf8');
-const profileCount = (attr, id) =>
-  Number(profile.match(new RegExp(`href="/\\?${attr}=${id}#apps"[^>]*>[^<]*<span class="count">(\\d+)</span>`))?.[1]);
-
-for (const id of CATS) {
-  ok(profileCount('cat', id) === realCat(id), `教科・分野：${id} は ${realCat(id)} 本`,
-     `自己紹介ページには ${profileCount('cat', id)} と書いてある`);
-}
-for (const id of USES) {
-  ok(profileCount('use', id) === realUse(id), `つかいかた：${id} は ${realUse(id)} 本`,
-     `自己紹介ページには ${profileCount('use', id)} と書いてある`);
-}
-
-/* -----------------------------------------------------------------
- * 総数（アプリ・拡張機能とツール・紹介記事）
- * -----------------------------------------------------------------
- * ⚠️ 同じ 3 つの数字が、機械が書く場所と手で書く場所に散らばっている。
- *    tools/sync-updates.mjs が数え直すのは index.html の <dl class="stats">
- *    と、まるごと組み直す /apps/・/press/ だけ。見出しの「公開中のアプリ
- *    （◯ 本）」も <meta name="description"> も、自己紹介ページの数字も手で書く。
- *    片方だけ動くと、同じサイトの中で数が食い違ったまま静かに残る。
+ * ⚠️ 同じ数が、トップ・自己紹介・/apps/・/press/ に散らばっている。片方だけ動くと、
+ *    同じサイトの中で数が食い違ったまま静かに残る。2026-08-25 に、紹介記事が
+ *    32 本になったのに /profile/ だけ 31 本のままだったのがそれである。
  *
- *    2026-08-25 に、紹介記事が 32 本になったのに /profile/ だけ 31 本のまま
- *    だったのがそれである。/apps/ は機械が書くので 32 本に変わっていた。
- *    どちらも「本数が書いてある」ようにしか見えないので、目では気づけない。
+ *    式が当たらないときは「見つからない」で止める。文言を書き直したときに、
+ *    数え直しも検査も静かに素通りするのを防ぐ。
  * --------------------------------------------------------------- */
-console.log('\n■ 総数の表記が、data/ の数と合っている');
 const articles = existsSync(new URL('../data/articles.json', import.meta.url))
   ? JSON.parse(readFileSync(new URL('../data/articles.json', import.meta.url), 'utf8')).items
   : [];
-/* 数え方は tools/sync-updates.mjs と同じにする。hidden は転送のためだけに
-   残してあるもので、サイトには出さない */
-const listed = apps.filter((a) => a.hidden !== true);
-const nApp = listed.filter((a) => a.kind === 'app').length;
-const nTool = listed.filter((a) => a.kind === 'tool').length;
-const nArticle = articles.length;
-
 const page = (rel) => {
   const url = new URL(`../${rel}`, import.meta.url);
   return existsSync(url) ? readFileSync(url, 'utf8') : null;
 };
 
-/* [ページ, どこに書いてあるか, 正しい数, 数字を拾う正規表現]
-   正規表現が当たらないときは「見つからない」で止める。文言を書き直したときに
-   検査だけが静かに素通りするのを防ぐ。 */
-const totals = [
-  ['index.html', 'ページの説明（description）', nApp, /<meta name="description" content="[^"]*Web アプリを (\d+) 本公開/],
-  ['index.html', '共有されたときの説明（og:description）', nApp, /<meta property="og:description" content="[^"]*Web アプリを (\d+) 本公開/],
-  ['index.html', '構造化データの numberOfItems', nApp, /"numberOfItems": (\d+)/],
-  ['index.html', 'ヒーローの「公開中のアプリ」', nApp, /<dt>公開中のアプリ<\/dt><dd>(\d+)/],
-  ['index.html', 'ヒーローの「拡張機能・ツール」', nTool, /<dt>拡張機能・ツール<\/dt><dd>(\d+)/],
-  ['index.html', '見出し「公開中のアプリ（◯ 本）」', nApp, /公開中のアプリ（(\d+) 本）/],
-  ['index.html', '更新情報のはじめの一文（アプリ）', nApp, /いま公開しているのは Web アプリ (\d+) 本/],
-  ['index.html', '更新情報のはじめの一文（ツール）', nTool, /いま公開しているのは Web アプリ \d+ 本と、拡張機能・ツール (\d+) 本/],
-  ['index.html', '簡易版の自己紹介「いまは ◯ 本」', nApp + nTool, /2025 年 10 月にはじめて、いまは (\d+) 本/],
-
-  ['profile/index.html', '内訳の「公開中のアプリ」', nApp, /<dt>公開中のアプリ<\/dt><dd>(\d+)/],
-  ['profile/index.html', '内訳の「拡張機能・ツール」', nTool, /<dt>拡張機能・ツール<\/dt><dd>(\d+)/],
-  ['profile/index.html', '内訳の「紹介の記事」', nArticle, /<dt>紹介の記事<\/dt><dd>(\d+)/],
-  ['profile/index.html', '「つくっているもの」の拡張機能とツール', nTool, /ブラウザの拡張機能とツールが (\d+) 本あります/],
-  ['profile/index.html', '年表の「いま」の脇の本数', nApp, /<p class="profile-step__when">いま<span class="profile-step__count">(\d+) 本/],
-  ['profile/index.html', '年表の「いま」の本文（アプリ）', nApp, /アプリ (\d+) 本、拡張機能・ツール \d+ 本。紹介の記事は \d+ 本/],
-  ['profile/index.html', '年表の「いま」の本文（ツール）', nTool, /アプリ \d+ 本、拡張機能・ツール (\d+) 本。紹介の記事は \d+ 本/],
-  ['profile/index.html', '年表の「いま」の本文（記事）', nArticle, /アプリ \d+ 本、拡張機能・ツール \d+ 本。紹介の記事は (\d+) 本/],
-];
-
-/* 機械が書き出すページも見る。組み直したのに配り忘れた（コミットに入れ忘れた）
-   ときは、ここだけが古い数字のまま残る。手で書く場所と同じ形で止める。 */
-if (nArticle) {
-  totals.push(
-    ['apps/index.html', '題「アプリの紹介（◯ 本）」', nArticle, /<title>アプリの紹介（(\d+) 本）/],
-    ['apps/index.html', '本文の「記事が ◯ 本あります」', nArticle, /まとめた記事が (\d+) 本あります/],
-  );
-}
-totals.push(
-  ['press/index.html', '数字の「公開中のアプリ」', nApp, /<dt>公開中のアプリ<\/dt><dd>(\d+) 本/],
-  ['press/index.html', '数字の「Chrome 拡張機能ほか」', nTool, /<dt>Chrome 拡張機能ほか<\/dt><dd>(\d+) 本/],
-  ['press/index.html', '数字の「紹介記事」', nArticle, /<dt>紹介記事<\/dt><dd>(\d+) 本/],
-);
-
-console.log(`  info アプリ ${nApp} 本 / 拡張機能・ツール ${nTool} 本 / 紹介記事 ${nArticle} 本`);
-for (const [rel, where, want, re] of totals) {
-  const src = page(rel);
-  if (src === null) { ok(false, `${rel}：${where}`, 'ページが無い'); continue; }
-  const found = src.match(re)?.[1];
-  if (found === undefined) { ok(false, `${rel}：${where} は ${want} 本`, '書いてある場所が見つからない（文言が変わった？）'); continue; }
-  ok(Number(found) === want, `${rel}：${where} は ${want} 本`, `${found} と書いてある`);
+let group = '';
+for (const place of countPlaces({ apps, articles, cards })) {
+  if (place.group !== group) console.log(`\n■ ${group = place.group}`);
+  const label = `${place.page}：${place.where} は ${place.want} 本`;
+  const src = page(place.page);
+  const found = src === null ? undefined : readCount(src, place);
+  ok(found === place.want, label, src === null ? 'ページが無い'
+    : found === undefined ? '書いてある場所が見つからない（文言が変わった？）'
+      : `${found} と書いてある。node tools/sync-updates.mjs で数え直せる`);
 }
 
 /* -----------------------------------------------------------------
@@ -229,6 +111,8 @@ for (const [rel, where, want, re] of totals) {
  * 言い回しを変えたときに片方だけ古くなる。ここで突き合わせておく。
  * --------------------------------------------------------------- */
 console.log('\n■ 分類の表示名が、正本（categories.mjs）と同じ');
+const selectOf = (name) =>
+  html.match(new RegExp(`<select[^>]*data-filter="${name}"[\\s\\S]*?</select>`))?.[0] ?? '';
 const optionLabel = (name, id) =>
   selectOf(name).match(new RegExp(`<option value="${id}">([^（<]*)`))?.[1]?.trim();
 

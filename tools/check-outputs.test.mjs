@@ -115,3 +115,16 @@ test('台帳に書いた道具が実在しないと落ちる（台帳が嘘を�
     assert.match(r.out, /実在する/);
   } finally { rmSync(dir, { recursive: true, force: true }); }
 });
+
+test('入れ物（run-step.mjs）の中で走る道具も、数に入れる', () => {
+  /* 入れ物だけを数えると、中に足した道具を台帳に書き忘れても緑のまま通る */
+  const boxed = { ...BASE, checks: [...BASE.checks, 'tools/run-step.mjs'],
+    runs: ['tools/run-step.mjs tools/build-articles.mjs', 'tools/run-step.mjs --gate tools/build-sw.mjs',
+      'tools/run-step.mjs --gate tools/build-sw.mjs --check', 'tools/run-step.mjs --report'] };
+  const ok = sandbox(boxed);
+  const forgot = sandbox({ ...boxed, runs: [...boxed.runs, 'tools/run-step.mjs tools/build-devlog.mjs --local'] });
+  try {
+    assert.equal(run(ok).code, 0, run(ok).out);
+    assert.match(run(forgot).out, /どちらの表にも無い → tools\/build-devlog\.mjs/);
+  } finally { for (const dir of [ok, forgot]) rmSync(dir, { recursive: true, force: true }); }
+});

@@ -231,7 +231,7 @@ typa は**この数字を理由に、削る仕組みを入れない判断をし�
 - `'./'` と `'./index.html'` を両方並べて同じ中身を二重に持たない（omp-pro は 180KB を二重計上）。
 - **`docs/note/images` の画面写真は 1 枚 150KB 以内・アプリ合計 2MB 以内。** 現状 10MB 超が 5 本（online-publisher-pro 13.0MB, schoolplan_editor 12.1MB, townmap_mikke 11.9MB, mirai-compass 11.8MB, typa 10.2MB）。keisan-card は 19 枚で計 672KB＝同じ種類の写真で 18 倍の差があり、達成可能なことは実証済み。
   - **壊れ方:** 先生が職員会議でアプリを紹介する場面で、40 台が同時に開いて数百 MB が校内 Wi-Fi に流れ、画像が半分も出ないまま時間切れになる。
-- **ポータルの紹介ページから `raw.githubusercontent.com` を参照しない。** 現在 `/home/user/GIGAyama.github.io/apps/` 配下 11 ページで計 490 回参照（og:image も）。多くの校内フィルタで塞がれ、オフラインでは全滅します。
+- **ポータルの紹介ページから `raw.githubusercontent.com` を参照しない。** 多くの校内フィルタで塞がれ、オフラインでは全滅します。サブドメインから読めない写真は、ポータルの組み立てが自分で控えを作って出します（`tools/lib/doc-pages.mjs`）。アプリの側ですることはありません。
 
 ---
 

@@ -62,10 +62,13 @@ console.log('\n■ 台帳とワークフローが食い違っていない');
 
 /* ワークフローが走らせている道具。
    ⚠️ --check や --dry-run を付けた呼び方は書き出さないので外す
-      （同じ道具が、組み立てにも検査にも使われる）。 */
-const run = [...yaml.matchAll(/node (tools\/[\w-]+\.mjs)([^\n]*)/g)]
-  .filter(([, , rest]) => !/--check|--dry-run/.test(rest))
-  .map(([, tool]) => tool);
+      （同じ道具が、組み立てにも検査にも使われる）。
+   ⚠️ tools/run-step.mjs は入れ物なので、**その中で走る道具のほう**を読む。入れ物だけを
+      数えると、道具を足して台帳に書き忘れても、ここは緑のまま通る。 */
+const run = [...yaml.matchAll(/node (tools\/run-step\.mjs )?(?:--gate )?(tools\/[\w-]+\.mjs)?([^\n]*)/g)]
+  .filter(([, , , rest]) => !/--check|--dry-run/.test(rest))
+  .map(([, box, tool]) => tool ?? box?.trim())
+  .filter(Boolean);
 const used = [...new Set(run)];
 const checks = new Set(ledger.checks ?? []);
 

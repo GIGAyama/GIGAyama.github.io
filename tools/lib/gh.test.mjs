@@ -9,8 +9,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ghApi, ghFindDoc, ghListMarkdown, ghText, imageResolvers, isDistributionCommit, reachable,
+  ghApi, ghContentChangedAt, ghFindDoc, ghListMarkdown, ghText, imageResolvers, isDistributionCommit, NET,
+  probe, reachable, servesFromDocs, servesPictures,
 } from './gh.mjs';
+
+NET.waitMs = [0, 0];                 // テストで待っても、確かめられることは増えない
+NET.giveUpAfter = Infinity;          // 続けて答えない相手をあきらめるところは、別に見る
 
 /** fetch を差し替える。呼ばれた記録を残す。 */
 function fakeFetch(handler) {
@@ -106,6 +110,107 @@ test('reachable は、つながらないときに「届かない」側へ倒す'
   try {
     assert.equal(await reachable('https://qalc.giga-school.com/note/images/01.png'), false);
   } finally { f.restore(); }
+});
+
+/* -----------------------------------------------------------------
+ * 「置いていない」と「取れなかった」。
+ *
+ * ⚠️ 混ざると、GitHub が答えなかっただけの朝に、公開ずみのページを消す。
+ * --------------------------------------------------------------- */
+test('一覧は、404 のときだけ空。ほかの失敗は例外にする', async () => {
+  for (const [status, gone] of [[404, true], [403, false], [500, false]]) {
+    const f = fakeFetch(() => json({}, status));
+    try {
+      if (gone) assert.deepEqual(await ghListMarkdown('Qalc', 'docs/note', 'test'), []);
+      else await assert.rejects(ghListMarkdown('Qalc', 'docs/note', 'test'), new RegExp(`HTTP ${status}`));
+    } finally { f.restore(); }
+  }
+});
+
+test('一覧には在るのに中身を取れなければ、例外にする（null にしない）', async () => {
+  const f = fakeFetch((url) => (url.endsWith('/docs/manual')
+    ? json([{ type: 'file', name: 'manual.md' }]) : json({}, 500)));
+  try {
+    await assert.rejects(ghFindDoc('Qalc', 'docs/manual', () => true, 'test'), /manual\.md を取れませんでした/);
+  } finally { f.restore(); }
+});
+
+test('docs/ を配っているか分からないときは、決めつけずに例外にする', async () => {
+  const f = fakeFetch(() => json({}, 403));
+  try {
+    await assert.rejects(servesFromDocs('Qalc', 'test'), /HTTP 403/);
+  } finally { f.restore(); }
+});
+
+test('認証なしの枠切れ（403）で、トークンの「無い」（404）を上書きしない', async () => {
+  process.env.GITHUB_TOKEN = 'test-token';
+  const f = fakeFetch((url, init) => json({}, init.headers.authorization ? 404 : 403));
+  try {
+    assert.equal((await ghApi('Qalc/contents/docs/manual', 'test')).status, 404);
+  } finally { f.restore(); delete process.env.GITHUB_TOKEN; }
+});
+
+test('更新日は、取れなければ null（空文字にすると、前の日付が台帳から消える）', async () => {
+  const sync = [{ commit: { message: 'chore(standards): Sync with latest standards' } }];
+  for (const [answer, want] of [[json({}, 500), null], [json({}, 403), null], [json(sync), '']]) {
+    const f = fakeFetch(() => answer);
+    try { assert.equal(await ghContentChangedAt('Qalc', 'test'), want); } finally { f.restore(); }
+  }
+});
+
+/* -----------------------------------------------------------------
+ * 1 回の揺れで、ほかを止めない。
+ * --------------------------------------------------------------- */
+test('混みあっていれば、少し待ってやり直す', async () => {
+  const f = fakeFetch((url, init, n) => {
+    if (n === 1) throw new Error('切れた');
+    return n === 2 ? json({}, 503) : json({ ok: true });
+  });
+  try {
+    assert.equal((await ghApi('Qalc', 'test')).status, 200);
+    assert.equal(f.calls.length, 3);
+  } finally { f.restore(); }
+});
+
+test('続けて答えない相手には、もう聞かない。別の相手には聞く', async () => {
+  const fresh = await import('./gh.mjs?あきらめる');      // 数えた回数を、ほかのテストと分ける
+  fresh.NET.waitMs = [0, 0];
+  const f = fakeFetch((url) => (url.includes('api.github.com') ? json({}, 503) : json({})));
+  try {
+    const said = [];
+    for (let i = 0; i < 10; i++) await fresh.ghApi('Qalc', 'test').catch((e) => said.push(e.message));
+    assert.equal(f.calls.length, 9, '3 回ずつ 3 度で、残りの 7 度は聞かない');
+    assert.deepEqual([...new Set(said)], ['GitHub が答えませんでした（HTTP 503）'], 'わけは 1 つにまとまる');
+    assert.equal(await fresh.probe('https://qalc.giga-school.com/a.png'), 'yes');
+  } finally { f.restore(); }
+});
+
+test('「無い」と「確かめられなかった」を分ける', async () => {
+  for (const [status, want] of [[200, 'yes'], [404, 'no'], [410, 'no'], [403, 'unknown'], [500, 'unknown']]) {
+    const f = fakeFetch(() => json({}, status));
+    try { assert.equal(await probe('https://qalc.giga-school.com/a.png'), want, String(status)); } finally { f.restore(); }
+  }
+});
+
+test('写真の読み先は、1 回の「無い」では変えない（2026-10-03 に 104 枚が切り替わった）', async () => {
+  const url = 'https://qalc.giga-school.com/note/images/01.png';
+  const cases = [
+    /* 答えた順            きのう        読めるか */
+    [[200],                undefined,    true],
+    [[404],                undefined,    false],
+    [[404],                'mirror',     false],
+    [[404, 200],           'subdomain',  true],      // 一瞬だけ無かった
+    [[404, 404],           'subdomain',  false],     // ほんとうに無くなった
+    [[500, 500, 500],      'subdomain',  true],      // 確かめられない。きのうのまま
+    [[500, 500, 500],      'mirror',     false],
+  ];
+  for (const [answers, before, want] of cases) {
+    const f = fakeFetch((u, init, n) => json({}, answers[n - 1]));
+    try {
+      assert.equal(await servesPictures(url, before), want, `${answers} / ${before}`);
+      assert.equal(f.calls.length, answers.length);
+    } finally { f.restore(); }
+  }
 });
 
 /* -----------------------------------------------------------------

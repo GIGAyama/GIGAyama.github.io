@@ -24,15 +24,23 @@
  * スキルの lint-devlog.mjs が書くときに見ているが、それは書き手の手元の話。
  * 手で書いた記事や、lint を通さずに置いた記事が来ることがある。
  * **公開する直前にもう一度見る。** 落とし漏れは目で気づけない。
+ *
+ * ⚠️ 止めるのは、その 1 本だけ。ほかの記録も、あとに続く記事もマニュアルも、
+ *    ふつうに公開する（わけは tools/lib/held.mjs）。
  */
 
 import { mkdir, readFile, readdir, writeFile, rm } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
 import { renderArticle } from './lib/article-md.mjs';
 import { withAnchors } from './lib/article-toc.mjs';
 import { DEVLOG_BASE, devlogApp, devlogIndex, devlogPost } from './lib/devlog-page.mjs';
+import { readLedger } from './lib/doc-pages.mjs';
+import { ghApi, ghListMarkdown, ghReadDoc, repoVisible } from './lib/gh.mjs';
+import { HELD_EXIT, heldList, whyOutside } from './lib/held.mjs';
 import { stripRuby } from './lib/plain-text.mjs';
 
-const OWNER = 'GIGAyama';
+const AGENT = 'giga-school-build-devlog';
+const DEVLOG_DIR = 'docs/devlog';
 
 /**
  * このサイト自体の記録の置き場。
@@ -47,29 +55,7 @@ const OWNER = 'GIGAyama';
  */
 const SITE_APP = { slug: 'site', name: 'giga-school.com', repo: 'GIGAyama.github.io', isSite: true };
 const ROOT = new URL('..', import.meta.url);
-const APPS = new URL('data/apps.json', ROOT);
 const OUT = new URL('data/devlog.json', ROOT);
-
-/* build-articles.mjs と同じ。トークンで断られたら匿名で試す */
-const headers = () => {
-  const token = process.env.GITHUB_TOKEN;
-  return {
-    accept: 'application/vnd.github+json',
-    'user-agent': 'giga-school-build-devlog',
-    ...(token ? { authorization: `Bearer ${token}` } : {}),
-  };
-};
-
-async function api(path) {
-  const url = `https://api.github.com/repos/${OWNER}/${path}`;
-  const h = headers();
-  let res = await fetch(url, { headers: h });
-  if ((res.status === 401 || res.status === 403 || res.status === 404) && h.authorization) {
-    const { authorization, ...anon } = h;
-    res = await fetch(url, { headers: anon });
-  }
-  return res;
-}
 
 /** ⚠️ 公開ページに出してはいけないもの。lint と同じ形を見る */
 const LEAKS = [
@@ -109,95 +95,105 @@ function summaryOf(body) {
   return t.length > 90 ? `${t.slice(0, 88)}…` : t;
 }
 
-/** そのリポジトリの docs/devlog/*.md を並べる */
-async function listDevlog(repo) {
-  const res = await api(`${repo}/contents/docs/devlog`);
-  if (!res.ok) return [];
-  const items = await res.json();
-  if (!Array.isArray(items)) return [];
-  return items.filter((f) => f.type === 'file' && f.name.endsWith('.md') && f.name !== 'README.md');
-}
+/** 記録として読む名前か。README.md は置き場の説明なので外す */
+const isRecord = (name) => name.endsWith('.md') && name !== 'README.md';
 
-async function fetchText(repo, path) {
-  const res = await api(`${repo}/contents/${path}`);
-  if (!res.ok) return null;
-  const j = await res.json();
-  return Buffer.from(j.content ?? '', j.encoding === 'base64' ? 'base64' : 'utf8').toString('utf8');
-}
-
-/** PR の日付と差分の規模。無くても記事は出せる */
+/** PR の差分の規模。取れなければ null（無くても記事は出せる） */
 async function prStat(repo, pr) {
-  const res = await api(`${repo}/pulls/${pr}`);
-  if (!res.ok) return null;
-  const j = await res.json();
-  return { additions: j.additions ?? 0, deletions: j.deletions ?? 0, files: j.changed_files ?? 0 };
+  try {
+    const res = await ghApi(`${repo}/pulls/${pr}`, AGENT);
+    if (!res.ok) return null;
+    const j = await res.json();
+    return { additions: j.additions ?? 0, deletions: j.deletions ?? 0, files: j.changed_files ?? 0 };
+  } catch {
+    return null;
+  }
 }
+
+/** その置き場の中のディレクトリ名。置き場が無ければ空 */
+const dirsIn = async (url) => (await readdir(url, { withFileTypes: true }).catch(() => []))
+  .filter((d) => d.isDirectory()).map((d) => d.name);
 
 async function main() {
   const local = process.argv.includes('--local');
-  const apps = JSON.parse(await readFile(APPS, 'utf8')).items
-    .filter((a) => a.slug && a.hidden !== true);
+  const apps = (await readLedger('data/apps.json')).items.filter((a) => a.slug && a.hidden !== true);
   const bySlug = new Map(apps.map((a) => [a.slug, a]));
   bySlug.set(SITE_APP.slug, SITE_APP);
 
   /* 紹介記事があるかどうか。記事ページへのリンクを出すかの判断に使う */
-  let withArticle = new Set();
-  try {
-    withArticle = new Set(JSON.parse(await readFile(new URL('data/articles.json', ROOT), 'utf8'))
-      .items.map((x) => x.slug));
-  } catch { /* まだ無くても動く */ }
+  const withArticle = new Set(((await readLedger('data/articles.json')).items ?? []).map((x) => x.slug));
 
-  const entries = [];
-  let skipped = 0;
-  let blocked = 0;
+  /* 公開ずみの記録。取れなかったもの・出せなくなったものは、この行とページを残す */
+  const before = local ? [] : ((await readLedger('data/devlog.json')).items ?? []);
+  const keyOf = (row) => `${row.slug}/${row.name}`;
+  const held = heldList('開発記録', before, keyOf);
+  const holdFile = (repo, file, why) => {
+    const row = before.find((x) => x.repo === repo && `${x.name}.md` === file);
+    held.add(row ? keyOf(row) : `${repo}/${file}`, row?.title ?? file, why);
+  };
+  const holdRepo = ({ repo, name }, why) => {
+    const rows = before.filter((x) => x.repo === repo);
+    for (const row of rows) held.add(keyOf(row), row.title, why);
+    if (!rows.length) held.add(repo, name, why);
+  };
 
-  /* 手元で試すとき。GitHub を見に行かず、このリポジトリの docs/devlog/ だけ読む */
   const sources = [];
   if (local) {
-    let names = [];
-    try { names = (await readdir(new URL('docs/devlog/', ROOT))).filter((n) => n.endsWith('.md') && n !== 'README.md'); }
-    catch { names = []; }
-    for (const n of names) {
-      sources.push({ repo: '(local)', file: n, md: await readFile(new URL(`docs/devlog/${n}`, ROOT), 'utf8') });
+    /* 手元で試すとき。GitHub を見に行かず、このリポジトリの docs/devlog/ だけ読む */
+    const names = await readdir(new URL(`${DEVLOG_DIR}/`, ROOT)).catch(() => []);
+    for (const n of names.filter(isRecord)) {
+      sources.push({ repo: '(local)', file: n, md: await readFile(new URL(`${DEVLOG_DIR}/${n}`, ROOT), 'utf8') });
     }
   } else {
     /* このサイト自身の docs/devlog/ も見る。開発の半分はここへの変更なので、
        アプリのリポジトリだけ見ていると記録の置き場が無くなる */
-    for (const a of [...apps, SITE_APP]) {
-      for (const f of await listDevlog(a.repo)) {
-        const md = await fetchText(a.repo, f.path);
-        if (md) sources.push({ repo: a.repo, file: f.name, md });
+    for (const app of [...apps, SITE_APP]) {
+      const { repo } = app;
+      try {
+        const names = (await ghListMarkdown(repo, DEVLOG_DIR, AGENT)).filter(isRecord);
+        /* きのうまで在ったなら、消す前に確かめる。リポジトリごと見えないのは
+           「取り下げた」ではない */
+        if (!names.length && before.some((x) => x.repo === repo) && !(await repoVisible(repo, AGENT))) {
+          throw new Error('リポジトリごと見えません（非公開にした・名前を変えた・消した？）');
+        }
+        for (const file of names) {
+          try {
+            const { markdown } = await ghReadDoc(repo, `${DEVLOG_DIR}/${file}`, AGENT);
+            sources.push({ repo, file, md: markdown });
+          } catch (e) {
+            holdFile(repo, file, e.message);
+          }
+        }
+      } catch (e) {
+        holdRepo(app, e.message);
       }
     }
   }
 
+  const entries = [];
+  let drafts = 0;
   for (const { repo, file, md } of sources) {
     const fm = frontMatter(md);
-    if (!fm) { console.warn(`  front matter が無い ${repo}/${file}`); skipped++; continue; }
+    if (!fm) { console.warn(`  front matter が無い ${repo}/${file}`); drafts++; continue; }
     const { data, body } = fm;
+    if (String(data.published).toLowerCase() !== 'true') { drafts++; continue; }
 
-    if (String(data.published).toLowerCase() !== 'true') { skipped++; continue; }
-    for (const key of ['app', 'title', 'date']) {
-      if (!data[key]) { console.warn(`  ${key} が無い ${repo}/${file}`); skipped++; }
-    }
-    if (!data.app || !data.title || !data.date) continue;
-
+    /* ここから先は、書いた人が「公開する」と決めたもの。出せないなら、黙って飛ばさない */
+    const blank = ['app', 'title', 'date'].filter((key) => !data[key]);
     const app = bySlug.get(data.app);
-    if (!app) { console.warn(`  data/apps.json にも site にも無い slug ${data.app}（${repo}/${file}）`); skipped++; continue; }
-
-    /* ⚠️ 公開する直前にもう一度見る。lint は書き手の手元の話で、
-       通していない記事が来ることがある */
-    const hit = LEAKS.find(([re]) => re.test(body));
-    if (hit) {
-      console.warn(`  ❌ 出せないものが入っている ${repo}/${file}: ${hit[1]}`);
-      blocked++;
-      continue;
-    }
-
+    /* 題も見る。ページの見出しと一覧にそのまま出る */
+    const leak = LEAKS.find(([re]) => re.test(`${data.title}\n${body}`));
     const article = renderArticle(body, { imageUrl: (t) => t });
-    const { html, headings } = withAnchors(article.html);
+    const why = (blank.length && `${blank.join('・')} が書いてありません`)
+      || (!/^\d{4}-\d{2}-\d{2}$/.test(data.date) && 'date が YYYY-MM-DD の形ではありません')
+      || (!app && `${data.app} というアプリは data/apps.json にありません`)
+      /* ⚠️ 何が当たったかまでは言わない。この行は公開の Issue に載る */
+      || (leak && `公開できないもの（${leak[1]}）が入っています`)
+      || whyOutside(article.html);
+    if (why) { holdFile(repo, file, why); continue; }
 
-    entries.push({
+    const { html, headings } = withAnchors(article.html);
+    const row = {
       repo: repo === '(local)' ? app.repo : repo,
       slug: data.app,
       appName: app.name,
@@ -209,75 +205,70 @@ async function main() {
       hasArticle: withArticle.has(data.app),
       isSite: app.isSite === true,
       stat: null,
-      html,
-      headings,
-    });
+    };
+    /* PR の差分の規模を添える。書いてあるものだけ。取れなければ前の値を残す */
+    if (!local && row.pr) row.stat = (await prStat(row.repo, row.pr)) ?? held.rowOf(keyOf(row))?.stat ?? null;
+    entries.push({ row, html, headings });
   }
 
-  /* PR の差分の規模を添える。記事の数だけ叩くので、書いてあるものだけ */
-  if (!local) {
-    for (const e of entries.filter((x) => x.pr)) e.stat = await prStat(e.repo, e.pr);
-  }
-
-  entries.sort((a, b) => b.date.localeCompare(a.date));
-
-  /* 書き出す。1 本も無ければ /devlog/ ごと消す。
-     空のページがサイトマップと食いちがうのを避ける（分類ページと同じ考え方） */
-  const dir = new URL(`${DEVLOG_BASE}/`, ROOT);
-  await rm(dir, { recursive: true, force: true });
-
-  if (!entries.length) {
-    /* ⚠️ 0 本でも /devlog/ は書く。全ページのフッターがここへ張ってあるので、
-       ディレクトリごと消すと、サイト中のフッターから 404 に飛ぶことになる。
-       アプリごとのページと記事のページだけ消える（上の rm でもう消えている）。 */
-    await mkdir(dir, { recursive: true });
-    await writeFile(new URL('index.html', dir), devlogIndex({ entries: [], byApp: [] }));
-    console.log(`開発記録：公開 0 本（下書き ${skipped} 本${blocked ? ` / 止めた ${blocked} 本` : ''}）`);
-    await writeFile(OUT, `${JSON.stringify({ generatedAt: '', items: [] }, null, 1)}\n`);
-    return 0;
-  }
-
+  /* 公開される記録のぜんぶ。据え置いたものは、前の日の行のまま入る */
+  const rows = held.carry(entries.map((e) => e.row)).sort((a, b) => b.date.localeCompare(a.date));
   const groups = new Map();
-  for (const e of entries) {
-    if (!groups.has(e.slug)) groups.set(e.slug, { slug: e.slug, appName: e.appName, hasArticle: e.hasArticle, isSite: e.isSite, entries: [] });
-    groups.get(e.slug).entries.push(e);
+  for (const row of rows) {
+    if (!groups.has(row.slug)) {
+      groups.set(row.slug, {
+        slug: row.slug, appName: row.appName, hasArticle: row.hasArticle, isSite: row.isSite, entries: [],
+      });
+    }
+    groups.get(row.slug).entries.push(row);
   }
   const byApp = [...groups.values()].sort((a, b) => a.appName.localeCompare(b.appName, 'ja'));
 
+  /* ⚠️ 0 本でも /devlog/ は書く。全ページのフッターがここへ張ってあるので、
+     ディレクトリごと消すと、サイト中のフッターから 404 に飛ぶことになる。 */
+  const dir = new URL(`${DEVLOG_BASE}/`, ROOT);
   await mkdir(dir, { recursive: true });
-  await writeFile(new URL('index.html', dir), devlogIndex({ entries, byApp }));
-
+  await writeFile(new URL('index.html', dir), devlogIndex({ entries: rows, byApp }));
   for (const g of byApp) {
     await mkdir(new URL(`${g.slug}/`, dir), { recursive: true });
     await writeFile(new URL(`${g.slug}/index.html`, dir), devlogApp(g));
-
+  }
+  for (const { row, html, headings } of entries) {
     /* 前後の記録。古い順にたどれるようにする */
-    const asc = [...g.entries].sort((a, b) => a.date.localeCompare(b.date));
-    for (let i = 0; i < asc.length; i++) {
-      const e = asc[i];
-      await mkdir(new URL(`${g.slug}/${e.name}/`, dir), { recursive: true });
-      await writeFile(new URL(`${g.slug}/${e.name}/index.html`, dir),
-        devlogPost({ entry: e, html: e.html, headings: e.headings, prev: asc[i - 1], next: asc[i + 1] }));
+    const asc = [...groups.get(row.slug).entries].sort((a, b) => a.date.localeCompare(b.date));
+    const i = asc.indexOf(row);
+    await mkdir(new URL(`${keyOf(row)}/`, dir), { recursive: true });
+    await writeFile(new URL(`${keyOf(row)}/index.html`, dir),
+      devlogPost({ entry: row, html, headings, prev: asc[i - 1], next: asc[i + 1] }));
+  }
+
+  /* 取り下げた記録のページを消す。据え置いたものは rows に入っているので残る */
+  const live = new Set(rows.map(keyOf));
+  for (const slug of await dirsIn(dir)) {
+    if (!groups.has(slug)) { await rm(new URL(`${slug}/`, dir), { recursive: true }); continue; }
+    for (const name of await dirsIn(new URL(`${slug}/`, dir))) {
+      if (!live.has(`${slug}/${name}`)) await rm(new URL(`${slug}/${name}/`, dir), { recursive: true });
     }
   }
 
-  /* 索引。sitemap と検査がこれを読む。html は重いので落とす */
-  const index = entries.map(({ html, headings, ...rest }) => rest);
-  /* ⚠️ ここに「今日」を書かない。data/devlog.json は朝の流れの PATHS に入って
+  /* 索引。sitemap と検査がこれを読む。
+     ⚠️ ここに「今日」を書かない。data/devlog.json は朝の流れの PATHS に入って
         いるので、実行日を入れると**記事が 1 本も増えていない朝でも必ず差分が出る**。
         そうなると sync-updates.yml の「変更なし。コミットしない。」が永久に
         発火せず、毎朝の commit が止まらない。載っている記事のいちばん新しい日付にする。 */
-  const newest = entries.reduce((max, e) => (e.date > max ? e.date : max), '');
   await writeFile(OUT, `${JSON.stringify({
     _comment: 'tools/build-devlog.mjs が書き出す。手で直さない。'
       + ' generatedAt は載っている記録のいちばん新しい日付（実行日ではない）。',
-    generatedAt: newest,
-    items: index,
+    generatedAt: rows[0]?.date ?? '',
+    items: rows,
   }, null, 1)}\n`);
 
-  console.log(`開発記録：公開 ${entries.length} 本 / アプリ ${byApp.length} 本`
-    + `（下書き ${skipped} 本${blocked ? ` / 止めた ${blocked} 本` : ''}）`);
-  return blocked ? 1 : 0;
+  console.log(`開発記録：公開 ${rows.length} 本 / アプリ ${byApp.length} 本（下書き ${drafts} 本）`);
+  for (const line of held.lines()) console.log(line);
+  if (held.size) process.exitCode = HELD_EXIT;
 }
 
-process.exit(await main());
+/* ⚠️ 取りこんだだけで走らせない。書き出しも削除もする道具なので */
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  await main();
+}

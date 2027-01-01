@@ -13,6 +13,7 @@
    "apps/",
    "filtering/",
    "press/",
+   "profile/index.html",
    "data/search-index.json"
   ],
   "tools/build-devlog.mjs": [
@@ -22,18 +23,21 @@
   "tools/build-articles.mjs": [
    "data/articles.json",
    "apps/",
-   "data/article-images.json"
+   "data/article-images.json",
+   "assets/article/",
+   "assets/og/"
   ],
   "tools/build-manuals.mjs": [
    "data/manuals.json",
    "apps/",
-   "data/manual-images.json"
+   "data/manual-images.json",
+   "assets/manual/"
   ],
   "tools/build-sw.mjs": [
    "sw.js"
   ]
  },
- "_note_checks": "何も書き出さない道具（検査）。名前で見分けない。名前で決めると、check- で始まる組み立ての道具を足したときに素通りする。どちらの表にも無い道具があれば落ちるので、足すときに必ずどちらかを選ぶことになる。 tools/report-issue.mjs は Issue に知らせるだけで、リポジトリには何も書かない。",
+ "_note_checks": "何も書き出さない道具（検査）。名前で見分けない。名前で決めると、check- で始まる組み立ての道具を足したときに素通りする。どちらの表にも無い道具があれば落ちるので、足すときに必ずどちらかを選ぶことになる。 tools/report-issue.mjs は Issue に知らせるだけで、リポジトリには何も書かない。 tools/run-step.mjs は、ほかの道具を走らせる入れ物。中身の道具のほうを、それぞれの表に書く。",
  "checks": [
   "tools/check-cards.mjs",
   "tools/check-404-redirect.mjs",
@@ -41,6 +45,7 @@
   "tools/check-outputs.mjs",
   "tools/check-lessons.mjs",
   "tools/check-distribution.mjs",
-  "tools/report-issue.mjs"
+  "tools/report-issue.mjs",
+  "tools/run-step.mjs"
  ]
 }
