@@ -252,7 +252,10 @@ GITHUB_TOKEN=… node tools/set-homepage.mjs --apply      実際に直す
      児童が探しやすくなります。
    - `style="--cat:…"` と `<span class="tag">` … カテゴリの色と表示名
    - リンク（アプリ本体・プライバシーポリシー・利用規約・GitHub）と、
-     コピー・共有ボタン（`.card__acts`）の `data-url` / `data-title`
+     コピー・共有ボタン（`.card__acts`）の `data-url` / `data-title`。
+     プライバシーポリシー（`privacy.html`）と利用規約（`terms.html`）は、**先にアプリの側に
+     置いて、公開しておきます。** 無いと、アプリの画面の下に出るリンクも 404 になります
+     （行き先は別のサイトなので、ここの検査からは見えません）
    - サムネイル … `assets/thumbs/<サブドメイン>-1.webp` 〜 `-6.webp` を置き、
      `<div class="card__media" data-shots="6">` の中の `<img>` をそこへ向けます。
      画像がまだ無いときは

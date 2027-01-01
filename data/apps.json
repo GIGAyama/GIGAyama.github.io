@@ -213,6 +213,8 @@
    "grades": [
     1
    ],
+   "account": "none",
+   "storage": "device",
    "publishedAt": "2026-03-02",
    "updatedAt": "2027-01-01",
    "changedAt": "2026-11-30"
