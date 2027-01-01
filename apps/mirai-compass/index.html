@@ -103,7 +103,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -134,7 +134,7 @@
         <time datetime="2027-01-01">2027/01/01</time> 現在
         <span class="article__len">読むのに約 15 分</span>
       </p>
-      <p class="article__tags"><span class="chip chip--plain">5〜6年生</span><a class="chip" href="/?cat=tankyu#apps">学習・探究</a><a class="chip" href="/?use=susumu#apps">自分で進める</a><span class="chip chip--plain">Google アカウントが必要</span></p>
+      <p class="article__tags"><span class="chip chip--plain">5〜6年生</span><a class="chip" href="/?cat=tankyu#apps">学習・探究</a><a class="chip" href="/?use=susumu#apps">自分で進める</a><span class="chip chip--plain">Google アカウントが必要</span><span class="chip chip--plain">AI は先生だけが動かす</span></p>
       <p class="article__actions">
         <a class="btn btn--primary" href="https://mirai-compass.giga-school.com/">みらいコンパス を開く</a>
         <a class="btn btn--ghost" href="https://github.com/GIGAyama/MIRAI-Compass" rel="noopener">コードを見る</a>
@@ -175,7 +175,7 @@
 <p>やりたいことははっきりしているのに、その周りの手間が重すぎて手が出ない。私はそこで止まっていました。自由進度学習そのものが難しいのではなくて、それを回すための事務が重いのだと思います。</p>
 <p>もうひとつ引っかかっていたのが、子どもの側から見たときの分かりにくさです。紙の計画表は、書いた瞬間がいちばん詳しくて、そのあとは更新されません。「先週の自分が何を考えて、この順番にしたのか」を思い出せる子は、そう多くないと思います。</p>
 <p>「みらいコンパス」は、その手間のほうを減らすために作ったウェブアプリです。子どもは自分の端末で単元の計画を立て、今日やることを一つずつ片づけて、最後にふりかえりを書きます。先生の画面には、クラス全員がいまどの課題にいるのかが自動で並びます。</p>
-<p><a href="https://github.com/GIGAyama/MIRAI-Compass" rel="noopener">https://github.com/GIGAyama/MIRAI-Compass</a></p>
+<p class="prose__link"><a href="https://github.com/GIGAyama/MIRAI-Compass" rel="noopener">https://github.com/GIGAyama/MIRAI-Compass</a></p>
 <p>学校の Google アカウントで動きます。サーバーを借りる必要はありませんし、費用もかかりません。1人1台端末があれば、そのまま使えます。</p>
 <h2 id="s-2">📱 このアプリでできること</h2>
 <p>子どもの画面は、下に四つのタブが並んでいるだけです。「きょう」「けいかく」「ポートフォリオ」「ひろば」。この四つがすべての入口で、それ以外に覚えることはありません。</p>
@@ -247,9 +247,9 @@
 <p>生成AIを使う場合だけ、Gemini のアドレスも必要になります。キーはアプリの保管場所に入り、子どもの画面には渡りません。キーを登録しなくても、ワークシートは手貼りで作れます。</p>
 <p>導入の手順は2通りあります。</p>
 <p><strong>A. スプレッドシートをコピーする。</strong> 次のリンクを開いて「コピーを作成」を選ぶと、ご自分のドライブにファイルができます。このファイルにはアプリのコードが束ねられていて、学習の記録もこの中に入ります。貼り付ける作業はありませんし、データがどこにできたのかを探す必要もありません。</p>
-<p><a href="https://docs.google.com/spreadsheets/d/1ilyPgdjv1cRY0bDhSvNafmWfjQbKl8L98ctXy3Zhjeg/copy" rel="noopener">https://docs.google.com/spreadsheets/d/1ilyPgdjv1cRY0bDhSvNafmWfjQbKl8L98ctXy3Zhjeg/copy</a></p>
+<p class="prose__link"><a href="https://docs.google.com/spreadsheets/d/1ilyPgdjv1cRY0bDhSvNafmWfjQbKl8L98ctXy3Zhjeg/copy" rel="noopener">https://docs.google.com/spreadsheets/d/1ilyPgdjv1cRY0bDhSvNafmWfjQbKl8L98ctXy3Zhjeg/copy</a></p>
 <p>（学校のポリシーで外部ファイルのコピーが禁じられていると、ここで止まります。その場合は B をお使いください。）</p>
-<p><strong>B. ファイルを貼り付ける。</strong> 学校のポリシーで外部ファイルのコピーが禁じられている場合は、こちらです。Google Apps Script で新しいプロジェクトを作り、配布されている 11 個のファイルを貼り付けます。入るものは A と同じです。</p>
+<p><strong>B. ファイルを貼り付ける。</strong> 学校のポリシーで外部ファイルのコピーが禁じられている場合は、こちらです。Google Apps Script で新しいプロジェクトを作り、配布されている 13 個のファイルを貼り付けます。入るものは A と同じです。</p>
 <p>どちらの場合も、そのあとは同じです。</p>
 <ol><li>「デプロイ」から「ウェブアプリ」を選び、上に書いた組み合わせで公開します</li><li>発行されたアドレスを児童に配ります</li></ol>
 <p>これだけです。<strong>公開した先生のアカウントが自動的に担任として登録されます。</strong>ボタンを押す作業も、スプレッドシートを開いて何かを用意する作業もありません。シートも見出しも、はじめて開かれたときにアプリが作ります。</p>
@@ -281,6 +281,36 @@
 <p>まずは「はじめての自由進度学習」の3時間から試していただけたらと思います。うまくいかなければやめればいいですし、課題も単元も自由に書き換えられます。</p>
 <p>一歩踏み出そうとする先生を、私はいつでも全力で応援しています。</p>
     </div>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI の機能は、Gemini API のキーを用意したときだけ動きます。
+        用意しなければ、AI には何も送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>先生が操作したときだけ動く</dd></div>
+        <div><dt>使う AI</dt><dd>gemini-2.5-flash（先生が設定で変えられます）</dd></div>
+        <div><dt>AI を使う場面</dt><dd>ふりかえりへのコメントの案（まとめて作れます）、ワークシートと評価の表の案</dd></div>
+        <div><dt>AI に送るもの</dt><dd>単元名、課題の内容、児童の自己評価とふりかえりの本文</dd></div>
+        <div><dt>送らないもの</dt><dd>児童の氏名（仮の名前に置きかえます）、メールアドレスなどの連絡先（伏せ字にします）。あだ名や呼びすては、そのまま送られることがあります</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>先生が読んで返却したコメントと、先生が配ったワークシートが出ます</dd></div>
+        <div><dt>年齢</dt><dd>AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://mirai-compass.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
+    </section>
+
+    <section class="changes" aria-labelledby="changes-title">
+      <h2 class="changes__title" id="changes-title">最近の更新</h2>
+        <div class="changes__at">
+          <p class="changes__date"><time datetime="2027-01-01">2027/01/01</time></p>
+          <ul class="changes__list">
+            <li>AI一括コメントが、子どもの「ふりかえり」の文も読むようになりました</li>
+            <li>AIに送る前に、何をGoogleへ送るかが出るようになりました</li>
+            <li>ワークシートを出し直すと、自己評価の◎◯△が消えていたのを直しました</li>
+          </ul>
+        </div>
+    </section>
 
     <!-- 狭い画面でだけ、読んでいるあいだ下に貼り付く。position: sticky なので、
          本文を読み終えるとこの位置に収まり、下の「開く」と重ならない -->

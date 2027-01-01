@@ -2,56 +2,56 @@
  "_comment": "そのページの中身が最後に変わった日。tools/sync-updates.mjs が書く。手で直さない。hash は日付の場所に 0000-00-00 を置いて組んだときの sha256 なので、日付が動いてもハッシュは動かない。⚠️ この台帳が消えると、翌朝すべてのページが「今日」に揃う（直したはずの症状がそのまま戻る）。.github/workflows/sync-updates.yml の PATHS から外さないこと。",
  "pages": {
   "/": {
-   "hash": "72b6b93d54c2f34a",
-   "lastmod": "2027-01-01"
+   "hash": "75b9cea455c40161",
+   "lastmod": "2027-01-02"
   },
   "/apps/": {
-   "hash": "73b656deb3e16b8e",
-   "lastmod": "2026-11-09"
+   "hash": "da4dbc32024921e5",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/gakkyu/": {
-   "hash": "a5df3b14c91123ba",
-   "lastmod": "2026-11-09"
+   "hash": "700099e5b2d6b46d",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/game/": {
-   "hash": "21628465e5e8bc15",
-   "lastmod": "2026-11-09"
+   "hash": "3ca4aefab981f648",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/kokugo/": {
-   "hash": "d28bd41ed5a51357",
-   "lastmod": "2026-11-09"
+   "hash": "6efbc54841bb610c",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/koumu/": {
-   "hash": "9a4c3762035823c2",
-   "lastmod": "2026-11-09"
+   "hash": "503fd6c686dd57df",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/other/": {
-   "hash": "034f3df4401ff567",
-   "lastmod": "2026-11-09"
+   "hash": "3eb63ffab9e72cd4",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/sansu/": {
-   "hash": "01a7732789de4afe",
-   "lastmod": "2026-11-09"
+   "hash": "6e53ad920372cf09",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/seisaku/": {
-   "hash": "62a441bce28107df",
-   "lastmod": "2026-11-09"
+   "hash": "6b5092db3e2da945",
+   "lastmod": "2027-01-02"
   },
   "/apps/category/tankyu/": {
-   "hash": "6bd77d8a70567bda",
-   "lastmod": "2026-11-09"
+   "hash": "59bed46030df2c16",
+   "lastmod": "2027-01-02"
   },
   "/filtering/": {
    "hash": "97a47df07674bf56",
    "lastmod": "2027-01-01"
   },
   "/press/": {
-   "hash": "c90bc31719be48e7",
-   "lastmod": "2026-11-09"
+   "hash": "13a4642135429599",
+   "lastmod": "2027-01-02"
   },
   "/profile/": {
-   "hash": "375d4dd7b3ea45da",
-   "lastmod": "2027-01-01"
+   "hash": "4c7e97ee8914184f",
+   "lastmod": "2027-01-02"
   }
  }
 }

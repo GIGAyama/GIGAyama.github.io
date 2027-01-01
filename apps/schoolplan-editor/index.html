@@ -103,7 +103,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -134,7 +134,7 @@
         <time datetime="2027-01-01">2027/01/01</time> 現在
         <span class="article__len">読むのに約 20 分</span>
       </p>
-      <p class="article__tags"><a class="chip" href="/?cat=koumu#apps">授業づくり・校務</a><a class="chip" href="/?use=sensei#apps">先生の仕事</a><span class="chip chip--plain">Google アカウントが必要</span><span class="chip chip--plain">記録は Google に保存</span></p>
+      <p class="article__tags"><a class="chip" href="/?cat=koumu#apps">授業づくり・校務</a><a class="chip" href="/?use=sensei#apps">先生の仕事</a><span class="chip chip--plain">Google アカウントが必要</span><span class="chip chip--plain">記録は Google に保存</span><span class="chip chip--plain">AI は先生だけが動かす</span></p>
       <p class="article__actions">
         <a class="btn btn--primary" href="https://schoolplan-editor.giga-school.com/">週案エディタ を開く</a>
         <a class="btn btn--ghost" href="/apps/schoolplan-editor/manual/">使い方マニュアル</a>
@@ -177,11 +177,11 @@
 <p>まず、手書きよりもキーボードで打つほうが圧倒的に早いこと。文字のコピーや貼り付け、同じ語句の一括置換も一瞬です。そして、紙の枠線の大きさに縛られず、残したい記録を好きなだけ書けること。過去の記録をキーワードで検索できるのも、紙のノートにはないデジタルの強みでした。</p>
 <p>それに加えて、スプレッドシートならどの端末からでも続きが開けます。校務用パソコンで書きかけたものを自宅のパソコンで少し書き足し、教室に持っていく Chromebook でそのまま確認する。この身軽さと効率の良さだけでも、私にとっては手書きの紙よりはるかに上でした。</p>
 <p>教員2年目から少しずつ形を変えて育てた自作週案簿は自分でも惚れ込むほど使いやすく、ほとんどストレスがありませんでした。「世の中にあるどの週案簿よりも使いやすい」と本気で思っていたので、誰でも使えるように整えたものを note で配布もしていました。</p>
-<p><a href="https://note.com/cute_borage86/n/n73dacf220e3f" rel="noopener">https://note.com/cute_borage86/n/n73dacf220e3f</a></p>
+<p class="prose__link"><a href="https://note.com/cute_borage86/n/n73dacf220e3f" rel="noopener">https://note.com/cute_borage86/n/n73dacf220e3f</a></p>
 <p>勤務先の学校でも、Google Classroom でこのシートを共有しました。ひとり、またひとりと使ってくれる先生が出てきて、「使いやすい」、「ありがとうね」と言ってもらえたときは、素直に嬉しかったのを覚えています。</p>
 <p>それでも一つだけ、どうしても納得のいかないところがありました。管理職に出すときの印刷です。Excel なら、セルの大きさを先に決めておいて、あふれた文字を自動で小さく表示させられます。スプレッドシートに、その仕組みはありません。文字を小さくするには自分で一つずつ指定するしかなく、学習内容を丁寧に書いた週ほど行の高さが伸びて、印刷すると縦に細長く印刷され、カメラフィルムのように真っ白な余白が左右に広がってしまった紙が出てきました。土曜授業のある週は列を足したい、手書きで振り返りを書きたい週は空欄を広くとりたい。そういう週ごとの都合に合わせて様式を変えることも、私の技術では届きませんでした。</p>
 <p>その一点を越えたくて作りはじめたのが、このアプリです。</p>
-<p><a href="https://schoolplan-editor.giga-school.com/" rel="noopener">https://schoolplan-editor.giga-school.com/</a></p>
+<p class="prose__link"><a href="https://schoolplan-editor.giga-school.com/" rel="noopener">https://schoolplan-editor.giga-school.com/</a></p>
 <p>週案づくりだけでなく、時数の集計、放課後の振り返り、準備物のタスク管理、学級通信づくりまで、一週間のまわりにある仕事をひとつの画面にまとめてあります。学校のアカウントでログインして使う想定なので、子どもたちの端末に入れるものではなく、先生の手もとで動く道具です。</p>
 <h2 id="s-2">📱 このアプリでできること</h2>
 <p>画面の上に並んでいるタブは8つです。週案、行事予定、タスク、単元、学級通信、時数、PDF読み込み、設定。ふだんいちばん長く開くことになるのは、いちばん左の週案の画面です。</p>
@@ -250,8 +250,8 @@
 <p>また、名簿や成績、子どもたち個人を特定するデータ領域は最初から設けていません。ここは、作るときに迷って決めたところでもあります。試しに使ってもらった先生から、子どもたちの情報を入れておけるページがあると助かる、という声をもらいました。データが先生のドライブから外に出ることはないとはいえ、子どもたちの情報を1か所にまとめて書く場所は、あえて作りませんでした。そういう欄をひとつ作れば、そこに書けることは全部書く、という使い方が必ず生まれます。この道具が引き受けるのは、先生自身の予定と記録までにしておきたいと思っています。</p>
 <p>Google ドライブへのアクセス権は、必要なぶんだけに絞ってあります。アプリが作ったファイルと、先生が画面上で選んだファイルにしか触れません。ドライブ全体を見にいく権限は求めません。</p>
 <p>ひとつだけ、外に出ていくものがあります。AIの機能を使うときは、その処理に必要な文章がGoogleの生成AIへ送られます。単元の学習活動を作るときは単元名と時数、タスクを洗い出すときは週案に書いた予定の文章、といった具合です。子どもたちの名前を書き込む欄はもともと用意していませんが、備考のような自由記述欄に個人が分かることを書かない、という点は先生方に伝えておいてください。AIの機能を使わない運用も選べます。その場合はキーを設定しないだけで、週案づくりと時数の集計はそのまま使えます。</p>
-<p>校内のフィルタリングで許可が必要なアドレスは四つあります。アプリ本体が動いているのは script.google.com で、ここが塞がれると何も表示されません。schoolplan-editor.giga-school.com は、アプリとして端末に入れるための入り口です。ブラウザのタブから使うだけなら無くてもかまいません。Google ドライブからファイルを選ぶ画面では apis.google.com を使いますが、塞がれていても、その画面以外はふつうに動きます。generativelanguage.googleapis.com はAIの機能を使うときだけのもので、AIを使わない運用なら要りません。</p>
-<p>見た目が崩れることのないよう、レイアウトやアイコンに必要なファイルは、外部の配信元から取りにいかずアプリの中に持たせてあります。学校のネットワークで外部の配信サイトが塞がれていても、画面が壊れることはありません。本文の書体だけは Google のフォントを使っていますが、届かなくても字の形が変わるだけです。</p>
+<p>校内のフィルタリングで許可が必要なアドレスをまとめておきます。アプリ本体が動いているのは script.google.com と googleusercontent.com で、ここが塞がれると何も表示されません。schoolplan-editor.giga-school.com は、アプリとして端末に入れるための入り口です。ブラウザのタブから使うだけなら無くてもかまいません。Google ドライブからファイルを選ぶ画面では apis.google.com を、行事予定のPDFを横に出す画面では drive.google.com を使いますが、塞がれていても、その画面以外はふつうに動きます。AIの機能はGoogleのサーバーの中から呼ぶので、そのために許可するアドレスはありません。</p>
+<p>見た目が崩れることのないよう、レイアウトやアイコンに必要なファイルは、外部の配信元から取りにいかずアプリの中に持たせてあります。学校のネットワークで外部の配信サイトが塞がれていても、画面が壊れることはありません。本文の書体も、アプリの中に入れてあります。</p>
 <p>インターネットにつながっていないと使えません。圏外や通信が切れているときは、その旨を伝える画面が出るようにしてあります。</p>
 <p>共用端末で使う場合は、使い終わったら Google アカウントからログアウトしてください。次に開いた人がそのまま前の人の週案を見られる状態になります。</p>
 <p>Classroom連携を使うと、翌日の時間割、宿題、持ち物を、決めた時刻にクラスのストリームへ自動で投稿できます。使わない場合は設定しなければ何も起きません。</p>
@@ -273,6 +273,24 @@
 <h2 id="s-9">🏷 ハッシュタグ</h2>
 <p>#小学校 #小学校教員 #教育 #授業づくり #学級経営 #GIGAスクール #ICT教育 #1人1台端末 #校務DX #働き方改革 #週案 #Chromebook #タブレット学習 #個別最適な学び #週案エディタ</p>
     </div>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI の機能は、Gemini API のキーを用意したときだけ動きます。
+        用意しなければ、AI には何も送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>先生が操作したときだけ動く</dd></div>
+        <div><dt>使う AI</dt><dd>gemini-2.5-flash（先生が設定で変えられます）</dd></div>
+        <div><dt>AI を使う場面</dt><dd>行事予定と単元の表（PDF）の読み取り、週案の割り当ての案、学級通信とふりかえりのまとめの下書き</dd></div>
+        <div><dt>AI に送るもの</dt><dd>対象の週案、先生が選んだ PDF、先生が入れた文</dd></div>
+        <div><dt>送らないもの</dt><dd>メールアドレス、Google Classroom のクラスの情報。入れた文の中にある名前は、そのまま送られます</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>児童が使うアプリではありません</dd></div>
+        <div><dt>年齢</dt><dd>AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://schoolplan-editor.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
+    </section>
 
     <section class="changes" aria-labelledby="changes-title">
       <h2 class="changes__title" id="changes-title">最近の更新</h2>

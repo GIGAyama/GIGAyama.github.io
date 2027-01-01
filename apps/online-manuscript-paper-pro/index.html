@@ -103,7 +103,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -134,7 +134,7 @@
         <time datetime="2027-01-01">2027/01/01</time> 現在
         <span class="article__len">読むのに約 15 分</span>
       </p>
-      <p class="article__tags"><span class="chip chip--plain">1〜6年生</span><a class="chip" href="/?cat=kokugo#apps">国語・言葉</a><a class="chip" href="/?use=tsukuru#apps">つくる</a><span class="chip chip--plain">アカウント不要</span><span class="chip chip--plain">記録は端末の中だけ</span></p>
+      <p class="article__tags"><span class="chip chip--plain">1〜6年生</span><a class="chip" href="/?cat=kokugo#apps">国語・言葉</a><a class="chip" href="/?use=tsukuru#apps">つくる</a><span class="chip chip--plain">アカウント不要</span><span class="chip chip--plain">記録は端末の中だけ</span><span class="chip chip--plain">AI は先生だけが動かす</span></p>
       <p class="article__actions">
         <a class="btn btn--primary" href="https://online-manuscript-paper-pro.giga-school.com/">オンライン原稿用紙 Pro を開く</a>
         <a class="btn btn--ghost" href="/apps/online-manuscript-paper-pro/manual/">使い方マニュアル</a>
@@ -175,7 +175,7 @@
 <p>作文の授業でいちばん時間がかかるのは、書かせているあいだではなくて、集めたあとではないでしょうか。</p>
 <p>三十数冊の原稿用紙を職員室まで運んで、一冊ずつ読んで、赤を入れて、次の日に返す。返したら直してまた出てくる。その二度目をいつ見るのか、机の上でだんだん分からなくなっていく。ここで往復が止まってしまうと、せっかく書いた子どもたちの文章が、直されないまま学期の終わりまで残ります。</p>
 <p>「オンライン原稿用紙 Pro」は、その往復をぜんぶ端末の上で済ませてしまうために作りました。子どもたちは横書きの入力欄に打ち込むだけで、隣に縦書きの原稿用紙が組み上がります。先生は提出された作文の上を指やマウスでなぞって赤ペンを入れ、その場で子どもの画面に返せます。</p>
-<p><a href="https://online-manuscript-paper-pro.giga-school.com/" rel="noopener">https://online-manuscript-paper-pro.giga-school.com/</a></p>
+<p class="prose__link"><a href="https://online-manuscript-paper-pro.giga-school.com/" rel="noopener">https://online-manuscript-paper-pro.giga-school.com/</a></p>
 <p>じつはこの連載の #6 で、同じ名前のアプリを紹介したことがあります。あのときは、書いた作文が先生の Google スプレッドシートに集まる作りでした。便利だと思って作ったのですが、使ってもらう手前で引っかかることの多いつくりでもありました。シートを用意して、共有の設定をして、列を名簿に合わせる。それに、先生のドライブに子どもたちの文章がずっとたまり続けます。</p>
 <p>そこで今回、中身をまるごと作り直しました。スプレッドシートもデータベースも使いません。先生の端末と子どもの端末を直接つないで、作文をそのままやり取りします。先生が用意するのは、画面に出るあいことばを子どもたちに見せることだけです。</p>
 <h2 id="s-2">📱 このアプリでできること</h2>
@@ -285,6 +285,23 @@
 <h2 id="s-9">🏷 ハッシュタグ</h2>
 <p>#小学校 #小学校教員 #国語 #作文 #原稿用紙 #推敲 #GIGAスクール #ICT教育 #1人1台端末 #教育 #授業づくり #学級経営 #Chromebook #iPad #個別最適な学び #オンライン原稿用紙Pro</p>
     </div>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI は、使っている端末の中だけで動きます。キーの登録は要らず、
+        読んだものを外へ送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>先生が操作したときだけ動く</dd></div>
+        <div><dt>使う AI</dt><dd>Google の Gemma などをもとに、作文の添削だけに作り直した小さな AI</dd></div>
+        <div><dt>AI を使う場面</dt><dd>作文の添削の案（1 人ずつ、またはまとめて）</dd></div>
+        <div><dt>AI に送るもの</dt><dd>外へは送りません。端末の中の AI が読むのは、題名、学級、本文です</dd></div>
+        <div><dt>送らないもの</dt><dd>AI には、氏名を渡しません。本文の中にある名前は、そのまま読まれます</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>先生が選んで「つける」を押した案だけが、赤ペンとして届きます。AI の案をもとにしたことは、児童の画面には出ません</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://online-manuscript-paper-pro.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
+    </section>
 
     <section class="changes" aria-labelledby="changes-title">
       <h2 class="changes__title" id="changes-title">最近の更新</h2>

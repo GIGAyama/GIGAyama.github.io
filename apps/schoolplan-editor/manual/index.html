@@ -107,7 +107,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -621,6 +621,24 @@
       </ul>
       <p class="manual__school-more">ほかのアプリとまとめて申請するときは、
         <a href="/filtering/">許可するアドレスの一覧</a>が使えます（印刷できます）。</p>
+    </section>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI の機能は、Gemini API のキーを用意したときだけ動きます。
+        用意しなければ、AI には何も送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>先生が操作したときだけ動く</dd></div>
+        <div><dt>使う AI</dt><dd>gemini-2.5-flash（先生が設定で変えられます）</dd></div>
+        <div><dt>AI を使う場面</dt><dd>行事予定と単元の表（PDF）の読み取り、週案の割り当ての案、学級通信とふりかえりのまとめの下書き</dd></div>
+        <div><dt>AI に送るもの</dt><dd>対象の週案、先生が選んだ PDF、先生が入れた文</dd></div>
+        <div><dt>送らないもの</dt><dd>メールアドレス、Google Classroom のクラスの情報。入れた文の中にある名前は、そのまま送られます</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>児童が使うアプリではありません</dd></div>
+        <div><dt>年齢</dt><dd>AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://schoolplan-editor.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
     </section>
 
     <section class="changes" aria-labelledby="changes-title">

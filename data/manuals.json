@@ -1,6 +1,6 @@
 {
  "_comment": "tools/build-manuals.mjs が書き出す。手で書き足さない。",
- "generatedAt": "2027-01-01",
+ "generatedAt": "2027-01-02",
  "items": [
   {
    "slug": "digital-textbook",
@@ -177,10 +177,10 @@
    "chapters": 15,
    "images": 44,
    "imageHost": "subdomain",
-   "charCount": 15207,
-   "updatedAt": "2026-09-03",
-   "termsUrl": "",
-   "privacyUrl": ""
+   "charCount": 15397,
+   "updatedAt": "2027-01-01",
+   "termsUrl": "https://reading-books.giga-school.com/terms.html",
+   "privacyUrl": "https://reading-books.giga-school.com/privacy.html"
   },
   {
    "slug": "schoolplan-editor",
@@ -208,7 +208,7 @@
    "images": 43,
    "imageHost": "subdomain",
    "charCount": 12806,
-   "updatedAt": "2026-08-31",
+   "updatedAt": "2027-01-01",
    "termsUrl": "https://typa.giga-school.com/terms.html",
    "privacyUrl": "https://typa.giga-school.com/privacy.html"
   }

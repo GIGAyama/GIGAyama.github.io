@@ -107,7 +107,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -230,7 +230,7 @@
 <p>受付に使う端末で、いちばん最初に一度だけ行う作業です。2回目からは、置いたアイコンを押すだけで開きます。</p>
 <h3 id="s-2-1">受付に使う端末でアプリを開く</h3>
 <p>ブラウザ（Chrome、Safari、Edge など）を開き、次のアドレスを入力してください。</p>
-<p><a href="https://homework-barcordreader.giga-school.com/" rel="noopener">https://homework-barcordreader.giga-school.com/</a></p>
+<p class="prose__link"><a href="https://homework-barcordreader.giga-school.com/" rel="noopener">https://homework-barcordreader.giga-school.com/</a></p>
 <p>テンキーの並んだ受付画面が出れば、それで開けています。初めて開いたときは、見本として「さとう 花子」「すずき 太郎」の2名と、「音読」「自主学習」の2つの課題が入っています。あとで消しますので、そのままで構いません。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="/assets/manual/homework-barcordreader/01-standby.webp"><img src="/assets/manual/homework-barcordreader/01-standby.webp" alt="出席番号を打つ受付画面" loading="lazy" decoding="async"></a><figcaption>児童が毎朝見るのは、この画面です。</figcaption></figure>
 <h3 id="s-2-2">ホーム画面に入れて、アイコンから開けるようにする</h3>
@@ -536,9 +536,28 @@
       <ul class="manual__hosts">
         <li><code>homework-barcordreader.giga-school.com</code><span class="manual__why">アプリを配っている場所</span><span class="manual__level manual__level--must">塞ぐと使えません</span></li>
         <li><code>accounts.google.com</code><span class="manual__why">Google アカウントのログイン</span><span class="manual__level manual__level--must">塞ぐと使えません</span></li>
+        <li><code>www.googleapis.com</code><span class="manual__why">Google のサービスとのやりとり</span><span class="manual__level manual__level--must">塞ぐと使えません</span></li>
       </ul>
       <p class="manual__school-more">ほかのアプリとまとめて申請するときは、
         <a href="/filtering/">許可するアドレスの一覧</a>が使えます（印刷できます）。</p>
+    </section>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI の機能は、Gemini API のキーを用意したときだけ動きます。
+        用意しなければ、AI には何も送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>先生が操作したときだけ動く</dd></div>
+        <div><dt>使う AI</dt><dd>gemini-3.5-flash（学校の設定で変えられます）</dd></div>
+        <div><dt>AI を使う場面</dt><dd>週のまとめ、面談の資料、引き継ぎ、支援の記録の下書き</dd></div>
+        <div><dt>AI に送るもの</dt><dd>学級の記録を集計した文章。送る前に中身を見て確かめられます</dd></div>
+        <div><dt>送らないもの</dt><dd>児童の氏名（仮の名前に置きかえます）、メールアドレスなどの連絡先（伏せ字にします）</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>出ません</dd></div>
+        <div><dt>年齢</dt><dd>AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://homework-barcordreader.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
     </section>
 
     <section class="changes" aria-labelledby="changes-title">

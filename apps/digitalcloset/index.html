@@ -103,7 +103,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -134,7 +134,7 @@
         <time datetime="2027-01-01">2027/01/01</time> 現在
         <span class="article__len">読むのに約 15 分</span>
       </p>
-      <p class="article__tags"><a class="chip" href="/?cat=other#apps">そのほか</a><a class="chip" href="/?use=hoka#apps">そのほか</a><span class="chip chip--plain">アカウント不要</span><span class="chip chip--plain">記録は端末の中だけ</span></p>
+      <p class="article__tags"><a class="chip" href="/?cat=other#apps">そのほか</a><a class="chip" href="/?use=hoka#apps">そのほか</a><span class="chip chip--plain">アカウント不要</span><span class="chip chip--plain">記録は端末の中だけ</span><span class="chip chip--plain">AI は使う人が動かす</span></p>
       <p class="article__actions">
         <a class="btn btn--primary" href="https://digitalcloset.giga-school.com/">デジタルワードローブ を開く</a>
         <a class="btn btn--ghost" href="https://github.com/GIGAyama/DigitalCloset" rel="noopener">コードを見る</a>
@@ -177,7 +177,7 @@
 <p>今回つくったのは、教室で子どもたちが使うものではありません。先生ご自身のための、小さなクローゼット帳です。持っている服を写真で登録しておくと、何を持っていて、いつ着て、何と合わせたかが、ひとつづきの記録になります。朝に迷う時間を、ほんの少しでも減らせたらと思ってつくりました。</p>
 <p>服のことは、自分でどうにかすればいい類の悩みです。誰かに相談することでもありません。だからこそ、ずっと手つかずのまま毎朝くり返されているのだと思います。手つかずのまま残っているものこそ、道具で減らせる余地があるはずだと考えました。</p>
 <p>ひらくのはこちらです。</p>
-<p><a href="https://digitalcloset.giga-school.com/" rel="noopener">https://digitalcloset.giga-school.com/</a></p>
+<p class="prose__link"><a href="https://digitalcloset.giga-school.com/" rel="noopener">https://digitalcloset.giga-school.com/</a></p>
 <p>会員登録もログインもありません。ひらいたその場から使えます。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="/assets/article/digitalcloset/01-closet-empty.webp"><img src="/assets/article/digitalcloset/01-closet-empty.webp" alt="まだ何も登録していない画面" loading="lazy" decoding="async"></a><figcaption>はじめてひらいたところ。ここに手持ちの服が並んでいきます。</figcaption></figure>
 <h2 id="s-2">📱 このアプリでできること</h2>
@@ -281,6 +281,23 @@
 <p>まずは、よく着る10着だけ登録してみてください。それだけでも、翌朝のクローゼットの前は少し違って見えると思います。うまくいかなければ、閉じてしまえばそれまでです。記録はあなたの端末の中だけにあるので、どこにも残りません。</p>
 <p>一歩踏み出そうとする先生を、私はいつでも全力で応援しています。</p>
     </div>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI は、使っている端末の中だけで動きます。キーの登録は要らず、
+        読んだものを外へ送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>使う人が自分で動かす</dd></div>
+        <div><dt>使う AI</dt><dd>服の写真を見分ける小さな AI（TinyCLIP）と、文字を読む AI（PaddleOCR）</dd></div>
+        <div><dt>AI を使う場面</dt><dd>服の写真の読み取り、着こなしの提案、相談</dd></div>
+        <div><dt>AI に送るもの</dt><dd>外へは送りません。端末の中の AI が読むのは、選んだ画像、登録した服の情報、入れた質問です</dd></div>
+        <div><dt>送らないもの</dt><dd>外へ送るものはありません</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>児童が使うアプリではありません</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://digitalcloset.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
+    </section>
 
     <section class="changes" aria-labelledby="changes-title">
       <h2 class="changes__title" id="changes-title">最近の更新</h2>

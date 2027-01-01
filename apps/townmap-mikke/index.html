@@ -24,7 +24,7 @@
   <meta property="og:url" content="https://giga-school.com/apps/townmap-mikke/">
   <meta property="og:image" content="https://townmap-mikke.giga-school.com/note/images/14-student-map.png">
   <meta property="article:published_time" content="2026-02-11">
-  <meta property="article:modified_time" content="2027-01-01">
+  <meta property="article:modified_time" content="2026-08-20">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="stylesheet" href="/assets/style.css">
@@ -51,7 +51,7 @@
       "image": "https://townmap-mikke.giga-school.com/note/images/14-student-map.png",
       "inLanguage": "ja",
       "datePublished": "2026-02-11",
-      "dateModified": "2027-01-01",
+      "dateModified": "2026-08-20",
       "author": {
         "@id": "https://giga-school.com/#person"
       },
@@ -103,7 +103,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -131,10 +131,10 @@
       <p class="article__series">教室で使えるかもしれないもの作り</p>
       <h1 class="article__title">「見つけたよ」が、その子のノートで終わらない。町たんけんの気づきが1枚の地図に集まるアプリ「みっけ！」</h1>
       <p class="article__meta">
-        <time datetime="2027-01-01">2027/01/01</time> 現在
+        <time datetime="2026-08-20">2026/08/20</time> 現在
         <span class="article__len">読むのに約 15 分</span>
       </p>
-      <p class="article__tags"><span class="chip chip--plain">2〜6年生</span><a class="chip" href="/?cat=tankyu#apps">学習・探究</a><a class="chip" href="/?use=shiraberu#apps">調べる</a><a class="chip" href="/?use=minna#apps">みんなでやる</a><span class="chip chip--plain">Google アカウントが必要</span><span class="chip chip--plain">記録は Google に保存</span></p>
+      <p class="article__tags"><span class="chip chip--plain">2〜6年生</span><a class="chip" href="/?cat=tankyu#apps">学習・探究</a><a class="chip" href="/?use=shiraberu#apps">調べる</a><a class="chip" href="/?use=minna#apps">みんなでやる</a><span class="chip chip--plain">Google アカウントが必要</span><span class="chip chip--plain">記録は Google に保存</span><span class="chip chip--plain">AI は先生だけが動かす</span></p>
       <p class="article__actions">
         <a class="btn btn--primary" href="https://townmap-mikke.giga-school.com/">みっけ！ を開く</a>
         <a class="btn btn--ghost" href="https://github.com/GIGAyama/Townmap_Mikke" rel="noopener">コードを見る</a>
@@ -271,6 +271,24 @@
 <p>つまずいたところは、たいてい設定のところです。共通のリンクを開いてクラス名を入れるところまで来られれば、あとは地図を1枚選ぶだけです。まずは校庭の見取り図で、生きものさがしくらいの小さな単元から試してみてください。</p>
 <p>一歩踏み出そうとする先生を、私はいつでも全力で応援しています。</p>
     </div>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI の機能は、Gemini API のキーを用意したときだけ動きます。
+        用意しなければ、AI には何も送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>先生が操作したときだけ動く</dd></div>
+        <div><dt>使う AI</dt><dd>gemini-2.5-flash</dd></div>
+        <div><dt>AI を使う場面</dt><dd>児童ごとの活動のまとめの下書き</dd></div>
+        <div><dt>AI に送るもの</dt><dd>地図のピンの見出しとメモ、学習中の発言</dd></div>
+        <div><dt>送らないもの</dt><dd>児童の表示名（仮の名前に置きかえます）、メールアドレスなどの連絡先（伏せ字にします）、写真</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>出ません</dd></div>
+        <div><dt>年齢</dt><dd>AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://townmap-mikke.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
+    </section>
 
     <!-- 狭い画面でだけ、読んでいるあいだ下に貼り付く。position: sticky なので、
          本文を読み終えるとこの位置に収まり、下の「開く」と重ならない -->

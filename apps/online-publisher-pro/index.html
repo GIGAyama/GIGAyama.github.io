@@ -103,7 +103,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -134,7 +134,7 @@
         <time datetime="2027-01-01">2027/01/01</time> 現在
         <span class="article__len">読むのに約 15 分</span>
       </p>
-      <p class="article__tags"><span class="chip chip--plain">1〜6年生</span><a class="chip" href="/?cat=kokugo#apps">国語・言葉</a><a class="chip" href="/?use=tsukuru#apps">つくる</a><span class="chip chip--plain">先生だけ Google アカウント</span><span class="chip chip--plain">記録は Google に保存</span></p>
+      <p class="article__tags"><span class="chip chip--plain">1〜6年生</span><a class="chip" href="/?cat=kokugo#apps">国語・言葉</a><a class="chip" href="/?use=tsukuru#apps">つくる</a><span class="chip chip--plain">Google アカウントが必要</span><span class="chip chip--plain">記録は Google に保存</span><span class="chip chip--plain">AI は先生だけが動かす</span></p>
       <p class="article__actions">
         <a class="btn btn--primary" href="https://online-publisher-pro.giga-school.com/">オンライン出版社 Pro を開く</a>
         <a class="btn btn--ghost" href="https://github.com/GIGAyama/Online-Publisher-pro" rel="noopener">コードを見る</a>
@@ -174,12 +174,13 @@
 <p>原稿用紙を集めて、放課後に赤ペンで直す。次の日に返して、直したものをまた集める。清書用の紙をもう一度配る。ようやく全員ぶんが終わったころには、子どもたちの気持ちは次の単元に移っていて、あの作文がどうなったのかを覚えているのは先生だけ。しかも書いたものを読んだのは、先生ひとりです。</p>
 <p>清書もむずかしいところです。せっかくいい文章が書けても、マス目に写しなおすだけで一時間が消えていきます。絵を描かせたいけれど、貼るとかさばりますし、印刷にも回せません。</p>
 <p>「オンライン出版社 Pro」は、そのあたりをまるごと引き受けるつもりで作ったWebアプリです。子どもたちは端末で書き、打った先から画面の中の縦書き原稿用紙に組まれていきます。先生はその原稿用紙の上を指でなぞって赤を入れ、子どもたちはその赤を読んで直します。仕上がった作品は「みんなの作品だな」に一冊の本として並び、クラスのだれもが読んで感想を送れます。</p>
-<p>配布はGitHubからです。</p>
-<p><a href="https://github.com/GIGAyama/Online-Publisher-pro" rel="noopener">https://github.com/GIGAyama/Online-Publisher-pro</a></p>
-<p>学校のGoogleアカウントがあれば動きます。サーバーを借りる必要も、書き出しの作業もありません。2つのファイルをコピーして貼るだけです。くわしくは後半の導入手順に書きました。</p>
+<p>ここから使えます。</p>
+<p class="prose__link"><a href="https://online-publisher-pro.giga-school.com/pwa/" rel="noopener">https://online-publisher-pro.giga-school.com/pwa/</a></p>
+<p>Googleアカウントがあれば動きます。サーバーを借りる必要も、ファイルを貼りつける作業もありません。このページで「先生として学級を準備する」を押すだけです。くわしくは後半の導入手順に書きました。プログラムの中身は、GitHubで公開しています。</p>
+<p class="prose__link"><a href="https://github.com/GIGAyama/Online-Publisher-pro" rel="noopener">https://github.com/GIGAyama/Online-Publisher-pro</a></p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/01-student-home.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/01-student-home.png" alt="児童モードの初期画面" loading="lazy" decoding="async"></a><figcaption>児童モードの初期画面。左が書くところ、右が原稿用紙のプレビューです。</figcaption></figure>
 <h2 id="s-2">📱 このアプリでできること</h2>
-<p>画面は3つのモードでできています。子どもたちが書く「児童モード」、読み合う「みんなの作品だな」、先生が添削する「先生用」。上のバーの色がオレンジ、緑、赤と変わるので、いまどこにいるのかがひと目で分かります。児童モードと作品だなはログインなしで使えて、先生用だけパスワードがかかります。</p>
+<p>画面は3つのモードでできています。子どもたちが書く「児童モード」、読み合う「みんなの作品だな」、先生が添削する「先生用」。上のバーの色がオレンジ、緑、赤と変わるので、いまどこにいるのかがひと目で分かります。使うにはGoogleアカウントへのログインが要ります。先生用に入れるのは、その学級を作った先生のアカウントだけです。</p>
 <p>まずは書くところから。だいめい、がくねん・くみ、なまえ、そして本文。打った先から右側の原稿用紙に流れこんでいきます。マス目に文字が入っていくようすが見えるので、あと何行で終わるのかが子どもたちにも分かります。入力欄の右下には、改行を除いた文字数が出ます。四百字詰めであと何マス、という話がそのままできます。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/02-student-write.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/02-student-write.png" alt="本文を書いたところ" loading="lazy" decoding="async"></a><figcaption>打った文字が右の原稿用紙にそのまま組まれていきます。この時点で400文字です。</figcaption></figure>
 <p>原稿用紙は20文字20行と、15文字16行の2種類から選べます。高学年と低学年で使い分けてください。行の頭に句読点が来てしまったときの処理も、次の行に送る「追い出し」と、マスの外に小さく出す「ぶら下がり」から選べます。ここは先生の指導のしかたに合わせるところなので、決め打ちにしませんでした。選んだ設定はその端末の中に残るので、一度選べば次からそのままです。</p>
@@ -198,9 +199,9 @@
 <p>作品は、下書き、提出済、再提出、完了の4つのどれかの状態にあります。子どもたちが直せるのは下書きと再提出のときだけで、提出済と完了のあいだは手が入りません。完了にできるのは先生だけです。子どもが自分で「これでおしまい」と決められない作りにしたのは、書いたものを先生が必ず一度は読む、という流れを崩したくなかったからです。</p>
 <h2 id="s-3">✍️ 原稿用紙の上に、そのまま赤を入れる</h2>
 <p>ここがこのアプリでいちばん時間をかけたところです。</p>
-<p>先生用のボタンを押すと、パスワードを聞かれます。最初のパスワードは admin で、あとから変えられます。Googleへのログインは要りません。共用のパソコンでも、ここだけ通れば使えます。</p>
-<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/09-teacher-login.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/09-teacher-login.png" alt="先生用ログイン" loading="lazy" decoding="async"></a><figcaption>先生用ログイン。子どもたちの端末からは、この先には入れません。</figcaption></figure>
-<p>ログインすると、提出物の一覧と、選んだ作品の原稿用紙が並びます。左の一覧には名前と題名と状態が出ます。提出済が青、再提出がオレンジ、完了が緑です。名前でも題名でも本文でも検索できますし、完了以外だけを出す、提出済だけを出すといった絞りこみも5種類から選べます。日づけでも絞れるので、「先週の分だけ」という見かたもできます。</p>
+<p>先生の画面には、入口のページで「先生として学級を準備する」を押して入ります。パスワードはありません。学級を作った先生のGoogleアカウントかどうかをサーバーの側で確かめていて、子どもたちの画面には「先生用」のボタンそのものが出ません。</p>
+<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/09-teacher-login.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/09-teacher-login.png" alt="入口のページ" loading="lazy" decoding="async"></a><figcaption>入口のページ。先生は上のボタンから、子どもたちは学級コードから入ります。</figcaption></figure>
+<p>入ると、提出物の一覧と、選んだ作品の原稿用紙が並びます。左の一覧には名前と題名と状態が出ます。提出済が青、再提出がオレンジ、完了が緑です。名前でも題名でも本文でも検索できますし、完了以外だけを出す、提出済だけを出すといった絞りこみも5種類から選べます。日づけでも絞れるので、「先週の分だけ」という見かたもできます。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/10-teacher-list.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/10-teacher-list.png" alt="提出一覧と添削画面" loading="lazy" decoding="async"></a><figcaption>左が提出一覧、右が選んだ作品の原稿用紙です。</figcaption></figure>
 <p>赤を入れるには、原稿用紙の文字をなぞります。パソコンならマウスで、タブレットなら長押ししてから指を滑らせます。手を離すとコメントの入力欄が出るので、そこに書きます。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/11-correction-input.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/11-correction-input.png" alt="添削コメントの入力" loading="lazy" decoding="async"></a><figcaption>なぞった範囲にコメントを書きます。</figcaption></figure>
@@ -210,12 +211,12 @@
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/18-student-comment.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/18-student-comment.png" alt="子どもの画面に届いた先生のコメント" loading="lazy" decoding="async"></a><figcaption>子どもの画面。赤いところを押すと、先生のコメントが出ます。</figcaption></figure>
 <p>直したあとに先生がいちばん知りたいのは、どこが変わったのかです。「差分」に切り替えると、書き足したところが緑、消したところがうすい赤で出ます。全部を読み直さなくても、直したところだけを見て返事ができます。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/14-diff.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/14-diff.png" alt="差分表示" loading="lazy" decoding="async"></a><figcaption>書き足したところが緑で出ます。長い作文でも、書き出しから終わりまで全部が読めます。</figcaption></figure>
-<p>AIに下読みをさせることもできます。GoogleのGeminiに、誤字や表現の直しどころを出させる機能です。使うときだけAIのキーを入れる形にしてあり、入れなければAIはいっさい動きません。出てきた提案は先生の赤と同じ形で原稿用紙に並ぶので、要らないものはその場で消せます。まとめて何人ぶんも流すこともできますが、一度に20件を超えると処理が途中で止まりやすいので、10件ずつに分けるのが安全です。</p>
+<p>AIに下読みをさせることもできます。GoogleのGeminiに、誤字や表現の直しどころを出させる機能です。使うときだけAIのキーを入れる形にしてあり、入れなければAIはいっさい動きません。出てくるのは案です。先生がことばを直し、要らないものを外して「児童に出す」を押すまで、子どもたちの画面には出ません。AIはまちがえることもあるので、ここは必ず先生の目を通す作りにしました。まとめて何人ぶんも流すこともできますが、無料で使える回数には1分あたりの上限があるので、10件くらいずつに分けるのが安全です。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/13-ai-bulk.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/13-ai-bulk.png" alt="まとめてAI添削の確認" loading="lazy" decoding="async"></a><figcaption>チェックを付けた作品をまとめてAIに読ませるところ。実行する前に確認が出ます。</figcaption></figure>
 <p>一覧と原稿用紙を行ったり来たりするので、キーボードのショートカットも入れました。上下で子どもを切り替え、Cで完了、Rで再提出、Vで表示の切り替え。ぜんぶで11個あります。はてなマークのキーで一覧が出ます。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/15-shortcuts.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/15-shortcuts.png" alt="ショートカット一覧" loading="lazy" decoding="async"></a><figcaption>先生用の画面で使えるショートカットです。</figcaption></figure>
 <h2 id="s-4">📚 書いた作文が、みんなで読める一冊の本になる</h2>
-<p>提出された作品と、完了になった作品は「みんなの作品だな」に並びます。ログインは要りません。背表紙のように立った本が、教室の学級文庫のように並びます。</p>
+<p>提出された作品と、完了になった作品は「みんなの作品だな」に並びます。見られるのは、同じ学級コードで入った子と先生だけです。友だちの作品を開いても、先生が入れた赤は出ません。背表紙のように立った本が、教室の学級文庫のように並びます。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/19-gallery.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/19-gallery.png" alt="みんなの作品だな" loading="lazy" decoding="async"></a><figcaption>提出された作品が本として並びます。</figcaption></figure>
 <p>一冊を選ぶと、画面いっぱいのリーダーが開きます。左右のキーでも、指のスワイプでもページがめくれます。縦書きなので、右から左へ。表紙をめくると本文がはじまります。</p>
 <figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/20-reader.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/20-reader.png" alt="全画面のブックリーダー" loading="lazy" decoding="async"></a><figcaption>全画面のリーダー。右にコメント欄があります。</figcaption></figure>
@@ -231,26 +232,27 @@
 <p>二つ目は、清書に使っていた一時間が、書く時間になることです。マス目に写しなおす作業は、字をていねいに書く練習にはなりますが、文章を良くする時間ではありません。打ち直せば原稿用紙のかたちになるので、その一時間を、もう一度読み返して直す時間に回せます。</p>
 <p>三つ目は、書いたものに読み手ができることです。提出した作品はクラスの本だなに並び、だれもが読んで感想を送れます。だれかに読まれると分かっているときの文章は、先生だけに出す文章とは変わってくるのではないかと思います。少なくとも、そうなればいいと思って作りました。</p>
 <h2 id="s-6">🛠️ 【管理者向け】導入手順</h2>
-<p>用意するものは、学校のGoogleアカウントがひとつだけです。サーバーの契約も、月々の費用もかかりません。</p>
-<ol><li>Google Apps Script のサイトを開き、新しいプロジェクトを作ります。</li><li>最初からある「コード.gs」の中身を全部消して、リポジトリの <code>code.gs</code> を貼りつけます。</li><li>左の「＋」からHTMLファイルを追加し、名前を index にして、リポジトリの <code>index.html</code> を貼りつけます。</li><li>右上の「デプロイ」から「新しいデプロイ」を選び、種類を「ウェブアプリ」にします。</li><li>実行するユーザーを自分にして、アクセスできるユーザーを「全員」または「Googleアカウントを持つ全員」にします。学校の方針に合わせてください。</li><li>初回だけ「このアプリは確認されていません」という警告が出ます。詳細を表示から、自分のアプリなので許可します。</li><li>発行されたURLを開いて、画面が出ることを確かめます。</li><li>「先生用」を押し、admin でログインします。</li><li>歯車のボタンからシステム設定を開き、パスワードを必ず変えます。AI添削を使うなら、ここにAIのキーも入れます。</li></ol>
-<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/16-teacher-settings.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/16-teacher-settings.png" alt="システム設定" loading="lazy" decoding="async"></a><figcaption>先生用の歯車から開くシステム設定。パスワードの変更とAIのキーはここです。</figcaption></figure>
+<p>用意するものは、先生のGoogleアカウントがひとつだけです。学校のものでも、個人のものでもかまいません。サーバーの契約も、月々の費用もかかりません。</p>
+<ol><li>入口のページ（<a href="https://online-publisher-pro.giga-school.com/pwa/" rel="noopener">https://online-publisher-pro.giga-school.com/pwa/</a> ）を開き、「先生として学級を準備する」を押します。</li><li>使うGoogleアカウントを選びます。初回だけGoogleの許可の画面が出るので、内容を確かめて許可します。</li><li>先生の画面が出たら、準備は終わりです。作文を入れるスプレッドシートと、挿絵を入れるフォルダが、先生のマイドライブに自動でできています。</li><li>歯車のボタンからシステム設定を開きます。学級コード、子ども用のURL、QRコードが並んでいます。</li><li>どれかひとつを子どもたちに配ります。「招待文をまとめてコピー」を押すと、Classroomなどの連絡にそのまま貼れます。</li><li>AI添削を使うなら、同じ画面にAIのキーを入れます。</li></ol>
+<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/16-teacher-settings.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/16-teacher-settings.png" alt="システム設定" loading="lazy" decoding="async"></a><figcaption>先生用の歯車から開くシステム設定。写真の学級コードは見本です。</figcaption></figure>
+<p>子どもたちは、先生と同じ種類のアカウントで入ります。学校のアカウントで作った学級なら、同じ学校のアカウントだけが入れます。子どもたちの端末でも、最初の1回だけGoogleの許可の画面が出ます。</p>
 <p>情報担当の先生に聞かれることを、先に書いておきます。</p>
-<p>校内のフィルタリングで、次のアドレスを通してください。ふさがれていると画面が真っ白になります。撮影のためにこのアプリを動かした環境でも、ここがふさがれていて表示できませんでした。</p>
-<ul><li>script.google.com</li><li>cdn.tailwindcss.com</li><li>unpkg.com</li><li>cdn.jsdelivr.net</li><li>cdnjs.cloudflare.com</li><li>fonts.googleapis.com</li><li>fonts.gstatic.com</li><li>lh3.googleusercontent.com</li><li>generativelanguage.googleapis.com （AI添削を使うときだけ）</li></ul>
-<p>データの置き場所は、手順4で「実行するユーザー」にしたアカウントのマイドライブです。作文はスプレッドシートに、挿絵の画像はドライブのフォルダに入ります。どちらも最初に開いたときに自動で作られるので、事前の準備は要りません。挿絵のフォルダは、アプリの中で画像を表示するために「リンクを知っている人は見られる」設定になります。顔が写った写真を挿絵にするかどうかは、ここを踏まえて決めてください。</p>
-<p>名前を書く欄があります。学級の中だけで使うなら、出席番号や下の名前だけにするという運用もできます。児童モードにログインはないので、「開く」の一覧にはそのアプリに入っている全員の作品が並びます。同じ学級や学年で使うことを前提にした作りです。</p>
+<p>校内のフィルタリングで通してほしいアドレスは、ここにまとめています。画面の部品はぜんぶアプリの中に入れてあるので、よく聞かれるCDNのアドレスは要りません。</p>
+<p class="prose__link"><a href="https://giga-school.com/filtering/" rel="noopener">https://giga-school.com/filtering/</a></p>
+<p>データの置き場所は、学級を作った先生のマイドライブです。作文はスプレッドシートに、挿絵の画像はドライブのフォルダに入ります。子どもたちも自分のアカウントでここに書きこむので、どちらも「リンクを知っている人は編集できる」設定になります。学校のアカウントなら、原則として学校の中の人だけです。顔が写った写真を挿絵にするかどうかは、ここを踏まえて決めてください。</p>
+<p>名前を書く欄があります。学級の中だけで使うなら、出席番号や下の名前だけにするという運用もできます。「開く」の一覧に出るのは、自分のアカウントで書いた作品だけです。提出した作品は、名前つきで「みんなの作品だな」に並びます。</p>
 <p>作品を消すボタンは、アプリの中にあえて置いていません。子どもが押しまちがえて一時間ぶんを消してしまうことのほうが、こわいと考えたからです。どうしても消したいときは、データが入っているスプレッドシートを開いて、その行の「削除日時」の欄に日づけを入れます。それだけでアプリの画面には出なくなり、中身は残ります。</p>
 <p>共用の端末で使うときは、用紙の設定と書きかけの下書きがその端末の中に残ることを覚えておいてください。次に使う子の画面に前の子の書きかけが出ることがあります。使いはじめに「新規」を押す、と決めておけば消えます。</p>
 <p>1クラス40人が同時に使うぶんには問題ありません。提出が一斉に集中すると数秒待つことがありますが、データが壊れることはなく、もう一度押せば保存されます。学年3クラスが同時となると、提出の時間をずらすことをおすすめします。</p>
-<p>アプリらしく使いたいときのために、ホーム画面に置くための入り口も同梱しています。最初に一度だけURLを入れると、次からはアイコンから開けます。子どもたちに長いURLを毎回入力させずに済みます。</p>
-<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/24-pwa.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/24-pwa.png" alt="ホーム画面に置くための入り口" loading="lazy" decoding="async"></a><figcaption>最初の一回だけURLを入れる画面。あとはアイコンから開きます。</figcaption></figure>
+<p>入口のページは、そのままホーム画面に置けます。最初に一度だけ学級コードを入れると、次からはアイコンから開けます。子どもたちに長いURLを毎回入力させずに済みます。</p>
+<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/24-pwa.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/24-pwa.png" alt="スマートフォンで開いた入口のページ" loading="lazy" decoding="async"></a><figcaption>最初の一回だけ学級コードを入れる画面。あとはアイコンから開きます。</figcaption></figure>
 <h2 id="s-7">📖 【利用者向け】使い方のガイド</h2>
 <p>子どもたちに配る手順です。</p>
-<ol><li>先生から教えてもらったURLを開きます。</li><li>「だいめい」「がくねん・くみ」「なまえ」を入れます。</li><li>大きな欄に本文を書きます。右の原稿用紙に、打った文字がそのまま出ます。</li><li>絵を入れるときは「挿絵」を押して、画像を選び、置きたいページの番号を入れます。</li><li>保存は押さなくてかまいません。手が止まると自動で保存されます。</li><li>書けたら「提出する」を押します。</li><li>先生から赤が入ったら、赤いところを押してコメントを読みます。</li><li>直したら「修正完了」を押して、赤線を消します。</li><li>ほかの人の作品は「みんなの作品」から読めます。感想も送れます。</li></ol>
+<ol><li>先生から配られたQRコードかURLを開きます。入口のページで学級コードを入れても入れます。</li><li>「だいめい」「がくねん・くみ」「なまえ」を入れます。</li><li>大きな欄に本文を書きます。右の原稿用紙に、打った文字がそのまま出ます。</li><li>絵を入れるときは「挿絵」を押して、画像を選び、置きたいページの番号を入れます。</li><li>保存は押さなくてかまいません。手が止まると自動で保存されます。</li><li>書けたら「提出する」を押します。</li><li>先生から返ってきたら、赤いところを押してコメントを読みます。</li><li>直したら「修正完了」を押して、赤線を消します。</li><li>ほかの人の作品は「みんなの作品」から読めます。感想も送れます。</li></ol>
 <p>続きを書くときは「開く」を押して、自分の作品を選びます。前に書いたものがそのまま出てきます。</p>
-<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/17-open-modal.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/17-open-modal.png" alt="保存した作品を開く" loading="lazy" decoding="async"></a><figcaption>「開く」の一覧。状態と、最後に保存した時刻が出ます。</figcaption></figure>
+<figure class="prose__fig"><a class="prose__zoom" href="https://online-publisher-pro.giga-school.com/docs/note/images/17-open-modal.png"><img src="https://online-publisher-pro.giga-school.com/docs/note/images/17-open-modal.png" alt="保存した作品を開く" loading="lazy" decoding="async"></a><figcaption>「開く」の一覧。自分の作品だけが、状態と最後に保存した時刻つきで出ます。</figcaption></figure>
 <p>先生の手順です。</p>
-<ol><li>右上の「先生用」を押し、パスワードを入れます。</li><li>左の一覧から子どもを選びます。上下のキーでも切り替えられます。</li><li>原稿用紙の文字をなぞって、コメントを書きます。</li><li>直してほしいときは「再提出」を、これで仕上がりなら「完了」を押します。</li><li>直ってきた作品は「差分」に切り替えると、変わったところだけが色で出ます。</li><li>まとめて印刷したいときは、一覧のチェックを付けてから印刷のボタンを押します。</li></ol>
+<ol><li>入口のページで「先生として学級を準備する」を押します。二度目からも同じボタンです。</li><li>左の一覧から子どもを選びます。上下のキーでも切り替えられます。</li><li>原稿用紙の文字をなぞって、コメントを書きます。</li><li>AI添削を使ったときは「案を確かめる」で中身を見て、残したものだけを児童に出します。</li><li>直してほしいときは「再提出」を、これで仕上がりなら「完了」を押します。</li><li>直ってきた作品は「差分」に切り替えると、変わったところだけが色で出ます。</li><li>まとめて印刷したいときは、一覧のチェックを付けてから印刷のボタンを押します。</li></ol>
 <h2 id="s-8">📝 まとめ</h2>
 <p>このアプリで消えるのは、赤ペンを持ち帰る夜と、清書に使っていた一時間です。作文を教える仕事そのものが軽くなるわけではありません。どこをどう直すと良くなるのかを見つけて、その子に伝わることばで返す。そこはやはり先生の仕事です。</p>
 <p>ただ、集める、配る、また集める、という往復に取られていた時間は返ってきます。そのぶんを、書けずに止まっている子のとなりに座る時間に使えたら、と思ってこれを作りました。</p>
@@ -258,6 +260,38 @@
 <p>うまくいくかどうかは、正直なところ、やってみないと分かりません。それでも、試してみる価値はあると思っています。</p>
 <p>一歩踏み出そうとする先生を、私はいつでも全力で応援しています。</p>
     </div>
+
+    <section class="manual__school ai-use" aria-labelledby="ai-title">
+      <h2 id="ai-title">AI の使いかた</h2>
+      <p class="manual__school-lead">AI の機能は、Gemini API のキーを用意したときだけ動きます。
+        用意しなければ、AI には何も送りません。</p>
+      <dl class="manual__facts">
+        <div><dt>動くとき</dt><dd>先生が操作したときだけ動く</dd></div>
+        <div><dt>使う AI</dt><dd>gemini-flash-latest（Google が出している最新の Gemini Flash）</dd></div>
+        <div><dt>AI を使う場面</dt><dd>作品の添削（1 つずつ、またはまとめて）</dd></div>
+        <div><dt>AI に送るもの</dt><dd>題名、学年・クラス、本文</dd></div>
+        <div><dt>送らないもの</dt><dd>氏名の欄。本文の中にある名前は、そのまま送られます</dd></div>
+        <div><dt>児童の画面での出かた</dt><dd>AI の案は、先生の画面にだけ出ます。先生が言葉を直して「児童に出す」を押した分だけ、児童に届きます。AI の案をもとにしたことは、児童の画面には出ません</dd></div>
+        <div><dt>年齢</dt><dd>AI の設定と操作は、18 歳以上の人が行ってください（Gemini API の決まり）</dd></div>
+      </dl>
+      <p class="manual__school-more">AI の答えには、まちがいが入ることがあります。評価や所見は、
+        先生が読んで決めてください。くわしい取り扱いと問い合わせ先は、
+        <a href="https://online-publisher-pro.giga-school.com/privacy.html">プライバシーポリシー</a>にあります。</p>
+    </section>
+
+    <section class="changes" aria-labelledby="changes-title">
+      <h2 class="changes__title" id="changes-title">最近の更新</h2>
+        <div class="changes__at">
+          <p class="changes__date"><time datetime="2027-01-01">2027/01/01</time></p>
+          <ul class="changes__list">
+            <li>AIの添削は、先生が確かめてから児童に出すようにしました</li>
+            <li>先生が赤を入れると児童の書き直しが消えることがあったのを直しました</li>
+            <li>友だちの添削のデータを、ほかの子の端末へ送らないようにしました</li>
+            <li>「修正完了」のあとも、直した所が先生の「差分」に出るようにしました</li>
+            <li>まとめてAI添削で、失敗した作品の名前と理由が出るようにしました</li>
+          </ul>
+        </div>
+    </section>
 
     <!-- 狭い画面でだけ、読んでいるあいだ下に貼り付く。position: sticky なので、
          本文を読み終えるとこの位置に収まり、下の「開く」と重ならない -->

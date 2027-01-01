@@ -1,6 +1,6 @@
 {
  "_comment": "tools/sync-updates.mjs が日付を書き込む。grades（対象学年）・account（アカウント）・storage（記録の置き場所）・ai（AI の使いかた）は手で書く。grades の [] は「児童が使うものではない」、項目そのものが無いものは「まだ決めていない」。ai はコードで確かめたことだけを書き、アプリの側で型番や送るものを変えたらここも直す（tools/lib/ai-use.mjs）。",
- "generatedAt": "2027-01-01",
+ "generatedAt": "2027-01-02",
  "items": [
   {
    "repo": "Digital-Newspaper",
@@ -24,7 +24,7 @@
    "storage": "device",
    "publishedAt": "2026-01-23",
    "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "DigitalCloset",
@@ -68,8 +68,8 @@
    "grades": [],
    "storage": "device",
    "publishedAt": "2026-02-11",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Gamification",
@@ -99,8 +99,8 @@
     "shown": "はじめは出ません。先生が設定で入れたときだけ、AI のことばが児童に返ります"
    },
    "publishedAt": "2026-02-21",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-05"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Gobblet",
@@ -121,7 +121,7 @@
    "storage": "none",
    "publishedAt": "2025-10-10",
    "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "Haiku-meeting",
@@ -142,8 +142,8 @@
    "account": "google",
    "storage": "google",
    "publishedAt": "2025-10-11",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-01"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Hiding-animal",
@@ -182,8 +182,8 @@
     "shown": "出ません"
    },
    "publishedAt": "2026-03-05",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-02"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Ice_slide-puzzle",
@@ -204,7 +204,7 @@
    "storage": "none",
    "publishedAt": "2026-03-01",
    "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "JIDOSHA_ZUKAN",
@@ -233,7 +233,7 @@
    "storage": "device",
    "publishedAt": "2026-07-23",
    "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-30"
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "KANA_Master",
@@ -249,7 +249,7 @@
    "storage": "device",
    "publishedAt": "2026-03-02",
    "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-30"
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "KANJI_Town",
@@ -275,7 +275,7 @@
    "storage": "device",
    "publishedAt": "2026-03-16",
    "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-01"
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "KEISAN-BLOCK",
@@ -306,8 +306,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-06-12",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-02"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "MIRAI-Compass",
@@ -333,8 +333,8 @@
     "shown": "先生が読んで返却したコメントと、先生が配ったワークシートが出ます"
    },
    "publishedAt": "2026-01-29",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-05"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Moral_note",
@@ -361,8 +361,8 @@
     "shown": "出ません"
    },
    "publishedAt": "2026-02-15",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Music-production_studio",
@@ -379,8 +379,8 @@
     6
    ],
    "publishedAt": "2026-03-12",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-30"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "NotebookSample_Generator",
@@ -396,8 +396,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-29",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-01"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "online-100square-calculation",
@@ -438,8 +438,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-02-07",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-05"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "online-manuscript-paper-pro",
@@ -505,8 +505,8 @@
     "shown": "AI の案は、先生の画面にだけ出ます。先生が言葉を直して「児童に出す」を押した分だけ、児童に届きます。AI の案をもとにしたことは、児童の画面には出ません"
    },
    "publishedAt": "2026-03-07",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "PhysicalEducation_note",
@@ -525,8 +525,8 @@
     6
    ],
    "publishedAt": "2026-02-21",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Qalc",
@@ -551,8 +551,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-03-11",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-02"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Quarto",
@@ -571,7 +571,7 @@
    ],
    "account": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2027-01-01",
+   "updatedAt": "2027-01-02",
    "changedAt": "2026-12-02"
   },
   {
@@ -593,7 +593,7 @@
    "storage": "none",
    "publishedAt": "2025-10-10",
    "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-02"
+   "changedAt": "2027-01-01"
   },
   {
    "repo": "Reading-Books",
@@ -617,8 +617,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-02-01",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-09-04"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Reflection_Journal",
@@ -647,8 +647,8 @@
     "shown": "先生が保存したコメントと線が出ます"
    },
    "publishedAt": "2026-02-11",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Reversi",
@@ -668,7 +668,7 @@
    "account": "none",
    "storage": "none",
    "publishedAt": "2025-10-10",
-   "updatedAt": "2027-01-01",
+   "updatedAt": "2027-01-02",
    "changedAt": "2026-11-29"
   },
   {
@@ -695,8 +695,8 @@
     "shown": "児童が使うアプリではありません"
    },
    "publishedAt": "2026-02-11",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Shared-Folder-Sync",
@@ -710,8 +710,8 @@
    ],
    "grades": [],
    "publishedAt": "2026-02-01",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Shiritori_fighter",
@@ -757,8 +757,8 @@
     "shown": "出ません"
    },
    "publishedAt": "2026-02-11",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "tsubomi-learning",
@@ -771,8 +771,8 @@
     1
    ],
    "publishedAt": "2026-06-01",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-01"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Typa",
@@ -789,8 +789,8 @@
    "account": "none",
    "storage": "device",
    "publishedAt": "2026-07-29",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Werewolf",
@@ -844,8 +844,8 @@
    "grades": [],
    "storage": "device",
    "publishedAt": "2026-08-07",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-12-28"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "app_launcher",
@@ -855,8 +855,8 @@
    "category": null,
    "grades": [],
    "publishedAt": "2026-02-24",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-30"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   },
   {
    "repo": "Blackboard_Timer",
@@ -885,8 +885,8 @@
     "shown": "登録した教科・学年・説明文が、リンク集に出ます"
    },
    "publishedAt": "2026-03-25",
-   "updatedAt": "2027-01-01",
-   "changedAt": "2026-11-29"
+   "updatedAt": "2027-01-02",
+   "changedAt": "2027-01-02"
   }
  ]
 }

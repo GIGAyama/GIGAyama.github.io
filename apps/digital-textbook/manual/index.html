@@ -107,7 +107,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -527,9 +527,22 @@
         <li><code>accounts.google.com</code><span class="manual__why">Google アカウントのログイン</span><span class="manual__level manual__level--must">塞ぐと使えません</span></li>
         <li><code>www.googleapis.com</code><span class="manual__why">Google のサービスとのやりとり</span><span class="manual__level manual__level--must">塞ぐと使えません</span></li>
         <li><code>0.peerjs.com</code><span class="manual__why">みんなでやるとき、へやの番号をやりとりする</span><span class="manual__level manual__level--partial">塞ぐと一部が使えません</span></li>
+        <li><code>eu-0.turn.peerjs.com</code><span class="manual__why">みんなでやるとき、端末どうしをつなぐ</span><span class="manual__level manual__level--partial">塞ぐと一部が使えません</span></li>
+        <li><code>stun.l.google.com</code><span class="manual__why">みんなでやるとき、端末どうしをつなぐ</span><span class="manual__level manual__level--partial">塞ぐと一部が使えません</span></li>
+        <li><code>us-0.turn.peerjs.com</code><span class="manual__why">みんなでやるとき、端末どうしをつなぐ</span><span class="manual__level manual__level--partial">塞ぐと一部が使えません</span></li>
       </ul>
       <p class="manual__school-more">ほかのアプリとまとめて申請するときは、
         <a href="/filtering/">許可するアドレスの一覧</a>が使えます（印刷できます）。</p>
+    </section>
+
+    <section class="changes" aria-labelledby="changes-title">
+      <h2 class="changes__title" id="changes-title">最近の更新</h2>
+        <div class="changes__at">
+          <p class="changes__date"><time datetime="2027-01-01">2027/01/01</time></p>
+          <ul class="changes__list">
+            <li>1回開いただけの端末でも、ネットがなくても使えるようにしました</li>
+          </ul>
+        </div>
     </section>
 
     <!-- 紙に刷って回覧されたとき、ここへ戻ってこられる唯一の手がかり。

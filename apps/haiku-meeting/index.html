@@ -103,7 +103,7 @@
 <body>
   <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -180,7 +180,7 @@
 <p>それなら、集めるところと並べるところは画面にまかせてしまえばいい。そう考えて作ったのが「GIGA句会プラザ」です。クラス全員が俳句を詠んで、読み合って、投票して、結果を発表するまでを、一つの画面のなかで済ませられるようにしました。</p>
 <p>用意するものは Google アカウントだけです。サーバーの費用も、外部のサービスの契約も要りません。作品の置き場所は、先生ご自身の Google ドライブに自動で作られる表計算ファイルが1つだけです。</p>
 <p>置いてあるのはこちらです。</p>
-<p><a href="https://github.com/GIGAyama/Haiku-meeting" rel="noopener">https://github.com/GIGAyama/Haiku-meeting</a></p>
+<p class="prose__link"><a href="https://github.com/GIGAyama/Haiku-meeting" rel="noopener">https://github.com/GIGAyama/Haiku-meeting</a></p>
 <p>国語の俳句づくりが本来の使いみちですが、理科の実験のあとや、体育の試合のあとの振り返りを五・七・五で書かせる、という使い方もできます。三行に収めようとすると、子どもたちは自分が何を見て何を感じたのかを、いやでも選ぶことになります。</p>
 <h2 id="s-2">📱 このアプリでできること</h2>
 <p>画面は5つで、上のタブで切り替えます。子どもたちが使うのが「投稿」「広場」「自分」「過去」の4つ、先生だけが入るのが「先生」の1つです。</p>
@@ -236,7 +236,7 @@
 <p>Google アカウントが1つあれば足ります。ふだんお使いの学校のアカウントで大丈夫です。</p>
 <h3 id="s-6-2">入れる手順</h3>
 <p>このリンクを開いて、「コピーを作成」を押すところから始まります。</p>
-<p><a href="https://docs.google.com/spreadsheets/d/19VeKs838Yp8J4Xlxq4FWNfvmUj8u8ta31s2qOXGif0k/copy" rel="noopener">https://docs.google.com/spreadsheets/d/19VeKs838Yp8J4Xlxq4FWNfvmUj8u8ta31s2qOXGif0k/copy</a></p>
+<p class="prose__link"><a href="https://docs.google.com/spreadsheets/d/19VeKs838Yp8J4Xlxq4FWNfvmUj8u8ta31s2qOXGif0k/copy" rel="noopener">https://docs.google.com/spreadsheets/d/19VeKs838Yp8J4Xlxq4FWNfvmUj8u8ta31s2qOXGif0k/copy</a></p>
 <ol><li>上のリンクを開き、「コピーを作成」を押します。ご自分のドライブに、句会用の表計算ファイルができます。</li><li>できたファイルを開き、上の「拡張機能」から「Apps Script」を開きます。</li><li>右上の「デプロイ」から「新しいデプロイ」を選び、種類を「ウェブアプリ」にします。</li><li>実行するユーザーを「自分」にします。アクセスできるユーザーは「同一ドメインの全員」をおすすめします。学校の Google アカウントを持つ人だけが開ける状態になります。</li><li>表示された URL を子どもたちに配れば準備完了です。</li></ol>
 <p>アプリの中身は、コピーしたファイルの中に入っています。貼り付ける作業はありません。作品もそのファイルの中に入るので、どこにできたのかを探す必要もありません。</p>
 <p>「全員（匿名ユーザーを含む）」を選ぶと、URL を知っていれば校外の人でも投稿と投票とコメントができます。児童が学校のアカウントを持っていない場合はこちらを選ぶことになりますが、そのときは句会をする時間だけ公開して、終わったら公開を止めてください。</p>
@@ -246,9 +246,9 @@
 <figure class="prose__fig"><a class="prose__zoom" href="https://haiku-meeting.giga-school.com/docs/note/images/15-admin-login.png"><img src="https://haiku-meeting.giga-school.com/docs/note/images/15-admin-login.png" alt="先生用の画面" loading="lazy" decoding="async"></a><figcaption>先生のタブは合言葉で守られています。ここに入れないかぎり、お題も締め切りも動かせません。</figcaption></figure>
 <p>以前の版では、お題の変更や締め切りやミュートといった操作が、画面のボタンを隠しているだけの状態でした。くわしい子が画面の裏側から直接呼べてしまう作りだったので、いまはログインしたときに受け取った合鍵をサーバー側で照らし合わせてから実行するようにしてあります。合鍵は先生用のタブを離れると消えるので、そのつど入り直しが必要です。手間ですが、ここは手間のほうを選びました。</p>
 <h3 id="s-6-4">校内のフィルタリングで通すもの</h3>
-<p>かならず通す必要があるのは、アプリ本体が置かれる script.google.com だけです。</p>
-<p>見た目のために2つ使っていますが、どちらも届かなくてもアプリは動きます。和風の書体を読むために fonts.googleapis.com と fonts.gstatic.com を、タブに出る小さな絵のために drive.google.com を使っています。書体が届かなければ、端末に入っている明朝体で表示されるだけです。</p>
-<p>画面を作るための部品は、外から読み込んでいません。学校のフィルタリングで配信元が塞がれると画面がまったく出なくなるので、必要なものは全部アプリの中に持たせてあります。最初に読み込む量はあわせて256キロバイトほどです。</p>
+<p>かならず通す必要があるのは、アプリ本体が置かれる script.google.com と googleusercontent.com の2つです。</p>
+<p>ほかに、タブに出る小さな絵のために drive.google.com を使っていますが、届かなくてもアプリは動きます。和風の書体は、アプリの中に入れてあります。</p>
+<p>画面を作るための部品は、外から読み込んでいません。学校のフィルタリングで配信元が塞がれると画面がまったく出なくなるので、必要なものは全部アプリの中に持たせてあります。最初に読み込む量は、書体も入れて620キロバイトほどです。</p>
 <h3 id="s-6-5">個人情報について</h3>
 <p>子どもが入れるのはニックネームで足ります。出席番号でも、ひらがなの名前でも構いません。入れた名前はその端末に覚えられて、次から自動で入ります。</p>
 <p>書かれたものはすべて、公開した先生のドライブにある表計算ファイルの中だけにあります。外部のサービスには何も送っていません。表計算ファイルは直接開けるので、誤字を直したり、消したい行を消したりするのは、そこでするのがいちばん確実です。</p>
