@@ -78,7 +78,7 @@ const TOPICS = {
 
   /* --- 学級経営 --- */
   Reflection_Journal:           ['google-apps-script', 'react', 'gemini-api', 'journal', 'classroom-management'],
-  Homework_barcordreader:       ['google-apps-script', 'react', 'barcode', 'classroom-management'],
+  Homework_barcordreader:       ['react', 'pwa', 'barcode', 'classroom-management'],
 
   /* --- 授業づくり・校務 --- */
   Digital_textbook:             ['pdf', 'annotation', 'webrtc', 'digital-textbook', 'classroom'],
@@ -87,12 +87,12 @@ const TOPICS = {
   'Shared-Folder-Sync':         ['google-apps-script', 'google-drive', 'sync', 'automation', 'teacher-tools'],
 
   /* --- 表現・制作 --- */
-  'Digital-Newspaper':          ['google-apps-script', 'google-sheets', 'newspaper', 'writing'],
+  'Digital-Newspaper':          ['webrtc', 'pwa', 'newspaper', 'writing'],
   'Music-production_studio':    ['daw', 'music', 'web-audio', 'react', 'music-education'],
 
   /* --- ゲーム・対戦 --- */
-  Quarto:                       ['google-apps-script', 'board-game', 'two-player', 'strategy-game'],
-  Gobblet:                      ['google-apps-script', 'board-game', 'two-player', 'strategy-game'],
+  Quarto:                       ['react', 'threejs', 'board-game', 'two-player', 'strategy-game'],
+  Gobblet:                      ['pwa', 'board-game', 'two-player', 'strategy-game'],
   Quoridor:                     ['board-game', 'two-player', 'strategy-game'],
   Reversi:                      ['board-game', 'othello', 'chromebook', 'vanilla-javascript'],
   'Ice_slide-puzzle':           ['board-game', 'two-player', 'puzzle-game'],
@@ -102,7 +102,7 @@ const TOPICS = {
 
   /* --- 学習アプリではないもの（BASE を付けない） --- */
   'GIGAyama.github.io':         ['github-pages', 'static-site', 'no-build', 'showcase', 'education', 'gigaschool'],
-  DigitalCloset:                ['gemini-api', 'indexeddb', 'wardrobe', 'spa', 'javascript'],
+  DigitalCloset:                ['on-device-ai', 'indexeddb', 'wardrobe', 'spa', 'javascript'],
   XXX_automatic:                ['automation', 'content-creation', 'social-media', 'javascript'],
 };
 

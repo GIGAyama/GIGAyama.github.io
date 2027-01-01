@@ -22,7 +22,7 @@ import { aiProblems } from './lib/ai-use.mjs';
 import {
   ACCOUNT_LABEL, CATEGORY_COLOR, CATEGORY_LABEL, STORAGE_LABEL, USE_LABEL,
 } from './lib/categories.mjs';
-import { HOST_INFO } from './lib/hosts.mjs';
+import { HOST_INFO, HOST_SETS } from './lib/hosts.mjs';
 import { countPlaces, readCount } from './lib/counts.mjs';
 import { cardsOf, sortCards, writeAppList, writeCardDates } from './lib/cards.mjs';
 
@@ -213,6 +213,18 @@ ok(unknownHost.length === 0, '説明の書かれていないアドレスが無�
 const selfDup = webApps.filter((a) => (a.hosts ?? []).some((h) => h.endsWith('giga-school.com')))
   .map((a) => a.slug);
 ok(selfDup.length === 0, 'hosts に giga-school.com のアドレスが入っていない', selfDup.join(', '));
+
+/* 片方だけ通しても動かないもの。抜けていると、許可が下りたのにアプリが開かない */
+const halfSet = webApps.flatMap((a) => HOST_SETS
+  .filter((set) => set.some((h) => a.hosts?.includes(h)) && !set.every((h) => a.hosts.includes(h)))
+  .map((set) => `${a.slug} に ${set.filter((h) => !a.hosts.includes(h)).join('・')} が無い`));
+ok(halfSet.length === 0, 'いっしょに要るアドレスが、組でそろっている', halfSet.join(', '));
+
+/* 記録を Google に置くアプリは、本体が script.google.com で動いている。
+   サブドメインに在るのは案内や入口だけなので、そこを通しただけでは何も使えない */
+const noBody = webApps.filter((a) => a.storage === 'google' && !a.hosts?.includes('script.google.com'))
+  .map((a) => a.slug);
+ok(noBody.length === 0, '記録を Google に置くアプリには、本体が動く script.google.com がある', noBody.join(', '));
 
 const filtering = readFileSync(new URL('../filtering/index.html', import.meta.url), 'utf8');
 const missingRow = webApps.filter((a) => !filtering.includes(`${a.slug}.giga-school.com`)).map((a) => a.slug);

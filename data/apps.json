@@ -32,7 +32,9 @@
    "kind": "app",
    "slug": "digitalcloset",
    "category": "other",
-   "hosts": [],
+   "hosts": [
+    "api.open-meteo.com"
+   ],
    "grades": [],
    "account": "none",
    "storage": "device",
@@ -58,6 +60,9 @@
    "hosts": [
     "0.peerjs.com",
     "accounts.google.com",
+    "eu-0.turn.peerjs.com",
+    "stun.l.google.com",
+    "us-0.turn.peerjs.com",
     "www.googleapis.com"
    ],
    "grades": [],
@@ -124,7 +129,10 @@
    "kind": "app",
    "slug": "haiku-meeting",
    "category": "kokugo",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     3,
     4,
@@ -160,7 +168,8 @@
    "slug": "homework-barcordreader",
    "category": "gakkyu",
    "hosts": [
-    "accounts.google.com"
+    "accounts.google.com",
+    "www.googleapis.com"
    ],
    "grades": [],
    "storage": "device",
@@ -320,7 +329,7 @@
     "model": "gemini-2.5-flash（先生が設定で変えられます）",
     "where": "ふりかえりへのコメントの案（まとめて作れます）、ワークシートと評価の表の案",
     "sends": "単元名、課題の内容、児童の自己評価とふりかえりの本文",
-    "holds": "児童の氏名（仮の名前に置きかえます）、メールアドレスなどの連絡先（伏せ字にします）",
+    "holds": "児童の氏名（仮の名前に置きかえます）、メールアドレスなどの連絡先（伏せ字にします）。あだ名や呼びすては、そのまま送られることがあります",
     "shown": "先生が読んで返却したコメントと、先生が配ったワークシートが出ます"
    },
    "publishedAt": "2026-01-29",
@@ -333,7 +342,10 @@
    "kind": "app",
    "slug": "moral-note",
    "category": "tankyu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     3,
     4,
@@ -358,11 +370,7 @@
    "kind": "app",
    "slug": "music-production-studio",
    "category": "seisaku",
-   "hosts": [
-    "cdnjs.cloudflare.com",
-    "fonts.googleapis.com",
-    "fonts.gstatic.com"
-   ],
+   "hosts": [],
    "grades": [
     2,
     3,
@@ -382,8 +390,6 @@
    "category": "koumu",
    "hosts": [
     "accounts.google.com",
-    "fonts.googleapis.com",
-    "fonts.gstatic.com",
     "www.googleapis.com"
    ],
    "grades": [],
@@ -476,7 +482,10 @@
    "kind": "app",
    "slug": "online-publisher-pro",
    "category": "kokugo",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     1,
     2,
@@ -485,15 +494,15 @@
     5,
     6
    ],
-   "account": "teacher",
+   "account": "google",
    "storage": "google",
    "ai": {
     "who": "teacher",
-    "model": "gemini-2.5-flash",
+    "model": "gemini-flash-latest（Google が出している最新の Gemini Flash）",
     "where": "作品の添削（1 つずつ、またはまとめて）",
     "sends": "題名、学年・クラス、本文",
     "holds": "氏名の欄。本文の中にある名前は、そのまま送られます",
-    "shown": "AI の添削は、すぐに児童の作品に付きます。児童の画面では「先生からのコメント」と出て、AI の印は付きません"
+    "shown": "AI の案は、先生の画面にだけ出ます。先生が言葉を直して「児童に出す」を押した分だけ、児童に届きます。AI の案をもとにしたことは、児童の画面には出ません"
    },
    "publishedAt": "2026-03-07",
    "updatedAt": "2027-01-01",
@@ -505,7 +514,10 @@
    "kind": "app",
    "slug": "physicaleducation-note",
    "category": "tankyu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     3,
     4,
@@ -615,10 +627,8 @@
    "slug": "reflection-journal",
    "category": "gakkyu",
    "hosts": [
-    "accounts.google.com",
-    "generativelanguage.googleapis.com",
-    "openidconnect.googleapis.com",
-    "www.googleapis.com"
+    "googleusercontent.com",
+    "script.google.com"
    ],
    "grades": [
     3,
@@ -694,7 +704,10 @@
    "kind": "app",
    "slug": "shared-folder-sync",
    "category": "koumu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [],
    "publishedAt": "2026-02-01",
    "updatedAt": "2027-01-01",
@@ -722,7 +735,10 @@
    "kind": "app",
    "slug": "townmap-mikke",
    "category": "tankyu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     2,
     3,
