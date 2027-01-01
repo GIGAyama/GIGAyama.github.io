@@ -1,6 +1,8 @@
 /* =============================================================
-   GIGA school — アプリの紹介ページ
-   画面写真を、押したら大きく見られるようにする。
+   GIGA school — 読むためのページ（紹介・使い方マニュアル・開発記録）
+
+   1. 画面写真を、押したら大きく見られるようにする
+   2. 目次や検索から来たとき、行き先の見出しを画面の上に留める（下のほう）
 
    依存ライブラリなし。JavaScript が無効なとき、あるいは <dialog> が
    使えないときは、画像そのものが開く（ふつうのリンクのまま）。
@@ -81,4 +83,50 @@
   dialog.addEventListener('close', function () {
     img.removeAttribute('src');
   });
+})();
+
+/* =============================================================
+   2. 行き先の見出しを、画面の上に留める
+
+   画面写真は、大きさを書いていない遅延読み込みである。見出しへ跳んだあとに
+   上の写真が読み込まれると、そのぶん本文が下がって、見出しが画面の外へ流れていく。
+   2027-01-01 に測ったら、紹介とマニュアルの 46 枚すべてで、目次や検索から開いた章が
+   画面に出ていなかった（10,000px 手前で止まるページもあった）。
+
+   だから、読む人が自分で動かすまでのあいだ、写真が入るたびに見出しへ合わせ直す。
+   ============================================================= */
+(function () {
+  'use strict';
+
+  var aimed = '';   // 留めている行き先（#s-3 など）。読む人が動かしたら空にする
+
+  function hold() {
+    /* 「戻る」で前の場所へ帰った人を、引きもどさない */
+    if (!aimed || aimed !== location.hash) return;
+    var heading = document.getElementById(aimed.slice(1));
+    if (heading) heading.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }
+
+  function aim(hash) {
+    aimed = hash;
+    hold();
+  }
+
+  /* load は親へ伝わらない。document で受けるには、行きがけ（true）に聞く */
+  document.addEventListener('load', hold, true);
+
+  ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach(function (type) {
+    document.addEventListener(type, function () { aimed = ''; }, { capture: true, passive: true });
+  });
+
+  /* 同じ章をもう一度押しても hashchange は起きないので、押したことのほうを聞く。
+     ブラウザが跳び終えてから合わせる */
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href^="#"]');
+    if (link) setTimeout(aim, 0, link.hash);
+  });
+
+  /* 読み直したときと「戻る」で来たときは、ブラウザが前に読んでいた場所へ戻す */
+  var visit = performance.getEntriesByType('navigation')[0];
+  if (!visit || visit.type === 'navigate') aim(location.hash);
 })();

@@ -8,7 +8,8 @@
  *
  *   down                  true … GitHub がまるごと見えない
  *   repos[名前].files     道 → 中身。数なら、その大きさの正方形の画像
- *   repos[名前].at        最後に変わった日時
+ *   repos[名前].at        リポジトリが最後に変わった日時
+ *   repos[名前].docAt     記事とマニュアルを最後に直した日時
  *   repos[名前].busy      true … 503 を返す
  *   repos[名前].crash     この道を聞いてきた道具を、その場で落とす
  *   sites[slug]           'repo' … リポジトリまるごと配る ／ 'dist' … 画像は配らない
@@ -23,7 +24,7 @@ NET.waitMs = [0, 0];
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status });
 const noLink = () => { throw new TypeError('fetch failed', { cause: { code: 'ECONNREFUSED' } }); };
 
-function api(name, path) {
+function api(name, path, query) {
   const repo = world.repos[name];
   if (!repo) return json({ message: 'Not Found' }, 404);
   if (repo.busy) return json({}, 503);
@@ -31,7 +32,8 @@ function api(name, path) {
 
   if (!path) return json({ pushed_at: repo.at, created_at: repo.at });
   if (path === 'commits') {
-    return json([{ commit: { message: 'fix: 直した', committer: { date: repo.at } } }]);
+    const date = query.has('path') ? repo.docAt : repo.at;
+    return json([{ commit: { message: 'fix: 直した', committer: { date } } }]);
   }
   if (path.startsWith('pulls/')) return json({ additions: 10, deletions: 2, changed_files: 3 });
 
@@ -59,7 +61,7 @@ globalThis.fetch = async (input) => {
   if (url.hostname === 'api.github.com') {
     if (world.down) return noLink();
     const [, name, rest = ''] = path.match(/^\/repos\/GIGAyama\/([^/]+)\/?(.*)$/);
-    return api(name, rest);
+    return api(name, rest, url.searchParams);
   }
   const slug = url.hostname.match(/^([a-z0-9-]+)\.giga-school\.com$/)?.[1];
   if (slug) return site(slug, path.slice(1));

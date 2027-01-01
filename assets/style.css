@@ -216,6 +216,9 @@
   ::selection { background: color-mix(in srgb, var(--brand) 24%, transparent); }
 
   html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+  /* 画面写真の並ぶページでは、行き先へ一度に跳ぶ。なめらかに動くあいだに、通りすぎる
+     写真が読み込まれて本文が下がり、章のずっと手前で止まっていた（assets/article.js） */
+  html:has(.prose__zoom) { scroll-behavior: auto; }
 
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
@@ -358,9 +361,36 @@
     font-weight: 600;
   }
 
+  /* ---------- 押せる大きさ ----------
+     このサイトの決まりは 44px 四方以上（px の絶対値）。文字だけのリンクや小さなボタンは、
+     見た目と並びの詰まり方を変えずに、押せるところだけを見えない箱で広げる。
+     2027-01-01 に全部のページを測ったら、16〜42px のものが残っていた。カードの
+     「プライバシー」は 28px しかなく、少し外すと、うしろのカードごとアプリが開いた。
+     ⚠️ 上下に並ぶもの同士の間が 44px より近いところでは使わない。重なって、となりが開く */
+  @media screen {
+    /* 長いアドレスも、箱にしたまま折り返す（anywhere でないと、狭い画面で横にはみ出す） */
+    :is(.more-all, .press-fact dd, .contact__row dd, .fl th, .prose__link) > a { display: inline-block; overflow-wrap: anywhere; }
+    :is(.chip, .share__btn, .press-copy, .crumbs a, .profile-links a, .cat-app a,
+        .card__foot a, .timeline__name, .changelog__app),
+    :is(.more-all, .press-fact dd, .contact__row dd, .fl th, .prose__link) > a { position: relative; }
+    :is(.chip, .share__btn, .press-copy, .crumbs a, .profile-links a, .cat-app a,
+        .card__foot a, .timeline__name, .changelog__app)::after,
+    :is(.more-all, .press-fact dd, .contact__row dd, .fl th, .prose__link) > a::after {
+      content: "";
+      position: absolute;
+      inset: min(0px, calc(50% - 22px));
+    }
+    li.prose__link { min-block-size: 44px; }   /* 続けて並んでも、となりと重ならない */
+    /* 題のほかに押すものが無い行は、行のどこを押しても開く */
+    .article-item, .devlog-item { position: relative; }
+    :is(.article-item__title, .devlog-item__title) a::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+    }
+  }
+
   .site-nav { display: flex; align-items: center; gap: var(--s-1); }
-  /* 押せる大きさは 44px 以上（px の絶対値）。2026-11-29 に giga-measure で測ったら、
-     狭い画面で 26〜42px のものが 35 か所あった */
   .site-nav a {
     display: inline-flex;
     align-items: center;
@@ -925,9 +955,12 @@
   /* JavaScript が無い環境では、動かない操作部品を出さない */
   .no-js .article-search,
   .no-js .finder,
+  .no-js .picker--sort,
   .no-js .theme-toggle,
   .no-js .card__acts,
   .no-js .to-top { display: none; }
+  /* コピーと印刷のボタンは、.no-js の付いていないページにもある */
+  @media (scripting: none) { :root :is([data-copy], [data-print]) { display: none; } }
 
   /* ---------- カード ---------- */
   .cards {
@@ -1159,7 +1192,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-1) var(--s-4);
+    gap: 16px var(--s-4);          /* 折り返しても、上下のリンクが 44px 離れる */
     padding-block-start: var(--s-3);
     border-block-start: 1px solid var(--line);
     font-size: .8125rem;
@@ -1352,11 +1385,8 @@
     background: var(--cat, var(--brand));
   }
 
-  /* 押せる高さだけを上下に 9px ずつ広げ、同じだけ負の余白で打ち消す（行の詰まり方は変えない） */
   .timeline__name {
     display: inline-block;
-    padding-block: 9px;
-    margin-block: -9px;
     font-weight: 700;
     font-size: .9375rem;
     color: var(--ink);
@@ -1373,17 +1403,6 @@
     white-space: nowrap;
   }
 
-  /* 同じ日にまとめて手を入れたぶんは、1 行に並べる */
-  .timeline__row--group { grid-template-columns: 5.5em minmax(0, 1fr); }
-  .timeline__names { font-size: .875rem; line-height: 1.9; }
-  .timeline__names .timeline__name { font-size: inherit; font-weight: 600; }
-  .timeline__sep { color: var(--ink-3); margin-inline: 2px; }
-  .timeline__more {
-    color: var(--ink-3);
-    font-size: .8125rem;
-    margin-inline-start: 6px;
-    white-space: nowrap;
-  }
   @media (max-width: 420px) {
     .timeline__row { grid-template-columns: 5.5em minmax(0, 1fr); }
     .timeline__tag { grid-column: 2; font-size: .625rem; }
@@ -1416,8 +1435,7 @@
     padding-inline-start: var(--s-3);
     border-inline-start: 2px solid var(--line-strong);
   }
-  /* 押せる高さだけを広げ、負の余白で打ち消す（並びの詰まり方は変えない） */
-  .changelog__app { font-size: .875rem; font-weight: 600; padding-block: 9px; margin-block: -9px; }
+  .changelog__app { font-size: .875rem; font-weight: 600; }
   .changelog__what {
     font-size: .9375rem;
     line-height: 1.8;
@@ -1510,7 +1528,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--s-2);
+    gap: 20px var(--s-2);          /* 折り返しても、上下のリンクが 44px 離れる */
     font-size: .8125rem;
     color: var(--ink-3);
     margin-block: var(--s-5) var(--s-4);
@@ -1545,8 +1563,10 @@
         「明示的な格子」が 0 行になって -1 が 1 行目を指し、2 / -1 が 1 / 2 に
         化ける。柱がパンくずの高さぶんしか伸びず、少し送るだけで流れていく。
      ⚠️ 1100px から。これより狭いと、柱を出すと本文が読める幅を割る。
-        そこから下は 1 列に戻り、柱の中身は本文の前に縦に並ぶ。 */
-  @media (min-width: 1100px) {
+        そこから下は 1 列に戻り、柱の中身は本文の前に縦に並ぶ。
+     ⚠️ screen を外さない。B4 や A3 の横は 1100px を超えるので、紙でも柱になり、
+        柱の高さより先の目次が出てこない。 */
+  @media screen and (min-width: 1100px) {
     .article--read:has(> .article__rail) {
       /* 上に貼り付く見出し（67px）の下に、少しだけ空けて止める */
       --rail-top: 5.5rem;
@@ -1713,20 +1733,20 @@
     list-style: decimal;
     color: var(--ink-3);
   }
-  .toc__list > li + li { margin-block-start: var(--s-2); }
+  /* 1 行が 44px を割らないよう、行の間ではなく、押せるところの中を空ける */
   .toc__list a {
+    display: block;
+    padding-block: 10px;
     color: var(--ink-2);
     text-decoration: none;
-    border-block-end: 1px solid transparent;
   }
-  .toc__list a:hover { color: var(--link); border-block-end-color: currentColor; }
+  .toc__list a:hover { color: var(--link); text-decoration: underline; }
   .toc__sub {
-    margin: var(--s-1) 0 0;
+    margin: 0;
     padding-inline-start: 1.2em;
     list-style: disc;
-    font-size: .9375rem;
+    font-size: min(1em, .9375rem);   /* 右の柱では、章より大きくしない */
   }
-  .toc__sub li + li { margin-block-start: 2px; }
 
   @media (prefers-reduced-motion: reduce) {
     .toc__head::before { transition: none; }
@@ -2159,7 +2179,7 @@
     margin-block: var(--s-5);
     padding: var(--s-4);
     background: var(--surface-2);
-    border-radius: var(--r-2);
+    border-radius: var(--r-md);
     font-size: .9375rem;
     color: var(--ink-2);
   }
@@ -2173,7 +2193,7 @@
     display: block;
     padding: var(--s-4);
     border: 1px solid var(--line);
-    border-radius: var(--r-2);
+    border-radius: var(--r-md);
     color: var(--ink);
     text-decoration: none;
     font-size: .9375rem;
@@ -2197,7 +2217,7 @@
     overflow-x: auto;
     margin-block: var(--s-5);
     border: 1px solid var(--line);
-    border-radius: var(--r-2);
+    border-radius: var(--r-md);
   }
   .fl {
     inline-size: 100%;
@@ -2237,7 +2257,7 @@
     padding: var(--s-4);
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: var(--r-2);
+    border-radius: var(--r-md);
     overflow-x: auto;
     font-size: .875rem;
     line-height: 1.7;
@@ -2419,7 +2439,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: var(--s-2) var(--s-3);
+    gap: 18px var(--s-3);          /* 折り返しても、上下のリンクが 44px 離れる */
     padding: var(--s-3) var(--s-4);
     background: var(--surface-2);
     border: 1px solid var(--line);
@@ -2913,8 +2933,11 @@
         機能の多いアプリのマニュアルは章と節で 60 行を超えることがあり、そのまま
         積むと、読み手は本文の 1 文字目に着くまでに 60 行送ることになる。
 
-     畳んでしまうと今度は目次が使われなくなるので、開いたまま高さだけ止める。 */
-  @media (max-width: 1099.98px) {
+     畳んでしまうと今度は目次が使われなくなるので、開いたまま高さだけ止める。
+
+     ⚠️ screen を外さない。紙は送れないので、止めた高さから先が出てこない。
+        2027-01-01 まで、印刷したマニュアルの目次は 14 本とも途中で切れていた。 */
+  @media screen and (max-width: 1099.98px) {
     .manual .article__rail .toc__list {
       max-block-size: 60vh;
       overflow-y: auto;
@@ -2967,7 +2990,7 @@
     padding: var(--s-5) var(--s-5) var(--s-6);
     background: var(--surface-2);
     border: 1px solid var(--line);
-    border-radius: var(--r-3);
+    border-radius: var(--r-lg);
   }
   .manual__school h2 { font-size: 1.25rem; font-weight: 800; }
   .manual__school h3 {
@@ -2984,7 +3007,7 @@
   }
   .manual__facts > div {
     padding: var(--s-3);
-    background: var(--surface); border-radius: var(--r-2);
+    background: var(--surface); border-radius: var(--r-md);
   }
   .manual__facts dt { font-size: .75rem; color: var(--ink-3); }
   .manual__facts dd { font-weight: 700; margin-block-start: 2px; }
@@ -2993,7 +3016,7 @@
   .manual__hosts li {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--s-2) var(--s-3);
     padding: var(--s-3);
-    background: var(--surface); border-radius: var(--r-2);
+    background: var(--surface); border-radius: var(--r-md);
   }
   .manual__hosts code {
     font-size: .875rem; font-weight: 700;
@@ -3051,10 +3074,17 @@
   }
   .site-header, .finder, .to-top, .theme-toggle,
   .hero__actions, .empty-state, .strip,
-  .card__acts, .toast, .article-more, .no-print { display: none !important; }
+  .card__acts, .toast, .article-more, .article__sticky, .lightbox, .no-print { display: none !important; }
+  /* 紙には背景の色が刷られない。白い字のボタン（アプリを開く）は消え、画面を暗い配色に
+     したまま刷ると、【重要】の見出しが薄い橙色のまま残る */
+  .btn { --btn-bg: #fff; --btn-fg: #000; --btn-bd: #999; box-shadow: none; }
+  .manual .prose__h--important { --mark-ink: #8a4b00; --mark-bg: transparent; }
+  .manual .prose__h--danger { --mark-ink: #a11020; --mark-bg: transparent; }
+  .manual .manual__level { background: none; color: #000; }
   /* 許可するアドレスの一覧は、印刷して情報担当の先生に渡すためのもの。
      枠の中のスクロールは紙では意味が無いので外し、行が途中で切れないようにする */
   .fl-scroll { overflow: visible; border: 0; }
+  .prose--article pre, .fl-plain { overflow: visible; white-space: pre-wrap; overflow-wrap: anywhere; }
   .fl { font-size: 9pt; }
   .fl thead th { position: static; }
   .fl tr { break-inside: avoid; }
@@ -3063,13 +3093,14 @@
      ⚠️ 目次は消さない。紙のマニュアルにこそ要る（画面の .article__rail は
         貼り付く柱だが、紙では本文の前に置かれるだけになる） */
   .manual .manual__tools { display: none !important; }
-  .manual .article__rail { position: static; }
+  .toc__list a { padding-block: 1px; }
   .manual .manual__url {
     display: block;
     margin-block-start: var(--s-5);
     font-size: 8.5pt; color: #444;
     overflow-wrap: anywhere;
   }
+  .prose--article :is(h2, h3) { break-after: avoid; }   /* 見出しだけ、紙の下に取り残さない */
   /* 章の変わり目でページを送る。ただし 1 章目の前では送らない
      （題だけの紙が 1 枚できてしまう） */
   .manual .prose--article h2 { break-before: page; }
@@ -3113,6 +3144,7 @@
   }
   .card__media { display: none; }
   .card__body { padding: 0; }
+  .card__foot { row-gap: var(--s-1); }   /* 紙では押さないので、行の間は空けない */
   .card__foot a::after { content: " (" attr(href) ")"; font-size: 8pt; color: #555; }
   .section { padding-block: 12px; }
 }

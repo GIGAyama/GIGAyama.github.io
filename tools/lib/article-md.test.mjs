@@ -156,6 +156,17 @@ test('見出しは level と text を返す', () => {
   ]);
 });
 
+test('アドレスだけの段落・項目・写真の説明には、押せるところを広げる印が付く', () => {
+  const marks = (md) => (render(md).html.match(/class="prose__link"/g) ?? []).length;
+  assert.equal(marks('https://qalc.giga-school.com/'), 1);
+  assert.equal(marks('[カルクを **開く**](https://qalc.giga-school.com/)'), 1);
+  assert.equal(marks('- https://qalc.giga-school.com/\n- 使い方はこちら'), 1);
+  assert.equal(marks('![画面](images/01-home.png)\n\nhttps://qalc.giga-school.com/'), 1);
+  /* 文の中のリンクを広げると、上や下の行を押したときに開いてしまう */
+  assert.equal(marks('くわしくは https://qalc.giga-school.com/ へ。'), 0);
+  assert.equal(marks('[あ](https://a.example/) と [い](https://b.example/)'), 0);
+});
+
 test('最初の段落が lead になる（検索結果の説明文のもと）', () => {
   const r = render('# 題\n\n## はじめに\n\n最初の段落。\n\n次の段落。\n');
   assert.equal(r.lead, '最初の段落。');

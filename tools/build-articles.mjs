@@ -52,6 +52,7 @@
 import { access, mkdir, readFile, rm, rmdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { articlePage, headlineOf, relatedOf, sharedPictureOf, summaryOf } from './lib/article-page.mjs';
+import { cardsOf } from './lib/cards.mjs';
 import {
   endUntouched, endWithReport, gatherDocs, pickApps, readLedger,
 } from './lib/doc-pages.mjs';
@@ -77,21 +78,6 @@ const fetchArticle = (repo) => ghFindDoc(repo, 'docs/note', (name) => ARTICLE_NA
 /** 公開するには足りないところ。足りていれば空文字 */
 const lacking = (article) => (article.title && article.charCount >= 1200 ? ''
   : `記事として足りません（題:${article.title ? 'あり' : 'なし'} / ${article.charCount} 字）`);
-
-/**
- * トップページのカードから、slug ごとの「つかいかた」を読み取る。
- * @param {string} page index.html の中身
- * @returns {Map<string, string[]>}
- */
-function usesOf(page) {
-  const out = new Map();
-  for (const card of page.match(/<li class="card"[^>]*>/g) ?? []) {
-    const slug = card.match(/data-slug="([^"]+)"/)?.[1];
-    if (!slug) continue;
-    out.set(slug, (card.match(/data-use="([^"]*)"/)?.[1] ?? '').split(' ').filter(Boolean));
-  }
-  return out;
-}
 
 const main = async () => {
   const data = await readLedger('data/apps.json');
@@ -191,7 +177,7 @@ const main = async () => {
   /* 「つかいかた」はトップページのカードにしか無い（data-use）。
      data/apps.json には教科・分野しか持たせていないので、ここで読み取って渡す。
      正本を増やさないための読み取りなので、見つからなければチップを出さないだけ。 */
-  const uses = usesOf(await readFile(PAGE, 'utf8'));
+  const uses = new Map(cardsOf(await readFile(PAGE, 'utf8')).map((c) => [c.slug, c.uses]));
 
   /* 開発記録の本数。記事の末尾に「このアプリのつくり方」を出すかの判断に使う。
      ⚠️ data/devlog.json は tools/build-devlog.mjs が書く。朝の流れでは
@@ -200,6 +186,8 @@ const main = async () => {
   for (const e of (await readLedger('data/devlog.json')).items ?? []) {
     devlogCounts.set(e.slug, (devlogCounts.get(e.slug) ?? 0) + 1);
   }
+
+  const changedOn = new Map(built.map((b) => [b.slug, b.updatedAt]));
 
   for (const { app, doc: article } of docs) {
     const { related, prev, next } = relatedOf(app.slug, all);
@@ -212,6 +200,7 @@ const main = async () => {
     catch (e) { /* まだ作っていない */ }
     const html = articlePage({ app, article, related, prev, next,
       use: uses.get(app.slug) ?? [], ogCard, changelog: changelogs[app.repo] ?? '',
+      updatedAt: changedOn.get(app.slug),
       devlogCount: devlogCounts.get(app.slug) ?? 0,
       /* ⚠️ tools/build-manuals.mjs より「あと」に走らせること。先に走ると、
          マニュアルを公開した当日だけ、記事から入口が出ない

@@ -7,7 +7,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { cardsOf, countPlaces, readCount, writeCounts } from './counts.mjs';
+import { cardsOf } from './cards.mjs';
+import { countPlaces, readCount, writeCounts } from './counts.mjs';
 
 const read = (path) => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const apps = JSON.parse(read('data/apps.json')).items;

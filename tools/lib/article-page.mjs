@@ -44,7 +44,7 @@ export function summaryOf(lead, limit = 110) {
 
 export const HEADER = `  <header class="site-header">
     <div class="wrap site-header__inner">
-      <a class="brand" href="/" aria-label="GIGA school トップページ">
+      <a class="brand" href="/" aria-label="GIGA school 学校で使える Web アプリ（トップページへ）">
         <svg class="brand__mark" viewBox="0 0 32 32" aria-hidden="true" focusable="false">
           <path d="M24.66 11A10 10 0 1 0 25.9 17.39" fill="none" stroke="var(--brand)"
                 stroke-width="3.8" stroke-linecap="round"/>
@@ -174,9 +174,11 @@ export function sharedPictureOf(article) {
  * @param {string[]} [o.use] つかいかたの id。index.html のカードの data-use と同じ
  * @param {string} [o.ogCard] assets/og/<slug>.jpg の URL。無ければ空文字
  * @param {string} [o.changelog] アプリのリポジトリの docs/CHANGELOG.md。無ければ空文字
+ * @param {string} [o.updatedAt] 記事が最後に変わった日
  * @returns {string} ページ 1 枚ぶんの HTML
  */
-export function articlePage({ app, article, related = [], prev = null, next = null, use = [], ogCard = '', changelog = '', devlogCount = 0, hasManual = false }) {
+export function articlePage({ app, article, related = [], prev = null, next = null, use = [], ogCard = '',
+                              changelog = '', devlogCount = 0, hasManual = false, updatedAt = '' }) {
   const url = `${SITE}/apps/${app.slug}/`;
   const appUrl = `https://${app.slug}.giga-school.com/`;
   const headline = headlineOf(article.title);
@@ -185,6 +187,10 @@ export function articlePage({ app, article, related = [], prev = null, next = nu
      （tools/build-og.py）。それも無ければ、サイト共通の絵に落とす。
      ここでファイルの有無は見ない。組み立ては呼ぶ側から渡された事実だけで決める */
   const ogImage = sharedPictureOf(article) || ogCard || OG_FALLBACK;
+  /* ⚠️ 「◯月◯日 現在」は、この記事が最後に変わった日。アプリの push 日（app.updatedAt）を
+        出さない。正本配布が全部のアプリへ同じ日に push するので、8 月に書いたままの
+        記事まで、32 本中 30 本が「2027/01/01 現在」になっていた（2027-01-01）。 */
+  const day = updatedAt || app.updatedAt;
 
   const ld = {
     '@context': 'https://schema.org',
@@ -197,7 +203,7 @@ export function articlePage({ app, article, related = [], prev = null, next = nu
         image: ogImage,
         inLanguage: 'ja',
         datePublished: app.publishedAt,
-        dateModified: app.updatedAt,
+        dateModified: day,
         author: { '@id': `${SITE}/#person` },
         publisher: { '@id': `${SITE}/#person` },
         mainEntityOfPage: url,
@@ -303,7 +309,7 @@ ${toc}${shareOf({ url, title: headline })}    </aside>
   <meta property="og:url" content="${url}">
   <meta property="og:image" content="${esc(ogImage)}">
   <meta property="article:published_time" content="${app.publishedAt}">
-  <meta property="article:modified_time" content="${app.updatedAt}">
+  <meta property="article:modified_time" content="${day}">
   <meta name="twitter:card" content="summary_large_image">
 
   <link rel="stylesheet" href="/assets/style.css">
@@ -332,7 +338,7 @@ ${HEADER}
       <p class="article__series">教室で使えるかもしれないもの作り</p>
       <h1 class="article__title">${esc(headline)}</h1>
       <p class="article__meta">
-        <time datetime="${app.updatedAt}">${app.updatedAt.replace(/-/g, '/')}</time> 現在
+        <time datetime="${day}">${day.replace(/-/g, '/')}</time> 現在
         <span class="article__len">読むのに約 ${reading.minutes} 分</span>
       </p>
 ${tags.length ? `      <p class="article__tags">${tags.join('')}</p>\n` : ''}      <p class="article__actions">
@@ -472,7 +478,7 @@ export function articleIndexPage({ articles, apps, lastmod }) {
               <span class="tag">${esc(CATEGORY_LABEL[cat] || CATEGORY_LABEL.other)}</span>
               <span class="article-item__app">${esc(a.name)}</span>
             </p>
-            <h2 class="article-item__title"><a href="/apps/${a.slug}/">${esc(headlineOf(a.title))}</a></h2>
+            <h3 class="article-item__title"><a href="/apps/${a.slug}/">${esc(headlineOf(a.title))}</a></h3>
             <p class="article-item__lead">${esc(a.summary)}</p>
             <p class="article-item__meta">
               <time datetime="${a.app.publishedAt}">${a.app.publishedAt.replace(/-/g, '/')}</time>
@@ -538,7 +544,7 @@ ${HEADER}
       </p>
     </header>
 
-    <!-- 記事の中を探す。索引（663KB）は、この欄に触れるまで読み込まない。
+    <!-- 記事の中を探す。索引は大きいので、この欄に触れるまで読み込まない。
          JavaScript が無いときは .no-js が付いたままなので、CSS が隠す -->
     <div class="article-search" data-article-search>
       <div class="search">

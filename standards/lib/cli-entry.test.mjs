@@ -19,11 +19,20 @@
  * 正しい形:
  *   import { pathToFileURL } from 'node:url';
  *   if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();
+ *
+ * ⚠️ スキルの道具（standards/skills/）は、これでも足りない。ポータルの .claude/skills/ は
+ *    正本へのシンボリックリンクで、import.meta.url はリンクの先（実体）を指すのに、
+ *    argv[1] は打ったとおりの道のままだからである。realpathSync(process.argv[1]) を通す。
+ *    2026-08-31 に 3 本を直したが、あとから作った measure-ui.mjs が同じ穴に落ちていた
+ *    （2027-01-01。リンク越しに呼ぶと、何も測らずに合格で終わっていた）。
+ *    こちらは字面ではなく、リンク越しに本当に呼んで、黙って終わらないことを見る。
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { stripComments } from './giga-v5-checks.mjs';
 
@@ -79,4 +88,22 @@ test('検査そのものが壊れていない（わざと書いたら拾う）',
   assert.ok(!BAD_PATTERNS.some(({ re }) => re.test(stripComments(commented))));
   const good = "if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) main();";
   assert.ok(!BAD_PATTERNS.some(({ re }) => re.test(stripComments(good))));
+});
+
+test('スキルの道具は、リンク越しに呼んでも黙って終わらない', () => {
+  const skills = path.join(REPO_ROOT, 'standards', 'skills');
+  const tools = walk(skills).filter((abs) => !/\.(test|browser-check)\.mjs$/.test(abs)
+    && /process\.argv\[1\]/.test(stripComments(fs.readFileSync(abs, 'utf8'))));
+  assert.ok(tools.length >= 4, `入口判定のある道具が ${tools.length} 本しかありません（走査の場所が違う）`);
+
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'cli-entry-'));
+  try {
+    fs.symlinkSync(skills, path.join(dir, 'skills'), 'dir');
+    /* 何をするかは見ない。main() まで届けば、使いかたか間違いを必ず何か言う */
+    const silent = tools.map((abs) => path.relative(skills, abs)).filter((rel) => {
+      const run = spawnSync(process.execPath, [path.join(dir, 'skills', rel), '--help'], { cwd: dir, encoding: 'utf8' });
+      return `${run.stdout}${run.stderr}`.trim() === '';
+    });
+    assert.deepEqual(silent, [], 'pathToFileURL(fs.realpathSync(process.argv[1])) で比べてください');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
