@@ -33,7 +33,7 @@
    "slug": "digitalcloset",
    "category": "other",
    "hosts": [
-    "generativelanguage.googleapis.com"
+    "api.open-meteo.com"
    ],
    "grades": [],
    "account": "none",
@@ -51,6 +51,9 @@
    "hosts": [
     "0.peerjs.com",
     "accounts.google.com",
+    "eu-0.turn.peerjs.com",
+    "stun.l.google.com",
+    "us-0.turn.peerjs.com",
     "www.googleapis.com"
    ],
    "grades": [],
@@ -109,7 +112,10 @@
    "kind": "app",
    "slug": "haiku-meeting",
    "category": "kokugo",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     3,
     4,
@@ -145,7 +151,8 @@
    "slug": "homework-barcordreader",
    "category": "gakkyu",
    "hosts": [
-    "accounts.google.com"
+    "accounts.google.com",
+    "www.googleapis.com"
    ],
    "grades": [],
    "storage": "device",
@@ -302,7 +309,10 @@
    "kind": "app",
    "slug": "moral-note",
    "category": "tankyu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     3,
     4,
@@ -319,11 +329,7 @@
    "kind": "app",
    "slug": "music-production-studio",
    "category": "seisaku",
-   "hosts": [
-    "cdnjs.cloudflare.com",
-    "fonts.googleapis.com",
-    "fonts.gstatic.com"
-   ],
+   "hosts": [],
    "grades": [
     2,
     3,
@@ -343,8 +349,6 @@
    "category": "koumu",
    "hosts": [
     "accounts.google.com",
-    "fonts.googleapis.com",
-    "fonts.gstatic.com",
     "www.googleapis.com"
    ],
    "grades": [],
@@ -428,7 +432,10 @@
    "kind": "app",
    "slug": "online-publisher-pro",
    "category": "kokugo",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     1,
     2,
@@ -437,7 +444,7 @@
     5,
     6
    ],
-   "account": "teacher",
+   "account": "google",
    "storage": "google",
    "publishedAt": "2026-03-07",
    "updatedAt": "2027-01-01",
@@ -449,7 +456,10 @@
    "kind": "app",
    "slug": "physicaleducation-note",
    "category": "tankyu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     3,
     4,
@@ -559,10 +569,8 @@
    "slug": "reflection-journal",
    "category": "gakkyu",
    "hosts": [
-    "accounts.google.com",
-    "generativelanguage.googleapis.com",
-    "openidconnect.googleapis.com",
-    "www.googleapis.com"
+    "googleusercontent.com",
+    "script.google.com"
    ],
    "grades": [
     3,
@@ -622,7 +630,10 @@
    "kind": "app",
    "slug": "shared-folder-sync",
    "category": "koumu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [],
    "publishedAt": "2026-02-01",
    "updatedAt": "2027-01-01",
@@ -650,7 +661,10 @@
    "kind": "app",
    "slug": "townmap-mikke",
    "category": "tankyu",
-   "hosts": [],
+   "hosts": [
+    "googleusercontent.com",
+    "script.google.com"
+   ],
    "grades": [
     2,
     3,

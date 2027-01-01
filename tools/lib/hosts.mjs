@@ -22,6 +22,9 @@
  *
  * 2 つ見るのは、片方では足りないため。GAS のアプリは iframe の行き先を
  * 実行時に決めるので、配られるファイルに script.google.com という文字列が出ない。
+ * ⚠️ **先生が自分の Google アカウントで置くアプリ（こころスコープ・体育ノートなど）も同じ。**
+ *    サブドメインにあるのは案内のページだけで、アプリ本体は script.google.com で動く。
+ *    2027-01 に数えたら 7 本で抜けていた。そのまま申請すると、許可されてもアプリが開かない。
  * 逆に「どくしょちょきんばこ」は本の情報を実行時に取りに行くので、
  * CSP を見ないと api.openbd.jp が落ちる。
  *
@@ -43,6 +46,20 @@ export const LEVEL_LABEL = {
   partial: '塞ぐと一部が使えません',
   look: '塞いでも使えます',
 };
+
+/**
+ * いっしょに要るアドレスの組。片方だけを通しても、アプリは開かない・つながらない。
+ *
+ * 2027-01 に全部のアプリのコードと突き合わせたら、片方だけが書かれていたもの、
+ * どちらも書かれていなかったものが 8 本あった。一覧のとおりに申請した学校では、
+ * 許可が下りてもアプリが動かない。tools/check-cards.mjs が、組で在ることを見る。
+ */
+export const HOST_SETS = [
+  // Google Apps Script：本体を配る所と、中身を表示する所が別
+  ['script.google.com', 'googleusercontent.com'],
+  // PeerJS：番号のやりとりと、端末どうしをつなぐときの手助け（部品のはじめの設定に入っている 3 つ）
+  ['0.peerjs.com', 'stun.l.google.com', 'eu-0.turn.peerjs.com', 'us-0.turn.peerjs.com'],
+];
 
 /** 何のためのアドレスか。先生がそのまま情報担当に説明できる言い方にする */
 export const HOST_INFO = {
@@ -70,6 +87,7 @@ export const HOST_INFO = {
   'stun.l.google.com':      { level: 'partial', why: 'みんなでやるとき、端末どうしをつなぐ' },
   'eu-0.turn.peerjs.com':   { level: 'partial', why: 'みんなでやるとき、端末どうしをつなぐ' },
   'us-0.turn.peerjs.com':   { level: 'partial', why: 'みんなでやるとき、端末どうしをつなぐ' },
+  'api.open-meteo.com':     { level: 'partial', why: '天気予報を見るときだけ（選んだ町の位置を送る）' },
   'api.openbd.jp':          { level: 'partial', why: '本の情報を引くときだけ' },
   'ndlsearch.ndl.go.jp':    { level: 'partial', why: '本の情報を引くときだけ（国立国会図書館）' },
 };
