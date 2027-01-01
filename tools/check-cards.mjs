@@ -18,8 +18,8 @@
  * ===================================================================== */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { ACCOUNT_LABEL, CATEGORY_LABEL, STORAGE_LABEL, USE_LABEL } from './lib/categories.mjs';
-import { cardsOf, countPlaces, readCount } from './lib/counts.mjs';
 import { HOST_INFO } from './lib/hosts.mjs';
+import { cardsOf, countPlaces, readCount } from './lib/counts.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 /* 学年の検査（下のほう）より先に要るので、ここで読む */
