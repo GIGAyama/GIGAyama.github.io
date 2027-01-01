@@ -21,11 +21,12 @@ import { sitemap } from './lib/sitemap.mjs';
 import { feed } from './lib/feed.mjs';
 import { todayJst, jstDate } from './lib/dates.mjs';
 import {
-  normalizeLedger, serializeLedger, siteLastmod, stamp, stampStatic,
+  normalizeLedger, SENTINEL, serializeLedger, siteLastmod, stamp, stampStatic,
 } from './lib/lastmod.mjs';
 import { ghApi, ghContentChangedAt, ghDoc, OWNER } from './lib/gh.mjs';
 import { changesFeed, latestChanges } from './lib/changelog.mjs';
-import { cardsOf, countPlaces, writeCounts } from './lib/counts.mjs';
+import { cardsOf, sortCards, writeAppList, writeCardDates } from './lib/cards.mjs';
+import { countPlaces, writeCounts } from './lib/counts.mjs';
 import { HELD_EXIT, heldList } from './lib/held.mjs';
 
 const AGENT = 'giga-school-sync-updates';
@@ -297,6 +298,12 @@ function applyIndexEdits(raw, { data, articles, manuals, changelogs = {} }, last
 
   html = html.replace(/(最終更新：<time datetime=")[\d-]+(">)[^<]+/,
     `$1${lastmod}$2${jpDate(lastmod)}`);
+
+  /* カードの日付と並び順と、検索エンジンに渡す一覧（lib/cards.mjs）。
+     ⚠️ 手を入れた日も「日付の場所」なので、ハッシュを測る 1 回目は SENTINEL を入れる。
+        画面に出ない日付が動いただけで、トップページの lastmod を今日にしないため。 */
+  html = writeCardDates(html, data.items, lastmod === SENTINEL ? SENTINEL : undefined);
+  html = writeAppList(sortCards(html));
 
   /* 本数の数字も、数え直した値に合わせる。どこに何の数があるかは lib/counts.mjs が持つ */
   html = writeCounts('index.html', html,

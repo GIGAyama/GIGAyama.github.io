@@ -30,8 +30,8 @@
  * ふりがなは残したい、という一箇所のための関数である。
  *
  * どちらも入力は「組み上がった HTML」を想定している。実体参照
- * （`&amp;` など）は戻さない。目次はそのまま HTML に置くので戻すと壊れ、
- * 検索の索引は索引の側に戻す処理がある。
+ * （`&amp;` など）は戻さない。目次はそのまま HTML に置くので、戻すと壊れる。
+ * HTML ではないところ（検索の索引・JSON-LD）へ渡すときは `visibleText()` を使う。
  */
 
 /**
@@ -72,6 +72,19 @@ export const stripRuby = (html) =>
  * @returns {string}
  */
 export const plainText = (html) => stripRuby(html).replace(ANY_TAG_RE, '');
+
+/**
+ * 画面に見えるとおりの文字にする。実体参照を戻し、続いた空白は 1 つにまとめる。
+ *
+ * ⚠️ 空白は「落とす」のではなく「1 つにまとめる」。検索の結果は、この文字列から
+ *    前後を抜き出して見せる。落とすと「GoogleAppsScript」のように詰まって出る。
+ * ⚠️ `&amp;` は最後に戻す。先に戻すと `&amp;lt;` が `<` まで戻ってしまう。
+ *
+ * @param {string} html
+ * @returns {string}
+ */
+export const visibleText = (html) => plainText(html).replace(/\s+/g, ' ').trim()
+  .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
 
 /**
  * ふりがなだけ残して、ほかのタグを外す。目次のリンクの中身に使う。

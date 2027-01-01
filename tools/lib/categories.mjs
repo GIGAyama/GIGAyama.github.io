@@ -20,6 +20,17 @@ export const CATEGORY_COLOR = {
   koumu: '#5b7f9e', seisaku: '#cd5a86', game: '#4a9e5c', other: '#8b93a1',
 };
 
+/**
+ * 検索エンジンに伝える種類（schema.org の applicationCategory）。
+ * Google が受けとる名前は決まっているので、いちばん近いものを選ぶ。
+ */
+export const CATEGORY_SCHEMA = {
+  kokugo: 'EducationalApplication', sansu: 'EducationalApplication',
+  tankyu: 'EducationalApplication', gakkyu: 'EducationalApplication',
+  koumu: 'BusinessApplication', seisaku: 'MultimediaApplication',
+  game: 'GameApplication', other: 'UtilitiesApplication',
+};
+
 export const USE_LABEL = {
   susumu: '自分で進める', renshu: '練習する', shiraberu: '調べる', tsukuru: 'つくる',
   furikaeru: 'ふりかえる', minna: 'みんなでやる', sensei: '先生の仕事', hoka: 'そのほか',

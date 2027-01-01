@@ -18,25 +18,6 @@
  */
 import { CATEGORY_LABEL, USE_LABEL } from './categories.mjs';
 
-const attr = (attrs, name) => attrs.match(new RegExp(`${name}="([^"]*)"`))?.[1] ?? '';
-const words = (text) => text.split(' ').filter(Boolean);
-
-/**
- * トップページのカードを読む。教科・つかいかた・学年の数は、ここから数える。
- *
- * @param {string} html index.html の中身
- * @returns {{slug: string, attrs: string, body: string, cat: string, uses: string[], grades: number[]}[]}
- */
-export function cardsOf(html) {
-  return [...html.matchAll(/<li class="card" ([^>]*data-slug="([a-z0-9-]+)"[^>]*)>([\s\S]*?)<\/li>/g)]
-    .map(([, attrs, slug, body]) => ({
-      slug, attrs, body,
-      cat: attr(attrs, 'data-cat'),
-      uses: words(attr(attrs, 'data-use')),
-      grades: words(attr(attrs, 'data-grades')).map(Number),
-    }));
-}
-
 /**
  * 本数が書いてある場所の、ぜんぶ。
  *
@@ -46,7 +27,7 @@ export function cardsOf(html) {
  * @param {object} o
  * @param {object[]} o.apps     data/apps.json の items
  * @param {object[]} o.articles data/articles.json の items
- * @param {ReturnType<typeof cardsOf>} o.cards
+ * @param {{cat: string, uses: string[], grades: number[]}[]} o.cards index.html のカード（cards.mjs の cardsOf）
  * @returns {{group: string, page: string, where: string, want: number, re: RegExp}[]}
  */
 export function countPlaces({ apps, articles, cards }) {
@@ -92,6 +73,9 @@ export function countPlaces({ apps, articles, cards }) {
   top('ヒーローの「公開中のアプリ」', app, /(<dt>公開中のアプリ<\/dt><dd>)(\d+)/);
   top('ヒーローの「拡張機能・ツール」', tool, /(<dt>拡張機能・ツール<\/dt><dd>)(\d+)/);
   top('見出し「公開中のアプリ（◯ 本）」', app, /(公開中のアプリ（)(\d+)(?= 本）)/);
+  top('見出し「Chrome 拡張機能・そのほかのツール（◯ 本）」', tool, /(そのほかのツール（)(\d+)(?= 本）)/);
+  top('一覧の説明「先生だけが使う道具」', cards.filter((c) => !c.grades.length).length, /(先生だけが使う道具（[^）]*など )(\d+)(?= 本）)/);
+  top('絞り込みの知らせ「◯ 件すべてを表示しています」', cards.length, /(<p class="finder__status"[^>]*>)(\d+)(?= 件すべて)/);
   top('更新情報のはじめの一文（アプリ）', app, /(いま公開しているのは Web アプリ )(\d+)(?= 本)/);
   top('更新情報のはじめの一文（ツール）', tool, /(いま公開しているのは Web アプリ \d+ 本と、拡張機能・ツール )(\d+)(?= 本)/);
   top('簡易版の自己紹介「いまは ◯ 本」', app + tool, /(2025 年 10 月にはじめて、いまは )(\d+)(?= 本)/);

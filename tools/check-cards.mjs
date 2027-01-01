@@ -9,17 +9,21 @@
  * 行き先と食い違うと、押したのとは別のアプリを開いたことになる。
  * 記録は端末の中に残り続けるので、気づきにくい壊れ方になる。
  *
- * 絞り込みの件数や「◯ 本」の数字も見る。「8 本」と書いてあるのに 7 本しか
- * 出ない、という壊れ方は、画面を見ても気づけない。数え直して書くのは
- * tools/sync-updates.mjs で、どこに何の数があるかの表は tools/lib/counts.mjs が持つ。
- * ここは、書きかたが変わって数え直しが届かなくなった場所を見つける役目。
+ * カードから決まるもの（日付・並び順・検索エンジンに渡す一覧）と、絞り込みの件数や
+ * 「◯ 本」の数字も見る。「8 本」と書いてあるのに 7 本しか出ない、という壊れ方は、
+ * 画面を見ても気づけない。書き直すのは tools/sync-updates.mjs で、決まりは
+ * tools/lib/cards.mjs と tools/lib/counts.mjs が持つ。
+ * ここは、書きかたが変わって書き直しが届かなくなった場所を見つける役目。
  *
  * 組み立てずみのページを読んで確かめる。ブラウザは要らない。
  * ===================================================================== */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { ACCOUNT_LABEL, CATEGORY_LABEL, STORAGE_LABEL, USE_LABEL } from './lib/categories.mjs';
+import {
+  ACCOUNT_LABEL, CATEGORY_COLOR, CATEGORY_LABEL, STORAGE_LABEL, USE_LABEL,
+} from './lib/categories.mjs';
 import { HOST_INFO } from './lib/hosts.mjs';
-import { cardsOf, countPlaces, readCount } from './lib/counts.mjs';
+import { countPlaces, readCount } from './lib/counts.mjs';
+import { cardsOf, sortCards, writeAppList, writeCardDates } from './lib/cards.mjs';
 
 const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
 /* 学年の検査（下のほう）より先に要るので、ここで読む */
@@ -75,6 +79,34 @@ ok(drift.length === 0, `${cards.length} 枚すべてで data-grades が apps.jso
 const teacherOnly = [...cardGrades].filter(([, g]) => g.length === 0).map(([slug]) => slug);
 ok(teacherOnly.every((slug) => (bySlug.get(slug)?.grades ?? []).length === 0),
    `data-grades の無いカード ${teacherOnly.length} 枚は、apps.json でも学年なし`);
+
+/* -----------------------------------------------------------------
+ * カードと data/apps.json で、同じことを 2 か所に書いているもの
+ * -----------------------------------------------------------------
+ * 紹介ページ・分野のページ・更新情報は apps.json から、トップのカードと絞り込みは
+ * カードから出る。片方だけ直すと、同じアプリがページごとに別の名前・別の分野になる。
+ * --------------------------------------------------------------- */
+console.log('\n■ カードと data/apps.json が食い違っていない');
+const listed = apps.filter((a) => a.kind === 'app' && a.hidden !== true);
+const onlyOne = [...listed.filter((a) => !cardGrades.has(a.slug)).map((a) => `${a.slug}（カードが無い）`),
+  ...cards.filter((c) => !listed.some((a) => a.slug === c.slug)).map((c) => `${c.slug}（apps.json に無い）`)];
+ok(onlyOne.length === 0, 'どちらか片方にしか無いアプリが無い', onlyOne.join(', '));
+
+for (const [label, wrong] of [
+  ['名前（data-name と題）', (c, a) => c.name !== a.name || c.title !== a.name],
+  ['教科・分野（data-cat）', (c, a) => c.cat !== a.category],
+  ['教科・分野の表示と色', (c) => c.tag !== CATEGORY_LABEL[c.cat] || c.color !== CATEGORY_COLOR[c.cat]],
+]) {
+  const off = cards.filter((c) => bySlug.has(c.slug) && wrong(c, bySlug.get(c.slug))).map((c) => c.slug);
+  ok(off.length === 0, `${label}が同じ`, off.join(', '));
+}
+
+console.log('\n■ カードから決まるものが、いまのカードと合っている');
+for (const [label, rewrite] of [
+  ['並び替えに使う日付が、data/apps.json と同じ', (page) => writeCardDates(page, apps)],
+  ['名前の順に並んでいる', sortCards],
+  ['検索エンジンに渡す一覧（JSON-LD）が、カードと同じ', writeAppList],
+]) ok(rewrite(html) === html, label, 'node tools/sync-updates.mjs で書き直せる');
 
 /* -----------------------------------------------------------------
  * 「◯ 本」の数字

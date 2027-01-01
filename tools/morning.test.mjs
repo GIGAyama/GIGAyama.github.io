@@ -69,7 +69,7 @@ const record = (app, title) =>
 
 const world = {
   repos: Object.fromEntries([...shown, { repo: 'GIGAyama.github.io' }]
-    .map((a) => [a.repo, { slug: a.slug, at: '2027-01-01T03:00:00Z', files: {} }])),
+    .map((a) => [a.repo, { slug: a.slug, at: '2027-01-01T03:00:00Z', docAt: '2026-12-05T03:00:00Z', files: {} }])),
   sites: { [copied.slug]: 'dist', [absent.slug]: 'dist' },
 };
 const repo = (app) => world.repos[app.repo];
@@ -115,6 +115,8 @@ test('ふつうの朝: 控えの要る写真も、その回のうちに作って
   assert.ok(published(`assets/manual/${copied.slug}/p1.webp`), '控えがコミットに入っていない');
   assert.ok(published(`assets/og/${copied.slug}.jpg`), '共有の絵がコミットに入っていない');
   assert.ok(published(`devlog/${gone.slug}/owari/index.html`));
+  /* アプリは 1 月 1 日にも変わっている。紹介とマニュアルに出すのは、その文章を直した日 */
+  for (const page of [introOf(plain), manualOf(plain)]) assert.match(page, /<time datetime="2026-12-05">/);
 });
 
 test('何も変わらない朝は、コミットしない', () => {
@@ -258,5 +260,6 @@ test('一覧から外したアプリは、次の朝に、ページも本数も�
   assert.equal(day.red, '', day.log);
   assert.equal(introOf(plain) + manualOf(plain), '', 'どこからも辿れないページが、公開されたまま残っている');
   assert.ok(!published('sitemap.xml').includes(`/apps/${plain.slug}/`));
+  assert.ok(!published('index.html').includes(`https://${plain.slug}.giga-school.com/`), '検索エンジン向けの一覧に残っている');
   assert.equal(countOf('profile/index.html', '<dt>公開中のアプリ</dt><dd>'), apps - 1);
 });
