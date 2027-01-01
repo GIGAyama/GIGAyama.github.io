@@ -208,9 +208,28 @@ test('parseJsonText は配列も読める', () => {
   assert.deepEqual(plain(G.parseJsonText('```\n[1,2]\n```')), [1, 2]);
 });
 
+test('parseJsonText は「オブジェクトの並び」も、そのままの形で読む', () => {
+  // { から } までを切りだすと「{…},{…}」になり、正しい答えなのに読めない。
+  // 1 つだけのときは、並びではなく中身が返って、呼んだ側の数えかたが変わる。
+  const { G } = load([]);
+  const two = [{ quote: 'きのう', comment: 'いいですね' }, { quote: 'いた', comment: '「いった」' }];
+  assert.deepEqual(plain(G.parseJsonText(JSON.stringify(two))), two);
+  assert.deepEqual(plain(G.parseJsonText('```json\n' + JSON.stringify(two) + '\n```')), two);
+  assert.deepEqual(plain(G.parseJsonText('はい、こちらです。' + JSON.stringify(two) + 'どうぞ。')), two);
+  assert.deepEqual(plain(G.parseJsonText('[{"a":1}]')), [{ a: 1 }]);
+  assert.deepEqual(plain(G.parseJsonText('[]')), []);
+  // オブジェクトの中に並びがあるときは、外側のオブジェクト
+  assert.deepEqual(plain(G.parseJsonText('{"units":[{"a":1},{"a":2}]}')), { units: [{ a: 1 }, { a: 2 }] });
+  // 説明文の中の括弧に引っかからない
+  assert.deepEqual(plain(G.parseJsonText('[1] のとおり答えます。{"b":2}')), { b: 2 });
+});
+
 test('parseJsonText は JSON でなければ日本語で断る', () => {
   const { G } = load([]);
   assert.throws(() => G.parseJsonText('ごめんなさい、わかりません'), /JSONとして読めません/);
+  // 途中で切れた答えも、英語の "Unexpected token" のまま先生に見せない
+  assert.throws(() => G.parseJsonText('{"a":1, "b":'), /JSONとして読めません/);
+  assert.throws(() => G.parseJsonText('[{"a":1},{"a":'), /JSONとして読めません/);
 });
 
 test('callAll は件数と順序を保ち、例外を投げない', () => {

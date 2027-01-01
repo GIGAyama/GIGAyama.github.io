@@ -214,16 +214,19 @@ var GigaGemini = (function () {
   function parseJsonText(text) {
     var cleaned = String(text == null ? '' : text).replace(/```json|```/g, '').trim();
     var start = cleaned.indexOf('{');
-    var end = cleaned.lastIndexOf('}');
-    if (start === -1 || end === -1 || end < start) {
-      var s2 = cleaned.indexOf('[');
-      var e2 = cleaned.lastIndexOf(']');
-      if (s2 === -1 || e2 === -1 || e2 < s2) {
-        throw new Error('AI_ERROR: AIの答えをJSONとして読めませんでした');
-      }
-      return JSON.parse(cleaned.slice(s2, e2 + 1));
+    var close = '}';
+    // ⚠️ いつも { から切りださないこと。答えが [{…},{…}] だと、並びの中ほどだけになって、
+    //    正しい答えなのに読めない。[ のすぐ次が { なら、外側は並びのほう。
+    var list = start === -1 ? cleaned.indexOf('[') : cleaned.search(/\[\s*\{/);
+    if (list !== -1 && (start === -1 || list < start)) {
+      start = list;
+      close = ']';
     }
-    return JSON.parse(cleaned.slice(start, end + 1));
+    var end = cleaned.lastIndexOf(close);
+    if (start !== -1 && end > start) {
+      try { return JSON.parse(cleaned.slice(start, end + 1)); } catch (e) { /* 途中で切れた答えなど。下で断る */ }
+    }
+    throw new Error('AI_ERROR: AIの答えをJSONとして読めませんでした');
   }
 
   /**
