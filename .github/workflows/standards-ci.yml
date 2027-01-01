@@ -194,6 +194,9 @@ jobs:
       # ここが崩れると両方に一斉に出る
       - name: 使い方マニュアルのページのテスト
         run: node --test tools/lib/manual-page.test.mjs
+      # AI の使いかた。欠けたまま出すと、学校が誤った前提で導入を決めることになる
+      - name: AI の使いかたの節のテスト
+        run: node --test tools/lib/ai-use.test.mjs
       # GitHub の取り口。記事・開発記録・マニュアルの 3 つが同じ道を通るので、
       # 壊れると 3 つ同時に、しかも「置いていないアプリ」と区別のつかない形で落ちる
       - name: GitHub の取り口のテスト

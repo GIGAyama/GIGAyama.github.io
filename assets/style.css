@@ -3011,6 +3011,8 @@
   }
   .manual__facts dt { font-size: .75rem; color: var(--ink-3); }
   .manual__facts dd { font-weight: 700; margin-block-start: 2px; }
+  /* AI の節は 1 つずつが文になる。全部を太字にすると、どこも目立たない */
+  .ai-use .manual__facts dd { font-weight: 500; }
 
   .manual__hosts { list-style: none; display: grid; gap: var(--s-2); }
   .manual__hosts li {
@@ -3119,6 +3121,8 @@
         150mm にすると真ん中の 1 枚が 62mm 幅になり、字が読める側に戻る。 */
   .manual .prose__fig img { max-block-size: 150mm; max-inline-size: 100%; inline-size: auto; }
   .manual .manual__school { break-before: page; border: 1px solid #999; }
+  /* 「AI の使いかた」は「学校で使うときは」のすぐ下に続ける。紙を 1 枚増やさない */
+  .manual .manual__school.ai-use { break-before: auto; }
   .manual .manual__hosts li, .manual .manual__facts > div { break-inside: avoid; }
   /* 紙ではリンクを押せないので、行き先を字で出す。
      ただし本文の中だけ。枠の中まで出すと読みにくくなる */
