@@ -1,5 +1,5 @@
 {
- "_comment": "tools/build-articles.mjs が書き出す。手で書き足さない。 サブドメインから画像が読めない記事と、その元の URL。",
+ "_comment": "tools/build-articles.mjs が書き出す。手で書き足さない。 サブドメインから画像が読めない紹介記事と、その元の URL。",
  "generatedAt": "2027-01-01",
  "apps": {
   "digital-textbook": {
