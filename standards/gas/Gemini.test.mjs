@@ -41,7 +41,7 @@ function load(responses) {
         };
       },
       fetchAll(requests) {
-        calls.push({ batch: requests.length });
+        calls.push({ batch: requests.length, requests });
         return requests.map(() => {
           const r = queue.shift();
           if (!r) throw new Error('テストの応答が足りません');
@@ -118,6 +118,66 @@ test('400 は再試行しない（何度投げても同じ）', () => {
 test('403 はキーの問題だと分かる文言で伝える', () => {
   const { G } = load([{ code: 403, body: errBody('API key not valid') }]);
   assert.throws(() => G.call(REQ), /APIキー/);
+});
+
+test('404 は待っても直らないと分かる文言で、すぐに伝える', () => {
+  const { G, calls } = load([{ code: 404, body: errBody('models/gemini-2.0-flash is not found') }]);
+  assert.throws(() => G.call(REQ), (e) => {
+    assert.match(e.message, /モデルが見つかりません/);
+    // まなびクエストが「別のモデルで呼び直すか」を決めるのに見ている
+    assert.match(e.message, /HTTP 404/);
+    assert.doesNotMatch(e.message, /しばらくしてから/);
+    return true;
+  });
+  assert.equal(calls.length, 1, '無駄な再試行をしている');
+});
+
+test('モデルを渡さないときは、終わらない別名で呼ぶ', () => {
+  // gemini-2.0-flash のような「版」を既定にすると、その版が終わった日に、
+  // モデル名を渡していないアプリの AI が、だまって止まる（2026-06-01 に実際に起きた）。
+  const { G, calls } = load([{ code: 200, body: okBody('a') }]);
+  G.call(REQ);
+  assert.match(calls[0].url, /\/models\/gemini-flash-latest:generateContent$/);
+  assert.match(G.DEFAULTS.model, /-latest$/, '既定のモデルが、特定の版になっている');
+});
+
+test('temperature・topP・topK は送らない（これから出る版では HTTP 400 になる）', () => {
+  const cfg = { temperature: 0.1, topP: 0.9, topK: 40, maxOutputTokens: 4096, responseMimeType: 'application/json' };
+  const { G, calls } = load([
+    { code: 200, body: okBody('a') },
+    { code: 200, body: okBody('b') },
+    { code: 200, body: okBody('c') },
+  ]);
+  const sent = (i) => JSON.parse((calls[i].options || calls[i].requests[0]).payload).generationConfig;
+  const want = { maxOutputTokens: 4096, responseMimeType: 'application/json' };
+  G.call({ ...REQ, generationConfig: cfg });
+  assert.deepEqual(sent(0), want);
+  // 組み立て済みの payload を渡す呼び方（週案エディタ）でも同じ
+  G.callRaw({ apiKey: 'k', payload: { contents: [], generationConfig: cfg } });
+  assert.deepEqual(sent(1), want);
+  G.callAll([{ ...REQ, generationConfig: cfg }]);
+  assert.deepEqual(sent(2), want);
+  assert.equal(cfg.temperature, 0.1, '渡された設定そのものを書きかえている');
+});
+
+test('考えてから答えるモデルの返事も、答えだけを全部つないで読む', () => {
+  const body = (parts) => JSON.stringify({ candidates: [{ content: { parts }, finishReason: 'STOP' }] });
+  const { G } = load([
+    { code: 200, body: body([{ text: '考えている中身', thought: true }, { text: 'こたえ' }]) },
+    { code: 200, body: body([{ text: '{"a":', thoughtSignature: 'x' }, { text: '1}' }]) },
+  ]);
+  assert.equal(G.call(REQ), 'こたえ', '考えた中身を答えとして返している');
+  assert.deepEqual(plain(G.callJson(REQ)), { a: 1 }, '2 つに分かれた答えの後ろを捨てている');
+});
+
+test('考えただけで答えが無いときは、成功にしない', () => {
+  // maxOutputTokens が小さいと、考えているあいだに上限へ届き、答えが 1 文字も無いまま 200 で返る
+  const { G } = load([
+    { code: 200, body: JSON.stringify({ candidates: [{ content: { parts: [{ text: 'うーん', thought: true }] }, finishReason: 'MAX_TOKENS' }] }) },
+    { code: 200, body: JSON.stringify({ candidates: [{ content: { role: 'model' }, finishReason: 'MAX_TOKENS' }] }) },
+  ]);
+  assert.throws(() => G.call(REQ), /AI_EMPTY/);
+  assert.throws(() => G.call(REQ), /AI_EMPTY/);
 });
 
 test('200 でも本文が空なら成功にしない', () => {
@@ -242,11 +302,18 @@ test('callRaw は応答 JSON をそのまま返す', () => {
   assert.equal(plain(json).candidates[0].content.parts[0].text, 'なかみ');
 });
 
-test('callRaw は渡した payload をそのまま送る', () => {
-  const { G, calls } = load([{ code: 200, body: okBody('x') }]);
-  const payload = { contents: [{ parts: [{ text: 'じぶんで組み立てた' }] }], generationConfig: { temperature: 0.1 } };
+test('callRaw は渡した payload を、そのまま送る（外すのは temperature などだけ）', () => {
+  const { G, calls } = load([{ code: 200, body: okBody('x') }, { code: 200, body: okBody('y') }]);
+  const payload = {
+    contents: [{ parts: [{ text: 'じぶんで組み立てた' }] }],
+    safetySettings: [{ category: 'HARM_CATEGORY_HARASSMENT', threshold: 'BLOCK_ONLY_HIGH' }],
+    generationConfig: { responseMimeType: 'application/json', responseSchema: { type: 'ARRAY' } },
+  };
   G.callRaw({ apiKey: 'k', payload: payload });
   assert.deepEqual(JSON.parse(calls[0].options.payload), payload);
+  const withTemperature = { ...payload, generationConfig: { ...payload.generationConfig, temperature: 0.1 } };
+  G.callRaw({ apiKey: 'k', payload: withTemperature });
+  assert.deepEqual(JSON.parse(calls[1].options.payload), payload);
 });
 
 test('callRaw は url を指定できる（モデル名を自前で組む場合）', () => {
